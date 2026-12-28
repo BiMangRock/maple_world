@@ -25,6 +25,7 @@ class UIBuilder {
   patchComponent(n, type, o) { if (find[n]) Object.assign(find[n].C[type.split('.').pop()], o); }
   addComponent(n, type, o) { find[n].e.jsonString['@components'].push({ '@type': type, ...o }); }
   upsertComponent() {}
+  textInput(n, o) { this.add('text', n, o); }
   write() { process.stdout.write(JSON.stringify(out.filter(e => (e.path + '/').startsWith('/ui/CardGame/Tutorial/')))); }
 }
 const at = "\nbox('Toast',";

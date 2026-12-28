@@ -27,7 +27,7 @@ tx('Tutorial/Bubble/RogerName', '로저', -308, -84, 140, 32, 22, { bold: true, 
 tx('Tutorial/Bubble/Title', '', 70, 72, 560, 46, 34, { color: TUT.title, bold: true, alignment: 'left' });
 tx('Tutorial/Bubble/Text', '', 70, -8, 560, 112, 28, { color: INK, alignment: 'left' });
 tx('Tutorial/Bubble/Page', '', -168, -83, 84, 30, 20, { color: '#8B6A4A', alignment: 'left' });
-tx('Tutorial/Bubble/Tap', '화면을 누르면 다음으로', 40, -83, 300, 32, 22, { color: '#1D6FC2', bold: true });
+tx('Tutorial/Bubble/Tap', '아무 데나 눌러 봐!', 40, -83, 300, 32, 22, { color: '#1D6FC2', bold: true });
 push('Tutorial/Bubble/Skip', 290, -72, 150, 40, '건너뛰기', 20, '#8B6A4A');
 sp('Tutorial/Hand', 0, 0, 72, 84, { image_ruid: TUT.hand, enable: false });
 sp('Tutorial/Grab', 0, 0, 78, 72, { image_ruid: TUT.grab, enable: false });
@@ -36,25 +36,25 @@ b.empty('Tutorial/Ask', { rect_size: [1920, 1080], enable: false });
 box('Tutorial/Ask/Dim', 0, 0, 3200, 1800, '#000000', 0.65, { raycast: true });
 board('Tutorial/Ask/Board', 0, 0, 900, 420);
 roger('Tutorial/Ask/Roger', -310, 40, 3);
-tx('Tutorial/Ask/Title', '처음 오셨나요?', 120, 130, 580, 70, 50, { color: TUT.title, bold: true });
-tx('Tutorial/Ask/Text', '3분짜리 연습 판으로\n카드 내는 법부터 차근차근 알려 드릴게요.\n로비의 연습 판에서 언제든 다시 볼 수 있어요.', 120, 30, 580, 130, 28, { color: INK });
-push('Tutorial/Ask/Yes', 0, -120, 330, 90, '연습해 보기', 36, GREEN);
-push('Tutorial/Ask/No', 290, -120, 210, 90, '건너뛰기', 30, '#8B6A4A');
+tx('Tutorial/Ask/Title', '어, 처음 보는 얼굴인데?', 120, 130, 580, 70, 50, { color: TUT.title, bold: true });
+tx('Tutorial/Ask/Text', '난 로저야! 딱 3분만 주면 카드 고수로 만들어 줄게.\n지금 바쁘면 나중에 와도 돼.\n로비의 연습 판에서 기다릴게!', 120, 30, 580, 130, 28, { color: INK });
+push('Tutorial/Ask/Yes', 0, -120, 330, 90, '좋아, 해 볼래!', 36, GREEN);
+push('Tutorial/Ask/No', 290, -120, 210, 90, '나중에', 30, '#8B6A4A');
 // 마치는 화면
 b.empty('Tutorial/Finish', { rect_size: [1920, 1080], enable: false });
 box('Tutorial/Finish/Dim', 0, 0, 3200, 1800, '#000000', 0.75, { raycast: true });
 board('Tutorial/Finish/Board', 0, 0, 1200, 760);
-tx('Tutorial/Finish/Title', '연습 끝, 첫 승리예요!', 0, 290, 1100, 90, 60, { color: TUT.title, bold: true });
+tx('Tutorial/Finish/Title', '이겼다! 너 소질 있는데?', 0, 290, 1100, 90, 60, { color: TUT.title, bold: true });
 roger('Tutorial/Finish/Roger', -450, 70, 3);
 tx('Tutorial/Finish/RogerName', '로저', -450, -70, 180, 40, 28, { bold: true, ...outl });
-[['MP', '내 턴마다 최대치가 1씩 늘고 다시 가득 차요'], ['등장', '손에서 낼 때 발동해요'], ['드롭', '쓰러질 때 발동해요'],
-  ['파티', '같은 종족의 다른 내 몬스터가 있으면 발동해요'], ['길막기', '이 몬스터부터 공격해야 해요'], ['보호막', '처음 받는 피해를 한 번 막아요'],
-  ['신속', '나온 턴에 적 몬스터를 바로 공격해요']].forEach(([k, v], i) => {
+[['MP', '내 턴마다 한 칸씩 늘고 꽉 채워져'], ['등장', '손에서 낼 때 펑!'], ['드롭', '쓰러질 때 펑!'],
+  ['파티', '같은 종족 친구가 내 전장에 있으면 발동해'], ['길막기', '이 녀석부터 때려야 해'], ['보호막', '처음 맞는 한 대는 막아 줘'],
+  ['신속', '나오자마자 적 몬스터를 때릴 수 있어']].forEach(([k, v], i) => {
   const y = 190 - i * 58, p = 'Tutorial/Finish/K' + (i + 1);
   box(p, -240, y, 130, 46, EDGE); box(p + '/Body', 0, 0, 122, 38, WOOD);
   tx(p + '/Label', k, 0, 1, 122, 38, 25, { bold: true, ...outl });
   tx('Tutorial/Finish/V' + (i + 1), v, 190, y, 680, 46, 28, { color: INK, alignment: 'left' });
 });
-push('Tutorial/Finish/Again', -200, -280, 340, 100, '다시 보기', 38, BLUE);
-push('Tutorial/Finish/Go', 200, -280, 340, 100, '대전하러 가기', 38, GREEN);
+push('Tutorial/Finish/Again', -200, -280, 340, 100, '한 번 더!', 38, BLUE);
+push('Tutorial/Finish/Go', 200, -280, 340, 100, '진짜 대전 가자!', 34, GREEN);
 
