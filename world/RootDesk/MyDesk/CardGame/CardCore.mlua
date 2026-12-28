@@ -3,6 +3,48 @@ script CardCore extends Logic
 
 	-- maker/tools/gen.py 가 만든 파일이다. 규칙을 고칠 때는 game/engine.lua 와 game/ai.lua 를 고치고 다시 만든다
 
+	method string Json(any v)
+		-- 표를 JSON 글로 바꾼다. 빈 표는 [] 로 적는다. _HttpService 의 JSONEncode 는 빈 표를 받지 못한다
+		local kind = type(v)
+		if kind == "boolean" then
+			return tostring(v)
+		elseif kind == "number" then
+			if v == math.floor(v) then
+				return string.format("%d", math.floor(v))
+			end
+			return tostring(v)
+		elseif kind == "string" then
+			local s = string.gsub(v, "\\", "\\\\")
+			s = string.gsub(s, "\"", "\\\"")
+			s = string.gsub(s, "\r", "")
+			s = string.gsub(s, "\n", "\\n")
+			s = string.gsub(s, "\t", "\\t")
+			s = string.gsub(s, "%c", "")
+			return "\"" .. s .. "\""
+		elseif kind ~= "table" then
+			return "null"
+		end
+		local count = 0
+		for _ in pairs(v) do
+			count = count + 1
+		end
+		local out = {}
+		if count == #v then
+			for i = 1, count do
+				out[i] = self:Json(v[i])
+			end
+			return "[" .. table.concat(out, ",") .. "]"
+		end
+		for k, x in pairs(v) do
+			local key = k
+			if type(k) == "number" then
+				key = string.format("%d", math.floor(k))
+			end
+			out[#out + 1] = self:Json(key) .. ":" .. self:Json(x)
+		end
+		return "{" .. table.concat(out, ",") .. "}"
+	end
+
 	@HideFromInspector
 	property any engine = nil
 
@@ -74,11 +116,11 @@ script CardCore extends Logic
 
 		function E:Emit(ev, e) if ev then ev[#ev + 1] = e end end
 
-		-- 카드가 같은 종족을 하나라도 공유하는지
+		-- 카드가 같은 종족을 하나라도 공유하는지. 종족 "모두"는 모든 종족으로 치고, 종족 없는 몬스터와는 공유하지 않는다
 		function E:SharesTribe(a, b)
 		  for _, x in ipairs(self.Cards[a].tribes or {}) do
 		    for _, y in ipairs(self.Cards[b].tribes or {}) do
-		      if x == y then return true end
+		      if x == y or x == "모두" or y == "모두" then return true end
 		    end
 		  end
 		  return false
@@ -86,7 +128,7 @@ script CardCore extends Logic
 
 		function E:HasTribe(id, tribe)
 		  for _, x in ipairs(self.Cards[id].tribes or {}) do
-		    if x == tribe then return true end
+		    if x == tribe or x == "모두" then return true end
 		  end
 		  return false
 		end
@@ -107,7 +149,16 @@ script CardCore extends Logic
 
 		-- ---------- 덱 ----------
 		-- 문제가 없으면 nil, 있으면 이유
-		function E:CheckDeck(ids)
+		-- 이 카드를 직업이 job 인 덱에 넣어도 되는지. ids 는 지금 덱에 든 카드. 장수는 보지 않는다
+		-- 공용 카드(job 없음)는 어느 덱에나 들어가고, anyjob 카드(전학생)가 덱에 있으면 직업 제한이 없다. job 이 nil 이면 검사하지 않는다
+		function E:Fits(id, job, ids)
+		  local c = self.Cards[id]
+		  if job == nil or c.job == nil or c.job == job then return true end
+		  for _, x in ipairs(ids or {}) do if self.Cards[x].anyjob then return true end end
+		  return false
+		end
+
+		function E:CheckDeck(ids, job)
 		  if #ids ~= self.RULES.deckSize then return "덱은 " .. self.RULES.deckSize .. "장이어야 해요" end
 		  local n = {}
 		  for _, id in ipairs(ids) do
@@ -118,6 +169,11 @@ script CardCore extends Logic
 		    local cap = (r and r.copies) or self.RULES.copies
 		    if n[id] > cap then return c.name .. " 카드는 " .. cap .. "장까지 넣을 수 있어요" end
 		  end
+		  for _, id in ipairs(ids) do
+		    if not self:Fits(id, job, ids) then
+		      return job .. " 덱에는 " .. self.Cards[id].job .. " 스킬을 넣을 수 없어요: " .. self.Cards[id].name
+		    end
+		  end
 		  return nil
 		end
 
@@ -126,6 +182,7 @@ script CardCore extends Logic
 		function E:NewGame(opts)
 		  local s = { seed = math.floor(opts.seed or 1) % 2147483646 + 1, nextUid = 0, turnNo = 0, turn = 0,
 		              phase = "mulligan", winner = nil, seats = {} }
+		  s.map = s.seed % 4 + 1   -- 싸우는 곳의 그림. 두 사람이 같은 곳을 본다. 규칙에는 쓰지 않는다
 		  for i = 1, 5 do self:Rand(s, 2) end
 		  s.first = opts.first or self:Rand(s, 2)
 		  for seat = 1, 2 do
@@ -926,6 +983,14 @@ script CardCore extends Logic
 		  end
 		end
 
+		-- 주사위를 굴려 나온 눈만큼 상대 캐릭터와 적 몬스터 모두에 피해
+		function E.BIG.cannon(self, s, seat, src, e, picked, ev)
+		  local n = self:Rand(s, 6)
+		  self:Emit(ev, { t = "dice", seat = seat, value = n })
+		  self:Run(s, seat, nil, { op = "damage", value = n, target = "all_enemies" }, nil, ev)
+		  self:Damage(s, { seat = self:Other(seat), id = 0 }, n, ev)
+		end
+
 		-- 가위바위보: 이기면 상대 캐릭터에 피해 value, 지면 내 캐릭터에 피해 hurt, 비기면 다시
 		function E.BIG.rps(self, s, seat, src, e, picked, ev)
 		  local n = 3
@@ -1111,7 +1176,7 @@ script CardCore extends Logic
 
 		-- seat 가 볼 수 있는 것만 담은 화면용 상태. 상대 손패와 양쪽 덱의 내용은 넣지 않는다
 		function E:ViewFor(s, seat)
-		  local v = { you = seat, turn = s.turn, turnNo = s.turnNo, phase = s.phase, winner = s.winner, seats = {} }
+		  local v = { you = seat, turn = s.turn, turnNo = s.turnNo, phase = s.phase, winner = s.winner, map = s.map, seats = {} }
 		  for i = 1, 2 do
 		    local p = s.seats[i]
 		    v.seats[i] = { hp = p.hp, maxHp = p.maxHp, mp = p.mp, maxMp = p.maxMp, deckCount = #p.deck, handCount = #p.hand,

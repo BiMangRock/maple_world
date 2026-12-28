@@ -1,0 +1,782 @@
+@Logic
+script CardTutorial extends Logic
+
+	-- 처음 하는 사람을 위한 연습 판. 서버는 정해진 손패와 상대의 수를 준비하고, 화면은 말풍선과 강조로 할 일을 알려 준다
+	-- 규칙은 CardCore 를 그대로 쓰고, 그리기와 누르기는 CardBattleUI 가 한다. 여기서는 지금 할 수 있는 행동만 좁힌다
+	-- 연습 판이 열려 있는지. starting 은 서버에 연습 판을 부탁하기 직전이라는 뜻이다
+	property boolean active = false
+
+	property boolean starting = false
+
+	-- 판이 화면에 한 번이라도 떴는지. 그 뒤에 판이 사라지면 나간 것이다
+	property boolean opened = false
+
+	-- 지금 안내하는 단계와, 그 단계를 시작할 때의 턴 번호
+	property integer index = 1
+
+	property integer turnAt = 0
+
+	-- 말풍선을 마지막으로 그린 상황. 같으면 다시 그리지 않는다
+	property string drawn = ""
+
+	property number clock = 0
+
+	-- 처음 온 사람에게 묻는 중인지
+	property boolean asking = false
+
+	property table ents = {}
+
+	property table links = {}
+
+	@HideFromInspector
+	property any steps = nil
+
+	-- ---------- 대본 ----------
+	method table Plan()
+		-- 정해진 손패와 덱. draw 는 뽑는 순서이고, 그 뒤로는 rest 카드가 나온다. 번호는 카드 번호다
+		return {
+			mine = { hand = { 5, 10, 42 }, draw = { 12, 7, 1, 35 }, rest = 18, hp = 30 },
+			foe = { hand = { 1, 4, 11 }, draw = {}, rest = 18, hp = 9 },
+		}
+	end
+
+	method table FoePlan()
+		-- 상대가 둘 수. 턴 번호로 찾고, 적힌 순서대로 할 수 있는 것을 한다. target 은 노릴 내 몬스터의 카드 번호
+		return {
+			[2] = { { type = "play", card = 1 } },
+			[4] = { { type = "play", card = 4 } },
+			[6] = { { type = "play", card = 11 }, { type = "attack", card = 11, target = 42 } },
+		}
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Steps()
+		-- 안내 순서. allow 가 없으면 읽고 누르면 넘어가고, 있으면 그 행동을 할 때까지 기다린다
+		-- mull 은 손패를 처음 받은 화면에서 나오는 단계다. at 은 강조할 곳, to 는 끌어다 놓을 곳, pick 은 카드나 몬스터를 고른 다음에 바꿔 보여 줄 안내다
+		-- idle 은 공격할 몬스터가 남지 않았을 때의 안내다
+		-- 곳의 이름: ready(공격할 수 있는 내 몬스터)  hand:카드번호  mine:카드번호  foe:카드번호  row(내 전장)  hero(상대 캐릭터)  mp  end(턴 종료)
+		if self.steps ~= nil then
+			return self.steps
+		end
+		self.steps = {
+			{ title = "안녕! 난 로저야", text = "이게 네 첫 손패야. 진짜 대전에선 별로인 카드를\n바꿀 수 있는데, 오늘은 내가 좋은 걸로 골라 놨어.\n바로 가 보자!", mull = true },
+			{ title = "저 할아버지 보이지?", text = "몬스터를 내서 팡팡 때려 주자.\n저 하트가 0이 되면 네가 이기는 거야!", at = "hero" },
+			{ title = "카드 내려면 MP!", text = "카드는 공짜가 아니야. MP를 내야 해.\n그래도 네 턴마다 한 칸씩 늘고 꽉 채워지니까\n아끼지 말고 팍팍 써!", at = "mp" },
+			{ title = "카드는 이렇게 봐", text = "왼쪽 위 파란 숫자가 카드 값, 그러니까 MP야.\n그 아래 칼은 공격력, 하트는 HP! 쉽지?", at = "hand:5" },
+			{ title = "스포아, 너로 정했다!", text = "지금 MP 1이면 스포아를 낼 수 있어.\n카드를 쭉 끌어서 네모 안에 툭 놓아 봐!", at = "hand:5", to = "row",
+				allow = { type = "play", card = 5 }, pick = { text = "좋아! 이제 네모 안 빈 곳을 콕 눌러 봐.", at = "row" } },
+			{ title = "오늘은 여기까지!", text = "갓 나온 몬스터는 아직 어리둥절해서\n다음 턴부터 공격할 수 있어.\n더 할 게 없으니까 턴 종료를 꾹 눌러!", at = "end", allow = { type = "end" } },
+
+			{ title = "‘등장’ 써 보기", text = "<color=#D9480F>등장</color>은 손에서 내는 순간 펑 터지는 능력이야.\n뿔버섯을 스포아 왼쪽이든 오른쪽이든\n네 맘에 드는 자리에 놓아 봐!", at = "hand:10", to = "row",
+				allow = { type = "play", card = 10, target = 1 }, pick = { text = "뿔버섯의 등장은 ‘대상 하나에 피해 1’이야.\n저기 달팽이를 콕 찔러 줘!", at = "foe:1" } },
+			{ title = "이제 때릴 시간!", text = "한 턴 쉰 스포아가 몸이 근질근질하대.\n스포아를 끌어서 달팽이한테 던져 봐!\n참, 몬스터끼리 싸우면 둘 다 아파.", at = "mine:5", to = "foe:1",
+				allow = { type = "attack", card = 5, target = 1 }, pick = { text = "좋아, 이제 달팽이를 콕 눌러!", at = "foe:1" } },
+			{ title = "스포아의 선물, ‘드롭’", text = "<color=#D9480F>드롭</color>은 쓰러질 때 발동하는 능력이야.\n스포아가 가면서 뿔버섯한테 공격력이랑 HP를\n1씩 주고 갔어. 고마워, 스포아...", at = "mine:10" },
+			{ title = "벌써 잘하는데?", text = "MP도 다 썼고 때릴 것도 다 때렸어.\n상대한테 차례를 넘겨 주자!", at = "end", allow = { type = "end" } },
+
+			{ title = "앗, ‘길막기’다!", text = "방패 든 저 나무토막 보여? 저게 <color=#D9480F>길막기</color>야.\n저 녀석이 버티고 있으면 할아버지는 못 때려.\n쟤부터 치워야 해!", at = "foe:4" },
+			{ title = "비켜, 나무토막!", text = "힘세진 뿔버섯이 나설 차례야.\n뿔버섯을 끌어서 스텀프를 들이받아 버려!", at = "mine:10", to = "foe:4",
+				allow = { type = "attack", card = 10, target = 4 }, pick = { text = "좋아, 이제 스텀프를 콕 눌러!", at = "foe:4" } },
+			{ title = "친구랑 같이 ‘파티’", text = "<color=#D9480F>파티</color>는 같은 종족 친구가 내 전장에 있으면\n발동해. 마침 뿔버섯이 있네? 둘 다 버섯이잖아.\n파란버섯도 불러 보자!", at = "hand:42", to = "row",
+				allow = { type = "play", card = 42 }, pick = { text = "좋아! 이제 네모 안 빈 곳을 콕 눌러 봐.", at = "row" } },
+			{ title = "짠! 보호막이야", text = "친구를 만난 파란버섯이 보호막을 둘렀어.\n한 대는 맞아도 하나도 안 아파. 든든하지?", at = "mine:42" },
+			{ title = "자, 덤벼 봐!", text = "상대가 뭘 할지 구경이나 해 볼까?\n턴 종료를 눌러 봐!", at = "end", allow = { type = "end" } },
+
+			{ title = "휴, 살았다!", text = "와일드보어는 <color=#D9480F>신속</color>이라 나오자마자 달려들어.\n근데 보호막에 쿵! 하고 자기만 쓰러졌네. 헤헤.", at = "mine:42" },
+			{ title = "이번엔 스킬이다!", text = "스킬은 내자마자 바로 효과가 나는 카드야.\n플레임 오브를 할아버지 위로 끌어다 놓으면\n피해 3! 뜨거운 맛 좀 보여 주자.", at = "hand:35", to = "hero",
+				allow = { type = "play", card = 35, target = 0 }, pick = { text = "좋아, 이제 할아버지를 콕 눌러!", at = "hero" } },
+			{ title = "마지막은 네 손으로!", text = "이제 막는 녀석도 없어. 텅 비었다!\n버섯들을 끌어서 할아버지한테 돌격시켜.\n끝내 버리자!", at = "ready", to = "hero",
+				allow = { type = "free" }, pick = { text = "좋아, 이제 할아버지를 콕 눌러!", at = "hero" },
+				idle = { text = "이번 턴 공격은 다 했네. 괜찮아!\n턴을 넘기고 다음 턴에 끝내 버리자.", at = "end" } },
+		}
+		return self.steps
+	end
+
+	-- ---------- 서버 ----------
+	@ExecSpace("Server")
+	method void RequestHello()
+		-- 처음 온 사람인지 저장소에서 본다. 읽지 못하면 묻지 않는다
+		local userId = senderUserId
+		local storage = self:Storage(userId)
+		if storage == nil then
+			return
+		end
+		local code, value = storage:GetAndWait("Tutorial")
+		-- 1000002 는 저장한 적이 없는 사람이다
+		if code == 1000002 or (code == 0 and (value == nil or value == "")) then
+			self:Ask(userId)
+		end
+	end
+
+	@ExecSpace("Server")
+	method void RequestSeen()
+		-- 다음부터는 먼저 묻지 않게 적어 둔다
+		local storage = self:Storage(senderUserId)
+		if storage == nil then
+			return
+		end
+		local code = storage:SetAndWait("Tutorial", "1")
+		if code ~= 0 then
+			log_warning("튜토리얼을 봤다는 표시를 저장하지 못했어요: " .. tostring(code))
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method any Storage(string userId)
+		-- 이 사람의 저장소. 덱 저장과 같은 곳(ProfileCode)이고 열쇠는 Tutorial 이다. 막 들어와 캐릭터가 없으면 조금 기다린다
+		for _ = 1, 20 do
+			local player = _UserService:GetUserEntityByUserId(userId)
+			if isvalid(player) then
+				return _DataStorageService:GetUserDataStorage(player.PlayerComponent.ProfileCode)
+			end
+			wait(0.5)
+		end
+		return nil
+	end
+
+	@ExecSpace("Server")
+	method void RequestTutorial()
+		-- 정해진 손패로 판을 만들어 CardBattle 에 올린다. 그 뒤는 보통 판과 똑같이 돌아간다
+		local E, plan = _CardCore:Engine(), self:Plan()
+		local s = E:NewGame({ decks = { {}, {} }, seed = 1, first = 1 })
+		self:Prepare(s, 1, plan.mine)
+		self:Prepare(s, 2, plan.foe)
+		self:Open(senderUserId, s)
+	end
+
+	@ExecSpace("Server")
+	method void RequestBegin()
+		-- 손패 설명을 다 읽었다. 카드를 바꾸지 않고 첫 턴을 시작한다
+		local g = _CardBattle.games[senderUserId]
+		if g == nil or g.mode ~= "tutorial" or g.s.phase ~= "mulligan" then
+			return
+		end
+		local ev = {}
+		g.s.phase = "play"
+		_CardCore:Engine():StartTurn(g.s, 1, ev)
+		_CardBattle:Push(senderUserId, ev, "")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Open(string userId, table s)
+		_CardBattle.games[userId] = { s = s, level = "easy", deck = 1, foe = 1, seq = 0, mode = "tutorial",
+			decide = function(state) return self:FoeAct(state) end }
+		_CardBattle:Push(userId, {}, "")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Prepare(table s, integer seat, table plan)
+		-- 한 사람의 손패, 덱, HP 를 대본대로 맞춘다. 덱은 맨 뒤부터 뽑는다
+		local E, p = _CardCore:Engine(), s.seats[seat]
+		p.hp, p.maxHp, p.fatigue, p.ready = plan.hp, plan.hp, 0, true
+		p.hand, p.deck = {}, {}
+		for i, id in ipairs(plan.hand) do
+			p.hand[i] = { uid = E:NewUid(s), id = id }
+		end
+		for _ = 1, 20 do
+			p.deck[#p.deck + 1] = { uid = E:NewUid(s), id = plan.rest }
+		end
+		for i = #plan.draw, 1, -1 do
+			p.deck[#p.deck + 1] = { uid = E:NewUid(s), id = plan.draw[i] }
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method table FoeAct(table s)
+		-- 상대의 다음 수. 대본에 남은 것이 없으면 턴을 마친다
+		local E = _CardCore:Engine()
+		local legal = E:Legal(s)
+		for _, want in ipairs(self:FoePlan()[s.turnNo] or {}) do
+			for _, a in ipairs(legal) do
+				if a.type == want.type and self:CardIn(s, a.uid) == want.card then
+					if want.target == nil or (a.target ~= nil and self:CardIn(s, a.target.id) == want.target) then
+						return a
+					end
+				end
+			end
+		end
+		return { type = "end" }
+	end
+
+	method integer CardIn(table s, integer uid)
+		-- 손패나 전장에서 이 번호를 가진 카드의 카드 번호. 없으면 0
+		for seat = 1, 2 do
+			for _, m in ipairs(s.seats[seat].board) do
+				if m.uid == uid then
+					return m.id
+				end
+			end
+			for _, h in ipairs(s.seats[seat].hand or {}) do
+				if h.uid == uid then
+					return h.id
+				end
+			end
+		end
+		return 0
+	end
+
+	-- ---------- CardBattleUI 가 부르는 것 ----------
+	@ExecSpace("ClientOnly")
+	method boolean Deal()
+		-- 연습 판을 여는 중이면 서버에 부탁하고 true. 보통 판이면 false
+		if not self.starting then
+			self.active = false
+			return false
+		end
+		self.starting = false
+		self:RequestTutorial()
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Allows(table act)
+		-- 지금 단계에서 해도 되는 행동인지. 연습 판이 아니면 무엇이든 된다
+		if not self.active then
+			return true
+		end
+		local step = self:Steps()[self.index]
+		if step == nil then
+			return true
+		end
+		local rule = step.allow
+		if rule == nil then
+			return false
+		elseif rule.type == "free" then
+			return true
+		elseif act.type ~= rule.type then
+			return false
+		end
+		local view = _CardBattleUI.view
+		if rule.card ~= nil and self:CardIn(view, act.uid) ~= rule.card then
+			return false
+		end
+		if rule.target == nil then
+			return true
+		elseif act.target == nil or act.target.seat ~= 2 then
+			return false
+		end
+		-- target 0 은 상대 캐릭터다
+		return self:CardIn(view, act.target.id) == rule.target
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Refuse()
+		-- 안내와 다른 것을 눌렀을 때 알려 주고 true. 연습 판이 아니거나 자유롭게 두는 단계면 false
+		if not self.active then
+			return false
+		end
+		local step = self:Steps()[self.index]
+		if step == nil or (step.allow ~= nil and step.allow.type == "free") then
+			return false
+		end
+		_CardBattleUI:Toast("잠깐! 그건 조금 있다가. 내 말부터 들어 봐")
+		return true
+	end
+
+	-- ---------- 시작과 끝 ----------
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		self.ents = {}
+		self.links = {}
+		self:Click("Veil", function() self:Next() end)
+		self:Click("Bubble/Skip", function() self:Leave() end)
+		self:Click("Ask/Yes", function() self:Start() end)
+		self:Click("Ask/No", function() self:Decline() end)
+		self:Click("Finish/Again", function() self:Start() end)
+		self:Click("Finish/Go", function() self:Leave() end)
+		self:Hide()
+		self:Show("Ask", false)
+		self:RequestHello()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEndPlay()
+		for _, l in ipairs(self.links) do
+			if isvalid(l.entity) then
+				l.entity:DisconnectEvent(ButtonClickEvent, l.link)
+			end
+		end
+		self.links = {}
+	end
+
+	@ExecSpace("Client")
+	method void Ask()
+		-- 처음 온 사람에게 연습 판을 권한다. 로비에 있을 때만 보인다. 답이 오기 전에 벌써 열었으면 묻지 않는다
+		if self.active then
+			self:RequestSeen()
+		else
+			self.asking = true
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Decline()
+		self.asking = false
+		_CardBattleUI:Sfx("click")
+		self:RequestSeen()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Start()
+		-- 연습 판을 처음부터 연다. 로비의 연습 판 버튼과 다시 보기가 부른다
+		if self.asking then
+			self.asking = false
+			self:RequestSeen()
+		end
+		_CardBattleUI:Sfx("click")
+		self:Hide()
+		self:Show("Ask", false)
+		self.active = true
+		self.starting = true
+		self.opened = false
+		self.index = 1
+		self.turnAt = 1
+		_CardBattleUI:StartGame()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Leave()
+		-- 건너뛰거나 다 마쳤을 때. 로비로 돌아간다
+		_CardBattleUI:Sfx("click")
+		self.active = false
+		self:Hide()
+		_CardBattleUI:GoLobby()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Next()
+		-- 읽는 단계를 넘긴다
+		local step = self:Steps()[self.index]
+		if not self.active or step == nil or step.allow ~= nil or not self:Ready(step) then
+			return
+		end
+		_CardBattleUI:Sfx("click")
+		if step.mull then
+			self:Hide()
+			self.index = self.index + 1
+			self:RequestBegin()
+			return
+		end
+		self:Go(self.index + 1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Ready(any step)
+		-- 연출이 끝나 이 단계를 보여 줘도 되는지
+		local ui = _CardBattleUI
+		if step ~= nil and step.mull then
+			return ui.view.phase == "mulligan" and not ui.playing and not ui.waiting
+		end
+		return ui:MyTurn()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Go(integer n)
+		-- n 번째 단계로 간다. 낼 수 있는 카드의 빛도 새 단계에 맞춘다
+		self.index = n
+		self.turnAt = _CardBattleUI.view.turnNo
+		self.drawn = ""
+		_CardBattleUI:Mark()
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Done(table step)
+		-- 이 단계를 마쳤는지. 카드가 바뀌어 할 수 없게 된 단계도 마친 것으로 쳐서, 판이 멈추지 않는다
+		local view, rule = _CardBattleUI.view, step.allow
+		if rule == nil then
+			return step.at ~= nil and self:Uid(step.at) == 0
+		elseif rule.type == "free" then
+			return false
+		elseif rule.type == "end" then
+			return view.turnNo ~= self.turnAt
+		end
+		for _, a in ipairs(view.legal or {}) do
+			if self:Allows(a) then
+				return false
+			end
+		end
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		local ui = _CardBattleUI
+		self.clock = self.clock + delta
+		if not self.active then
+			self:Lobby()
+			return
+		end
+		if ui.view == nil then
+			-- 나가기를 눌러 로비로 갔다
+			if self.opened then
+				self.active = false
+				self:Hide()
+			end
+			return
+		end
+		self.opened = true
+		if ui.view.phase == "over" then
+			if not ui.playing and self.drawn ~= "finish" then
+				self:Hide()
+				self.drawn = "finish"
+				self:Show("Finish", true)
+			end
+			return
+		end
+		local step = self:Steps()[self.index]
+		if not self:Ready(step) then
+			if self.drawn ~= "" then
+				self:Hide()
+			end
+			return
+		end
+		while step ~= nil and self:Done(step) do
+			self:Go(self.index + 1)
+			step = self:Steps()[self.index]
+		end
+		if step ~= nil then
+			self:Guide(step)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Lobby()
+		-- 처음 온 사람에게 묻는 창은 로비가 보이는 동안만 띄운다
+		local lobby = self:Look("Lobby")
+		self:Show("Ask", self.asking and lobby ~= nil and lobby.Enable)
+	end
+
+	-- ---------- 화면 요소 찾기 ----------
+	@ExecSpace("ClientOnly")
+	method any Look(string path)
+		-- CardBattleUI 의 화면 조각. 화면이 바뀌어 없어졌으면 nil 이고, 그때는 강조 없이 말풍선만 나온다
+		local e = _CardBattleUI.root
+		for name in string.gmatch(path, "[^/]+") do
+			if e ~= nil then
+				e = e:GetChildByName(name)
+			end
+		end
+		return e
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Uid(any name)
+		-- "mine:10" 같은 이름의 카드나 몬스터 번호. 지금 없으면 0, 카드가 아닌 곳(hero, mp ...)이면 -1
+		local kind, id = string.match(name or "", "^(%a+):(%d+)$")
+		if kind == nil then
+			return -1
+		end
+		local seats = _CardBattleUI.view.seats
+		local list = seats[1].hand
+		if kind == "mine" then
+			list = seats[1].board
+		elseif kind == "foe" then
+			list = seats[2].board
+		end
+		for _, m in ipairs(list) do
+			if m.id == tonumber(id) then
+				return m.uid
+			end
+		end
+		return 0
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Attacker()
+		-- 지금 공격할 수 있는 내 몬스터 하나. 없으면 0
+		for _, a in ipairs(_CardBattleUI.view.legal or {}) do
+			if a.type == "attack" then
+				return a.uid
+			end
+		end
+		return 0
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Path(any name)
+		-- 이름이 가리키는 화면 조각의 길
+		local fixed = { hero = "Battle/HeroF", mp = "Battle/MpBox", ["end"] = "Battle/End" }
+		if name == nil or fixed[name] ~= nil then
+			return fixed[name or ""]
+		end
+		local uid = 0
+		if name == "ready" then
+			uid = self:Attacker()
+		else
+			uid = self:Uid(name)
+		end
+		for i, h in ipairs(_CardBattleUI.view.seats[1].hand) do
+			if h.uid == uid then
+				return "Battle/H" .. i
+			end
+		end
+		local slot = _CardBattleUI.slots[uid]
+		if slot ~= nil then
+			return slot.path
+		end
+		return nil
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Area(any path)
+		-- 화면 조각이 차지하는 네모 { x, y, w, h }. 화면 가운데가 (0, 0) 이다. 없으면 nil
+		if path == nil then
+			return nil
+		end
+		local e, x, y, k = _CardBattleUI.root, 0, 0, 1
+		for name in string.gmatch(path, "[^/]+") do
+			e = e:GetChildByName(name)
+			if e == nil then
+				return nil
+			end
+			local t = e.UITransformComponent
+			x, y = x + t.anchoredPosition.x * k, y + t.anchoredPosition.y * k
+			k = k * t.UIScale.x
+		end
+		local size = e.UITransformComponent.RectSize
+		return { x = x, y = y, w = size.x * k, h = size.y * k }
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Spot(any name)
+		-- 이름이 가리키는 곳의 네모. row 는 내 몬스터가 서는 줄이다
+		if name == "row" then
+			local one = self:Area("Battle/M1")
+			if one == nil then
+				return nil
+			end
+			return { x = 0, y = one.y, w = 900, h = 300 }
+		end
+		return self:Area(self:Path(name))
+	end
+
+	-- ---------- 그리기 ----------
+	@ExecSpace("ClientOnly")
+	method void Guide(table step)
+		-- 지금 단계의 말풍선, 강조, 손가락을 그린다
+		local ui = _CardBattleUI
+		local text, at, to = step.text, step.at, step.to
+		local picked = ui.selKind ~= "" and ui.dragKind == ""
+		if step.idle ~= nil and self:Attacker() == 0 then
+			text, at, to = step.idle.text, step.idle.at, nil
+		elseif picked and step.pick ~= nil and (step.allow.type ~= "free" or ui.selKind == "attack") then
+			text, at, to = step.pick.text, step.pick.at, nil
+		end
+		local talk = step.allow == nil
+		local detail = self:Look("Detail")
+		local reading = detail ~= nil and detail.Enable
+		local key = self.index .. "/" .. tostring(picked) .. "/" .. tostring(reading) .. "/" .. tostring(ui.view.seq)
+		if self.drawn ~= key and ui.dragKind == "" then
+			self.drawn = key
+			self:Text("Bubble/Title", step.title)
+			self:Text("Bubble/Text", text)
+			for i = 1, #self:Steps() do
+				self:Show("Bubble/Dot" .. tostring(i) .. "/On", i <= self.index)
+			end
+			self:Show("Bubble/Tap", talk)
+			self:Mull(step.mull ~= true)
+			self:Show("Veil", talk)
+			self:Dim(talk, self:Spot(at))
+			self:Settle(at, to)
+			self:Show("Bubble", true)
+		end
+		local a, b = self:Spot(at), self:Spot(to)
+		self:Frame("F1", a)
+		self:Frame("F2", b)
+		self:Point(a, b, not talk and ui.dragKind == "")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hide()
+		-- 안내를 모두 지운다
+		self.drawn = ""
+		self:Mull(true)
+		for _, path in ipairs({ "Veil", "Dim", "F1", "F2", "Bubble", "Hand", "Grab", "Finish" }) do
+			self:Show(path, false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Mull(boolean on)
+		-- 손패를 설명하는 동안에는 카드를 바꾸라는 안내와 확인 단추를 치운다. 말풍선과 겹치고, 누를 일도 없다
+		for _, name in ipairs({ "Board", "Title", "Ok" }) do
+			local e = self:Look("Mull/" .. name)
+			if e ~= nil and e.Enable ~= on then
+				e.Enable = on
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Dim(boolean on, any hole)
+		-- 읽는 동안 강조한 곳만 남기고 둘레를 어둡게 한다
+		self:Show("Dim", on)
+		if not on then
+			return
+		end
+		local x, y, w, h = 0, 0, 0, 0
+		if hole ~= nil then
+			x, y, w, h = hole.x, hole.y, hole.w + 24, hole.h + 24
+		end
+		-- 화면 비율이 달라도 끝까지 덮게 넉넉히 잡는다
+		local far, tall = 1600, 900
+		self:Box("Dim/T", 0, (y + h / 2 + tall) / 2, far * 2, tall - y - h / 2)
+		self:Box("Dim/B", 0, (y - h / 2 - tall) / 2, far * 2, tall + y - h / 2)
+		self:Box("Dim/L", (x - w / 2 - far) / 2, y, far + x - w / 2, h)
+		self:Box("Dim/R", (x + w / 2 + far) / 2, y, far - x - w / 2, h)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Frame(string path, any r)
+		-- 강조할 곳을 금색 테두리로 두른다. 밝기가 천천히 오르내린다
+		self:Show(path, r ~= nil)
+		if r == nil then
+			return
+		end
+		local w, h = r.w + 24, r.h + 24
+		self:Place(path, r.x, r.y)
+		-- 밝은 풀밭에서도 보이게 어두운 선(Edge) 위에 금색 선(Line)을 얹는다
+		for part, thick in pairs({ Edge = 16, Line = 8 }) do
+			self:Box(path .. "/" .. part .. "T", 0, h / 2, w + thick, thick)
+			self:Box(path .. "/" .. part .. "B", 0, -h / 2, w + thick, thick)
+			self:Box(path .. "/" .. part .. "L", -w / 2, 0, thick, h)
+			self:Box(path .. "/" .. part .. "R", w / 2, 0, thick, h)
+		end
+		self:Ent(path).CanvasGroupComponent.GroupAlpha = 0.8 + 0.2 * math.sin(self.clock * 5)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Point(any from, any to, boolean on)
+		-- 손가락으로 누를 곳을 가리킨다. 끌어야 하면 쥔 손이 from 에서 to 로 움직인다
+		if not on or from == nil then
+			self:Show("Hand", false)
+			self:Show("Grab", false)
+			return
+		end
+		local x, y, grab = from.x, from.y, false
+		if to ~= nil then
+			local t = (self.clock % 1.8) / 1.8
+			local v = math.max(0, math.min(1, (t - 0.2) / 0.55))
+			v = v * v * (3 - 2 * v)
+			x, y = from.x + (to.x - from.x) * v, from.y + (to.y - from.y) * v
+			grab = t > 0.12 and t < 0.85
+		else
+			y = y + 10 * math.sin(self.clock * 6)
+		end
+		self:Show("Hand", not grab)
+		self:Show("Grab", grab)
+		-- 그림의 왼쪽 위가 손가락 끝이다
+		self:Place("Hand", x + 30, y - 36)
+		self:Place("Grab", x + 14, y - 14)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Settle(any at, any to)
+		-- 말풍선을 놓을 자리를 고른다. 강조한 곳은 꼭 피하고, 몬스터와 카드도 되도록 가리지 않는다
+		local avoid = {}
+		local function add(r, weight)
+			if r ~= nil then
+				-- 조금 넉넉하게 비켜난다
+				avoid[#avoid + 1] = { x = r.x, y = r.y, w = r.w + 30, h = r.h + 30, weight = weight }
+			end
+		end
+		add(self:Spot(at), 40)
+		add(self:Spot(to), 40)
+		local view = _CardBattleUI.view
+		for i = 1, #view.seats[1].hand do
+			if view.phase == "mulligan" then
+				-- 카드 위아래로 이름표가 튀어나와 있다
+				local r = self:Area("Mull/G" .. i)
+				if r ~= nil then
+					r.h = r.h + 60
+				end
+				add(r, 20)
+			else
+				add(self:Area("Battle/H" .. i), 3)
+			end
+		end
+		for _, slot in pairs(_CardBattleUI.slots) do
+			add(self:Area(slot.path), 6)
+		end
+		for _, path in ipairs({ "Battle/HeroF", "Battle/HeroM", "Battle/MpBox", "Battle/End" }) do
+			add(self:Area(path), 3)
+		end
+		local detail = self:Look("Detail")
+		if detail ~= nil and detail.Enable then
+			local r = self:Area("Detail")
+			r.w = math.max(r.w, 430)
+			add(r, 20)
+		end
+		local near = self:Spot(at) or { x = 0, y = 0 }
+		local size = self:Ent("Bubble").UITransformComponent.RectSize
+		local right, top = 945 - size.x / 2, 525 - size.y / 2
+		local best, bx, by = nil, 0, 0
+		for i = 0, 10 do
+			for j = 0, 16 do
+				local x, y = right * (i / 5 - 1), top * (j / 8 - 1)
+				local bad = (math.abs(x - near.x) + math.abs(y - near.y)) / 1500
+				for _, r in ipairs(avoid) do
+					local w = math.min(x + size.x / 2, r.x + r.w / 2) - math.max(x - size.x / 2, r.x - r.w / 2)
+					local h = math.min(y + size.y / 2, r.y + r.h / 2) - math.max(y - size.y / 2, r.y - r.h / 2)
+					if w > 0 and h > 0 then
+						bad = bad + r.weight * (0.05 + w * h / (r.w * r.h))
+					end
+				end
+				if best == nil or bad < best then
+					best, bx, by = bad, x, y
+				end
+			end
+		end
+		self:Place("Bubble", bx, by)
+	end
+
+	-- ---------- 작은 도구 ----------
+	@ExecSpace("ClientOnly")
+	method Entity Ent(string path)
+		-- CardGame.ui 의 Tutorial 아래에 있는 조각을 찾고 기억해 둔다
+		local e = self.ents[path]
+		if e == nil then
+			e = _CardBattleUI.root:GetChildByName("Tutorial")
+			for name in string.gmatch(path, "[^/]+") do
+				e = e:GetChildByName(name)
+				if e == nil then
+					log_error("튜토리얼 화면 조각이 없어요: " .. path)
+					return nil
+				end
+			end
+			self.ents[path] = e
+		end
+		return e
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Click(string path, any fn)
+		local e = self:Ent(path)
+		self.links[#self.links + 1] = { entity = e, link = e:ConnectEvent(ButtonClickEvent, fn) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Show(string path, boolean on)
+		local e = self:Ent(path)
+		if e.Enable ~= on then
+			e.Enable = on
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Text(string path, string text)
+		self:Ent(path).TextGUIRendererComponent.Text = text
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Place(string path, number x, number y)
+		self:Ent(path).UITransformComponent.anchoredPosition = Vector2(x, y)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Box(string path, number x, number y, number w, number h)
+		self:Ent(path).UITransformComponent.RectSize = Vector2(math.max(0, w), math.max(0, h))
+		self:Place(path, x, y)
+	end
+
+end

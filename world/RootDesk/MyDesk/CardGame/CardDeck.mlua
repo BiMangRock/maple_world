@@ -1,0 +1,182 @@
+@Logic
+script CardDeck extends Logic
+
+	-- 서버가 사람마다 덱을 다섯 개까지 저장한다. 규칙 검사도 여기서 한다
+	-- books[userId] = { decks = { { slot, name, job, cards }, ... }, busy = 저장하는 중 }
+	property table books = {}
+
+	property string storageKey = "Decks"
+
+	property any leaveHandler = nil
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		self.books = {}
+		self.leaveHandler = _UserService:ConnectEvent(UserLeaveEvent, function(event) self.books[event.UserId] = nil end)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		if self.leaveHandler ~= nil then
+			_UserService:DisconnectEvent(UserLeaveEvent, self.leaveHandler)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method any Storage(string userId)
+		-- 이 사람만의 저장소. 이미 나갔으면 nil
+		local user = _UserService:GetUserEntityByUserId(userId)
+		if user == nil or user.PlayerComponent == nil then
+			return nil
+		end
+		return _DataStorageService:GetUserDataStorage(user.PlayerComponent.ProfileCode)
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean Load(string userId)
+		-- 저장해 둔 덱을 한 번만 읽어 books 에 둔다. 못 읽었으면 false 이고, 그때는 덮어쓰지 않게 저장도 막는다
+		if self.books[userId] ~= nil then
+			return true
+		end
+		local storage = self:Storage(userId)
+		if storage == nil then
+			return false
+		end
+		local code, value = storage:GetAndWait(self.storageKey)
+		if self.books[userId] ~= nil then
+			return true
+		end
+		local decks = {}
+		if code ~= 0 and code ~= 1000002 then -- 1000002 는 저장한 적이 없는 사람이다
+			log_warning("덱을 읽지 못했어요: " .. tostring(code))
+			return false
+		elseif code == 0 and value ~= nil and value ~= "" then
+			local data = _HttpService:JSONDecode(value)
+			if data == nil or data.decks == nil then
+				log_warning("저장한 덱의 모양이 이상해요")
+				return false
+			end
+			for _, d in ipairs(data.decks) do
+				local cards = {}
+				for i, id in ipairs(d.cards) do
+					cards[i] = math.floor(id)
+				end
+				decks[#decks + 1] = { slot = math.floor(d.slot), name = d.name, job = d.job, cards = cards }
+			end
+		end
+		if self:Storage(userId) == nil then
+			return false
+		end
+		self.books[userId] = { decks = decks, busy = false }
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method table Find(string userId, integer deck)
+		-- 판에 쓸 덱을 꺼낸다. 1~5 는 기본 덱, 101~105 는 자기 덱이다. 쓸 수 없으면 error 에 이유가 있다
+		local base = _CardData:Cards().decks[deck]
+		if base ~= nil then
+			return { cards = base.cards, job = base.job, name = base.name }
+		end
+		if not self:Load(userId) then
+			return { error = "덱을 불러오지 못했어요. 잠시 뒤에 다시 해 주세요" }
+		end
+		for _, d in ipairs(self.books[userId].decks) do
+			if d.slot == deck - 100 then
+				local why = _CardCore:Engine():CheckDeck(d.cards, d.job)
+				if why ~= nil then
+					return { error = why }
+				end
+				return { cards = d.cards, job = d.job, name = d.name }
+			end
+		end
+		return { error = "덱이 없어요" }
+	end
+
+	@ExecSpace("ServerOnly")
+	method string CleanName(string name, integer slot)
+		-- 꾸밈 글자를 빼고 열두 글자까지만 쓴다
+		local text, count = "", 0
+		name = string.gsub(name, "[%c<>]", "")
+		for ch in string.gmatch(name, "[%z\1-\127\194-\244][\128-\191]*") do
+			if count < 12 then
+				text = text .. ch
+				count = count + 1
+			end
+		end
+		if string.find(text, "%S") == nil then
+			text = "내 덱 " .. tostring(slot)
+		end
+		return text
+	end
+
+	@ExecSpace("Server")
+	method void RequestDecks()
+		local user = senderUserId
+		if self:Load(user) then
+			_CardDeckUI:ReceiveDecks(self.books[user].decks, 0, "", user)
+		else
+			_CardDeckUI:ReceiveDecks({}, -1, "", user)
+		end
+	end
+
+	@ExecSpace("Server")
+	method void RequestSave(integer slot, string name, string job, string cards)
+		-- cards 는 카드 번호를 쉼표로 이은 글자다. 빈 글자면 그 덱을 지운다
+		local user = senderUserId
+		if slot < 1 or slot > 5 or #cards > 300 or #name > 200 then
+			return
+		end
+		if not self:Load(user) then
+			_CardDeckUI:ReceiveDecks({}, -1, "저장소를 열지 못했어요. 잠시 뒤에 다시 해 주세요", user)
+			return
+		end
+		local book = self.books[user]
+		if book.busy then
+			_CardDeckUI:ReceiveDecks(book.decks, 0, "아직 저장하는 중이에요", user)
+			return
+		end
+		local ids = {}
+		for n in string.gmatch(cards, "%d+") do
+			ids[#ids + 1] = math.floor(tonumber(n))
+		end
+		if #ids > 0 then
+			local known = false
+			for _, j in ipairs(_CardData:Cards().jobs) do
+				known = known or j == job
+			end
+			local why = _CardCore:Engine():CheckDeck(ids, job)
+			if not known then
+				why = "직업을 골라 주세요"
+			end
+			if why ~= nil then
+				_CardDeckUI:ReceiveDecks(book.decks, 0, why, user)
+				return
+			end
+		end
+		local decks, done = {}, "덱을 지웠어요"
+		for _, d in ipairs(book.decks) do
+			if d.slot ~= slot then
+				decks[#decks + 1] = d
+			end
+		end
+		if #ids > 0 then
+			decks[#decks + 1] = { slot = slot, name = self:CleanName(name, slot), job = job, cards = ids }
+			done = "덱을 저장했어요"
+		end
+		book.busy = true
+		local storage, code = self:Storage(user), -1
+		if storage ~= nil then
+			code = storage:SetAndWait(self.storageKey, _CardCore:Json({ v = 1, decks = decks }))
+		end
+		book.busy = false
+		if code ~= 0 then
+			log_warning("덱을 저장하지 못했어요: " .. tostring(code))
+			_CardDeckUI:ReceiveDecks(book.decks, 0, "저장하지 못했어요. 잠시 뒤에 다시 해 주세요", user)
+			return
+		end
+		book.decks = decks
+		_CardDeckUI:ReceiveDecks(decks, slot, done, user)
+	end
+
+end

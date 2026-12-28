@@ -2,7 +2,9 @@
 script CardBattleUI extends Logic
 
 	-- 화면을 그리고 누른 것을 서버에 알린다. 규칙 판정은 하지 않는다
-	property Entity root = "e038827f-9ed7-4e26-ba39-1b1760aa1932"
+	property Entity root = "7f30096d-b334-4f80-b3cd-99a9e094bd05"
+	property integer scenery = 0
+	property string state = ""
 
 	property Entity defaultGroup = "43c6c6ce-7ffe-4e42-8911-a5c27c577d37"
 
@@ -52,12 +54,39 @@ script CardBattleUI extends Logic
 
 	property integer heldFoe = 0
 
-	-- 이펙트. fxAt 은 마지막에 쓴 자리(X1~X16), hitBy 는 지금 피해를 주는 카드 번호
+	-- 이펙트. fxAt 은 마지막에 쓴 자리(X1~X24), hitBy 는 지금 피해를 주는 카드 번호
 	property integer fxAt = 0
 
 	property table fxTimers = {}
 
 	property integer hitBy = 0
+
+	-- 전투 화면의 자리. 상대 줄과 내 줄의 높이, 두 줄의 가운데, 몬스터 사이, 손패의 가운데와 크기, 이 위로 끌면 카드를 낸다
+	property number foeY = 200
+
+	property number mineY = -185
+
+	property number midX = 80
+
+	property number gapX = 166
+
+	property number handX0 = 190
+
+	property number handY = -446
+
+	property number handK = 0.54
+
+	property number playY = -360
+
+	-- 부채꼴 손패. 카드마다의 높이와 기울기다
+	property table handH = {}
+
+	property table handA = {}
+
+	-- 이펙트를 전장 크기에 맞추는 배율
+	property number fxK = 1.18
+
+	property integer popAt = 0
 
 	-- 연출하는 동안 화면에 서 있는 몬스터. 한 사람마다 { uid, id, atk, hp, maxHp, kw, gone ... } 목록이고 gone 은 사라질 몬스터다
 	property table boards = {}
@@ -80,6 +109,22 @@ script CardBattleUI extends Logic
 	-- 하늘에서 떨어지는 이펙트가 땅에 닿을 때까지 기다릴 시간
 	property number hold = 0
 
+	-- 동작과 이펙트의 진짜 길이(초). RUID 로 찾는다. ready 는 미리 불러 둔 카드 번호
+	property table lengths = {}
+
+	property table ready = {}
+
+	-- 부딪힌 채 멈춰 있는 공격자 { at, dx, dy, stop(멈출 시간) }. 피해를 보여 준 뒤 돌아온다. 없으면 nil
+	property any lunge = nil
+
+	-- 맞은 쪽이 밀리는 방향
+	property number pushX = 0
+
+	property number pushY = 0
+
+	-- 지금 동작 중인 몬스터. 자리 이름으로 찾는 { uid, id, till(끝나는 때) } 이다
+	property table moving = {}
+
 	-- 전투 기록. logs 는 { text, color, card } 목록, logBack 은 위로 올려 본 줄 수, names 는 몬스터 uid 로 찾는 카드 번호
 	property table logs = {}
 
@@ -98,6 +143,9 @@ script CardBattleUI extends Logic
 		self.picks = {}
 		self.numbers = {}
 		self.fxTimers = {}
+		self.lengths = {}
+		self.ready = {}
+		self.moving = {}
 		if isvalid(self.defaultGroup) then
 			self.defaultGroup.Enable = false
 		end
@@ -114,12 +162,11 @@ script CardBattleUI extends Logic
 			local n = i
 			self:Click("Battle/H" .. n, function() self:OnHand(n) end)
 			self:Drag("Battle/H" .. n, function() self:BeginCard(n) end, function(p) self:MoveCard(n, p) end, function(p) self:DropCard(n, p) end)
-			self:Hover("Battle/Log/L" .. n, function() self:HoverLog(n) end)
 			self:Hover("Battle/H" .. n, function() self:HoverHand(n) end)
 		end
 		for i = 1, 5 do
 			local n = i
-			self:Click("Lobby/D" .. n, function() self:PickDeck(n) end)
+			self:Click("Lobby/D" .. n, function() _CardDeckUI:Pick(n) end)
 		end
 		for i = 1, 4 do
 			local n = i
@@ -137,22 +184,18 @@ script CardBattleUI extends Logic
 		self:Click("Lobby/Easy", function() self:PickLevel(1) end)
 		self:Click("Lobby/Normal", function() self:PickLevel(2) end)
 		self:Click("Lobby/Start", function() self:StartGame() end)
+		self:Click("Lobby/Mode2", function() _CardTutorial:Start() end)
 		self:Click("Result/Again", function() self:StartGame() end)
 		self:Click("Result/Lobby", function() self:GoLobby() end)
-		local decks = _CardData:Cards().decks
-		for i = 1, 5 do
-			local d = decks[i]
-			self:Show("Lobby/D" .. i, d ~= nil)
-			if d ~= nil then
-				self:Text("Lobby/D" .. i .. "/Name", d.name .. " 덱")
-				self:Text("Lobby/D" .. i .. "/Info", d.info or "")
-				local art = _CardData:Art()[d.face]
-				self:Monster("Lobby/D" .. i .. "/Mon", art, art, -45, 1.15, false)
-			end
-		end
-		self:PickDeck(1)
+		self:Scale("Battle/HeroM", 1)
+		self:Scale("Battle/HeroF", 0.85)
 		self:PickLevel(2)
+		_CardDeckUI:Setup()
+		_CardDamageSkin:Ready()
+		_CardFun:Setup()
 		self:GoLobby()
+		_CardAdventureUI:Setup()
+		_CardLog:Setup()
 	end
 
 	@ExecSpace("ClientOnly")
@@ -219,10 +262,10 @@ script CardBattleUI extends Logic
 					local at = self:Ent("Battle/Gap").UITransformComponent.anchoredPosition
 					return { x = at.x, y = at.y + 60, id = h.id }
 				end
-				return { x = self.handX[i], y = -230, id = h.id }
+				return { x = self.handX[i], y = self.handY + 70, id = h.id }
 			end
 		end
-		return { x = 0, y = -230, id = 0 }
+		return { x = 0, y = self.handY + 70, id = 0 }
 	end
 
 	@ExecSpace("ClientOnly")
@@ -282,27 +325,8 @@ script CardBattleUI extends Logic
 	-- ---------- 소리 ----------
 	@ExecSpace("ClientOnly")
 	method void Sound(any id)
-		-- 소리를 한 번 낸다. 같은 소리가 잇따르거나 여러 소리가 한꺼번에 나면 건너뛴다
-		if id == nil or self.mute then
-			return
-		end
-		local now, busy = _UtilLogic.ElapsedSeconds, 0
-		local recent = {}
-		for _, h in ipairs(self.heard) do
-			if now - h.at < 0.25 then
-				recent[#recent + 1] = h
-				if h.id == id then
-					return
-				end
-				busy = busy + 1
-			end
-		end
-		self.heard = recent
-		if busy >= 3 then
-			return
-		end
-		recent[#recent + 1] = { id = id, at = now }
-		_SoundService:PlaySound(id, 0.55)
+		-- 소리를 한 번 낸다. 크기와 겹칠 때의 규칙은 CardSound 에 있다
+		_CardSound:Play(id)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -375,7 +399,7 @@ script CardBattleUI extends Logic
 		-- 마우스가 올라오면 fn 을 부르고, 나가면 자세한 카드를 닫는다
 		local e = self:Ent(path)
 		self.links[#self.links + 1] = { entity = e, kind = UITouchEnterEvent, link = e:ConnectEvent(UITouchEnterEvent, fn) }
-		self.links[#self.links + 1] = { entity = e, kind = UITouchExitEvent, link = e:ConnectEvent(UITouchExitEvent, function() self:Show("Battle/Detail", false) end) }
+		self.links[#self.links + 1] = { entity = e, kind = UITouchExitEvent, link = e:ConnectEvent(UITouchExitEvent, function() self:Show("Detail", false) end) }
 	end
 
 	@ExecSpace("ClientOnly")
@@ -449,15 +473,37 @@ script CardBattleUI extends Logic
 	@ExecSpace("ClientOnly")
 	method void Screen(string name)
 		-- 한 화면만 켠다. 손패 교체와 결과는 전투 화면 위에 겹친다
+		self:Show("Detail", false)
 		self:Show("Lobby", name == "Lobby")
-		self:Show("Battle", name ~= "Lobby")
+		self:Show("Deck", name == "Deck")
+		self:Show("Battle", name ~= "Lobby" and name ~= "Deck")
 		self:Show("Mull", name == "Mull")
 		self:Show("Result", name == "Result")
+		_CardFun:OnScreen(name)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Scenery(table view)
+		-- 싸우는 곳의 그림을 하나만 켠다. 1 헤네시스, 2 엘리니아, 3 페리온, 4 커닝시티. 보스는 어울리는 곳이 정해져 있다
+		local map = view.map or 1
+		if view.boss ~= nil then
+			map = ({ 1, 2, 4, 3, 3, 4 })[view.boss] or map
+		end
+		if map == self.scenery then
+			return
+		end
+		self.scenery = map
+		for i = 1, 4 do
+			self:Show("Battle/Map" .. i, i == map)
+			self:Show("Battle/Ground" .. i, i == map)
+		end
 	end
 
 	@ExecSpace("ClientOnly")
 	method void ToggleMute()
 		self.mute = not self.mute
+		_CardSound:SetMute(self.mute)
+		_CardFun:DrawToggles()
 		if self.mute then
 			self:Text("Battle/Mute/Label", "소리 켜기")
 		else
@@ -480,10 +526,8 @@ script CardBattleUI extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void PickDeck(integer n)
+		-- 1~5 는 기본 덱, 101~105 는 내가 만든 덱이다
 		self.deck = n
-		for i = 1, 5 do
-			self:Show("Lobby/D" .. i .. "/On", i == n)
-		end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -495,6 +539,9 @@ script CardBattleUI extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void StartGame()
+		if _CardAdventureUI:Again() then
+			return
+		end
 		-- 서버에 새 판을 부탁한다
 		self.view = nil
 		self.queue = {}
@@ -503,7 +550,22 @@ script CardBattleUI extends Logic
 		self.names = {}
 		self:DrawLog(0)
 		self.waiting = true
-		_CardBattle:RequestStart(self.deck, self.level)
+		if _CardTutorial:Deal() then
+			return
+		end
+		if _CardAdventureUI.fighting then
+			_CardAdventure:RequestFight()
+		else
+			_CardBattle:RequestStart(self.deck, self.level)
+		end
+	end
+
+	@ExecSpace("Client")
+	method void Deny(string message)
+		-- 서버가 판을 시작하지 못했다
+		self.waiting = false
+		self:GoLobby()
+		self:Toast(message)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -537,7 +599,7 @@ script CardBattleUI extends Logic
 			if h ~= nil then
 				self.picks[i] = false
 				self:Show("Mull/G" .. i .. "/Swap", false)
-				self:DrawCard("Mull/G" .. i, h.id, 0)
+				self:DrawCard("Mull/G" .. i, h.id, h.cut or 0)
 				self:Place("Mull/G" .. i, (i - (#hand + 1) / 2) * 300, 10)
 			end
 		end
@@ -545,40 +607,243 @@ script CardBattleUI extends Logic
 
 	-- ---------- 그리기 ----------
 	@ExecSpace("ClientOnly")
+	method number Wide(string text)
+		-- 글자 폭의 어림값. 글자 크기를 곱하면 폭이 된다
+		local plain, n = string.gsub(text, "<[^>]*>", ""), 0
+		for i = 1, #plain do
+			local b = string.byte(plain, i)
+			if b >= 192 then
+				n = n + 0.93
+			elseif b < 128 then
+				n = n + 0.55
+			end
+		end
+		return n
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Wrap(string text, number width, number size)
+		-- 낱말 가운데가 끊기지 않게 줄을 나눈다. text 는 나눈 글, lines 는 줄 수다
+		local out, lines = "", 0
+		for row in string.gmatch(text .. "\n", "([^\n]*)\n") do
+			local x = 0
+			if lines > 0 then
+				out = out .. "\n"
+			end
+			lines = lines + 1
+			for word in string.gmatch(row, "[^ ]+") do
+				local w = self:Wide(word) * size
+				if x > 0 and x + size * 0.3 + w > width then
+					out = out .. "\n"
+					lines = lines + 1
+					x = 0
+				elseif x > 0 then
+					out = out .. " "
+					x = x + size * 0.3
+				end
+				out = out .. word
+				x = x + w
+			end
+		end
+		return { text = out, lines = lines }
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Look(integer id)
+		-- 카드 겉모습. 사용자가 만든 카드처럼 자료가 없으면 배경과 이름표를 카드 내용으로 정한다
+		local looks, c = _CardData:Looks(), self:Card(id)
+		if looks[id] ~= nil then
+			return looks[id]
+		end
+		local kind, label = "무종족", "무종족"
+		if c.type == "skill" then
+			kind = c.job or "공용"
+			label = kind .. " 스킬"
+		elseif c.tribes ~= nil and #c.tribes > 0 then
+			kind, label = c.tribes[1], table.concat(c.tribes, " · ")
+			if #c.tribes >= 4 then
+				kind, label = "모두", "모두"
+			end
+		end
+		return { bg = looks.bg[kind] or looks.bg["무종족"], label = label, shade = 0, nameSize = math.min(20, math.floor(138 / math.max(1, self:Wide(c.name)))) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Box(string path, number x, number y, number w, number h)
+		-- 자리와 크기를 함께 바꾼다
+		local t = self:Ent(path).UITransformComponent
+		t.RectSize = Vector2(w, h)
+		t.anchoredPosition = Vector2(x, y)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Dye(string path, string hex)
+		self:Ent(path).SpriteGUIRendererComponent.Color = Color.FromHexCode(hex)
+	end
+
+	@ExecSpace("ClientOnly")
 	method void DrawCard(string path, integer id, integer cut)
-		-- 카드 한 장을 그린다. cut 은 줄어든 비용이다
-		local c = self:Card(id)
-		local art = _CardData:Art()[id]
-		local monster = c.type == "monster"
-		self:Ent(path .. "/Frame").SpriteGUIRendererComponent.Color = Color.FromHexCode(_CardData:Cards().rarity[c.rarity].color)
-		self:Show(path .. "/Skill", not monster)
-		self:Num(path .. "/Cost", math.max(0, c.cost - cut))
+		self:Face(path, id, cut, self:Card(id).text)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Face(string path, integer id, integer cut, string words)
+		-- 카드 한 장을 그린다. cut 은 줄어든 비용, words 는 카드에 적을 글이다. 좌표는 200 x 280 카드 기준이고 k 를 곱한다
+		local c, look, art = self:Card(id), self:Look(id), _CardData:Art()[id]
+		local grade, monster = _CardData:Cards().rarity[c.rarity], c.type == "monster"
+		local red = c.rarity == "legendary"
+		local k = self:Ent(path .. "/Edge").UITransformComponent.RectSize.x / 200
+		-- 등급
+		for _, name in ipairs({ "TagBg", "RimL", "RimR", "RimB", "Plate", "PanelLine", "KindBg" }) do
+			self:Dye(path .. "/" .. name, grade.color)
+		end
+		self:Dye(path .. "/PlateDark", grade.dark)
+		self:Show(path .. "/Wing", red)
+		for _, name in ipairs({ "TagEdge", "TagBg", "TagShine", "TagMvp", "Tag" }) do
+			self:Show(path .. "/" .. name, not red)
+		end
+		self:Text(path .. "/Tag", grade.name)
+		self:Image(path .. "/Badge", grade.badge)
+		self:Dye(path .. "/Badge", c.rarity == "normal" and "#E8975C" or "#FFFFFF")
+		if red then
+			self:Box(path .. "/Badge", 0, 160 * k, 72 * k, 60 * k)
+		else
+			self:Box(path .. "/Badge", 0, 160 * k, 64 * k, 64 * k)
+		end
+		-- 글. 글이 길면 글 판이 높아진다
+		local size, high = 16, 56
+		local text = self:Wrap(words, 178, size)
+		high = ({ 56, 74, 93, 106 })[text.lines] or 114
+		if words == c.text and look.panel ~= nil then
+			high = look.panel
+		end
+		while size > 12 and text.lines * size * 1.22 > high - 20 do
+			if text.lines >= 5 and high < 140 then
+				high = high + 6
+			else
+				size = size - 1
+				text = self:Wrap(words, 178, size)
+			end
+		end
+		local top = high - 132
+		self:Box(path .. "/Panel", 0, (top - high / 2) * k, 186 * k, high * k)
+		self:Box(path .. "/PanelLine", 0, (top - 1.5) * k, 186 * k, 3 * k)
+		self:Box(path .. "/Text", 0, (top - 7 - (high - 21) / 2) * k, 186 * k, (high - 21) * k)
+		self:Ent(path .. "/Text").TextGUIRendererComponent.FontSize = size * k
+		self:Text(path .. "/Text", text.text)
 		self:Text(path .. "/Name", c.name)
-		self:Text(path .. "/Text", c.text)
+		self:Ent(path .. "/Name").TextGUIRendererComponent.FontSize = look.nameSize * k
+		local w = 30
+		for i = 1, #look.label do
+			local b = string.byte(look.label, i)
+			if b >= 224 then
+				w = w + 14
+			elseif b < 128 or b >= 192 then
+				w = w + 5
+			end
+		end
+		self:Text(path .. "/Kind", look.label)
+		self:Box(path .. "/KindEdge", 0, -131.5 * k, w * k, 25 * k)
+		self:Box(path .. "/KindBg", 0, -131.5 * k, (w - 5) * k, 20 * k)
+		self:Box(path .. "/KindShine", 0, -126.5 * k, (w - 8) * k, 8 * k)
+		-- 숫자
+		self:Num(path .. "/Cost", math.max(0, c.cost - cut))
+		self:Off(path, false)
 		self:Show(path .. "/Stat", monster)
 		if monster then
 			self:Num(path .. "/Stat/Atk", c.atk)
 			self:Num(path .. "/Stat/Hp", c.hp)
 		end
-		self:Show(path .. "/Art", art ~= nil)
-		local box = self:Ent(path .. "/Sky").UITransformComponent
-		if art ~= nil and art.stand == nil then
-			-- 아이콘도 기준점(ix, iy)이 자리 가운데에 오므로, 그림의 가운데가 칸 가운데에 오게 옮긴다
-			local k = math.min(box.RectSize.x * 0.94 / art.iw, box.RectSize.y * 0.94 / art.ih)
-			self:Image(path .. "/Art", art.icon)
-			self:Ent(path .. "/Art").UITransformComponent.RectSize = Vector2(art.iw * k, art.ih * k)
-			self:Place(path .. "/Art", (art.ix - art.iw / 2) * k, box.anchoredPosition.y + (art.iy - art.ih / 2) * k)
+		-- 배경과 그림. 칸은 글 판 위(top)부터 104 까지다
+		local room, mid = 104 - top, (104 + top) / 2
+		self:Image(path .. "/Bg", look.bg)
+		self:Box(path .. "/Bg", 0, mid * k, 186 * k, room * k)
+		self:Box(path .. "/Dim", 0, mid * k, 186 * k, room * k)
+		self:Show(path .. "/Shade", look.shade > 0)
+		self:Box(path .. "/Shade", 0, mid * k, 186 * k, room * k)
+		self:Show(path .. "/Star", c.rarity == "unique")
+		self:Box(path .. "/Star", 21 * k, (104 - (room - 10) / 2) * k, 126 * k, (room - 10) * k)
+		local p = look.art
+		local icon = p ~= nil and p.icon ~= nil or p == nil and art ~= nil and art.stand == nil
+		self:Show(path .. "/Glow", red and monster)
+		for _, name in ipairs({ "Burst", "IconEdge", "IconLite" }) do
+			self:Show(path .. "/" .. name, icon)
+		end
+		self:Show(path .. "/Art", p ~= nil or art ~= nil)
+		-- 자료는 원래 글 판 높이에 맞춘 값이다. 칸이 낮아졌으면 그만큼 줄인다
+		local s, from = 1, mid
+		if look.panel ~= nil and look.panel ~= high then
+			s, from = room / (236 - look.panel), (look.panel - 28) / 2
+		end
+		if icon then
+			local z = math.min(room - 24, 96)
+			local px, py = 0, 0
+			if p ~= nil then
+				z = p.size * s
+				px, py = p.px * s - z / 2, p.py * s - z / 2
+				self:Image(path .. "/Art", p.icon)
+			else
+				px, py = (art.ix / art.iw - 0.5) * z, (art.iy / art.ih - 0.5) * z
+				self:Image(path .. "/Art", art.icon)
+			end
+			local wide = math.min(room * 1.4, 186)
+			self:Dye(path .. "/IconLite", grade.lite)
+			self:Box(path .. "/Burst", 0, mid * k, wide * k, wide * k)
+			self:Box(path .. "/IconEdge", 0, mid * k, (z + 10) * k, (z + 10) * k)
+			self:Box(path .. "/IconLite", 0, mid * k, (z + 5) * k, (z + 5) * k)
+			self:Box(path .. "/Art", px * k, (mid + py) * k, z * k, z * k)
+		elseif p ~= nil then
+			local pw, ph = p.w * s, p.h * s
+			self:Image(path .. "/Art", p.image)
+			self:Box(path .. "/Art", (p.x * s + p.px * s - pw / 2) * k, (mid + (p.y - from) * s + p.py * s - ph / 2) * k, pw * k, ph * k)
+			self:Box(path .. "/Glow", p.x * s * k, mid * k, 190 * s * k, 180 * s * k)
 		elseif art ~= nil then
-			-- 그림 칸 안에 들어가게 줄인다
-			local k = math.min(box.RectSize.x * 0.94 / art.vw, box.RectSize.y * 0.92 / art.vh)
-			self:Monster(path .. "/Art", art, art, box.anchoredPosition.y - box.RectSize.y * 0.45, k, false)
+			local z = math.min(138 / art.vw, (room - 10) / art.vh)
+			self:Monster(path .. "/Art", art, art, (top + 7) * k, z * k, false)
+			self:Box(path .. "/Glow", 18 * k, mid * k, 190 * k, 180 * k)
+			local t = self:Ent(path .. "/Art").UITransformComponent
+			t.anchoredPosition = Vector2(t.anchoredPosition.x + 18 * k, t.anchoredPosition.y)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Thumb(string path, integer id, number w, number h)
+		-- 덱 목록의 작은 그림. path 아래 Bg 와 Mon 에 그린다
+		local art, bg, mon = _CardData:Art()[id], self:Look(id).bg, path .. "/Mon"
+		local at = self:Ent(path .. "/Bg").UITransformComponent.anchoredPosition
+		self:Image(path .. "/Bg", bg)
+		self:Show(mon, art ~= nil)
+		if art == nil then
+			return
+		elseif art.stand ~= nil then
+			self:Monster(mon, art, art, at.y - h / 2 + 1, math.min((w - 4) / art.vw, (h - 2) / art.vh), false)
+			local t = self:Ent(mon).UITransformComponent
+			t.anchoredPosition = Vector2(at.x + t.anchoredPosition.x, t.anchoredPosition.y)
+		else
+			local z = h - 3
+			self:Image(mon, art.icon)
+			self:Box(mon, at.x + (art.ix / art.iw - 0.5) * z, at.y + (art.iy / art.ih - 0.5) * z, z, z)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Off(string path, boolean on)
+		-- 못 내는 카드. 그림만 어둡게 하고 MP 를 회색으로 바꾼다
+		self:Show(path .. "/Dim", on)
+		local text = self:Ent(path .. "/Cost").TextGUIRendererComponent
+		if on then
+			self:Dye(path .. "/CostBg", "#7B7F8C")
+			text.FontColor = Color.FromHexCode("#FF9A8C")
+		else
+			self:Dye(path .. "/CostBg", "#2583E6")
+			text.FontColor = Color.FromHexCode("#FFFFFF")
 		end
 	end
 
 	@ExecSpace("ClientOnly")
 	method number Size(integer count)
 		-- 몬스터가 적을수록 크게 그린다. 7마리가 서도 겹치지 않는다
-		return math.min(1.32, 1350 / (178 * math.max(1, count)))
+		return math.min(1.42, 1640 / (self.gapX * math.max(1, count)))
 	end
 
 	@ExecSpace("ClientOnly")
@@ -588,9 +853,9 @@ script CardBattleUI extends Logic
 		if m == nil then
 			return
 		end
-		local y = 245
+		local y = self.foeY
 		if seat == 1 then
-			y = -95
+			y = self.mineY
 		end
 		self:Place(path, x, y)
 		self:Scale(path, k)
@@ -606,30 +871,44 @@ script CardBattleUI extends Logic
 		mon.AnimClipPlayType = SpriteAnimClipPlayType.Loop
 		mon.FlipX = flip
 		self:Monster(path .. "/Mon", art, art, -62, 1, flip)
-		self:Show(path .. "/Front", front)
-		self:Show(path .. "/Lv", front)
+		-- 동작(공격, 쓰러짐 등) 중이면 끝날 때까지 서 있는 그림을 감춰 둔다
+		local act = self.moving[path]
+		local busy = act ~= nil and act.uid == m.uid and act.id == m.id and act.till > _UtilLogic.ElapsedSeconds
+		if not busy then
+			self.moving[path] = nil
+		end
+		self:Show(path .. "/Act", busy)
+		self:Show(path .. "/Mon", not busy)
+		self:Show(path .. "/Front", front and not busy)
+		self:Show(path .. "/Lv", front and not busy)
+		self:Prepare(m.id)
 		if front then
 			self:Monster(path .. "/Front", art.front, art, -62, 1, false)
 			self:Place(path .. "/Lv", art.x + art.lv.x, -62 + art.lv.y)
 			self:Text(path .. "/Lv", tostring(math.floor(m.atk)) .. "/" .. tostring(math.floor(m.hp)))
 		end
 		-- 은신은 몬스터만 비쳐 보이게 한다. 공격력과 HP 는 또렷하게 둔다
-		local body = Color(1, 1, 1, 1)
-		if m.kw.stealth then
-			body = Color(1, 1, 1, 0.4)
-		end
-		mon.Color = body
-		self:Ent(path .. "/Front").SpriteGUIRendererComponent.Color = body
-		self:Ent(path .. "/Pad").SpriteGUIRendererComponent.Color = body
-		-- 길막기는 뒤에 선 방패, 보호막은 노란 막, 빙결은 얼음, 중독은 독안개로 보인다
+		local body = self:Body(m)
+		self:Paint(path, body)
+		self:Ent(path .. "/Pad").SpriteGUIRendererComponent.Color = Color(1, 1, 1, body.a)
+		-- 길막기는 앞에 세운 방패, 보호막은 금빛 막, 빙결은 얼음, 중독은 독안개로 보인다
 		local mid = art.vh / 2 - 62
 		self:Show(path .. "/Wall", wall)
+		-- 방패는 몬스터 앞에 서고 온몸보다 크다. 테두리만 또렷하고 가운데는 비쳐서 몬스터와 보호막이 함께 보인다
+		local ball = math.max(105, math.min(245, math.max(art.vw, art.vh) * 1.2))
+		if wall then
+			local ww, wh = math.max(120, math.min(214, art.vw * 1.16)), math.max(126, math.min(226, art.vh * 1.24))
+			if m.kw.shield then
+				ww, wh = math.max(ww, ball * 1.04), math.max(wh, ball * 1.08)
+			end
+			ww, wh = math.max(ww, wh * 0.8), math.max(wh, ww * 0.98)
+			self:DrawShield(path .. "/Wall", wh / 2 - 84, ww, wh)
+		end
 		self:Show(path .. "/Bubble", m.kw.shield == true)
-		local round = math.max(1.35, math.min(1.9, math.max(art.vw, art.vh) * 1.15 / 100))
-		self:Scale(path .. "/Bubble", round)
-		self:Place(path .. "/Bubble", 0, mid - 38 * round)
+		self:Scale(path .. "/Bubble", ball / 140)
+		self:Place(path .. "/Bubble", 0, mid)
 		self:Show(path .. "/Ice", m.frozen == true)
-		self:Ent(path .. "/Ice").UITransformComponent.RectSize = Vector2(math.max(170, art.vw * 1.25), math.max(140, art.vh * 1.15))
+		self:Ent(path .. "/Ice").UITransformComponent.RectSize = Vector2(math.max(120, art.vw * 1.25), math.max(96, art.vh * 1.15))
 		self:Place(path .. "/Ice", 0, mid - 4)
 		local cloud = nil
 		if m.poison then
@@ -641,12 +920,63 @@ script CardBattleUI extends Logic
 		if cloud ~= nil then
 			self:Image(path .. "/Cloud", cloud.r)
 			self:Scale(path .. "/Cloud", cloud.k)
+			local tint = Color(0.75, 0.3, 1, 0.5)
+			if m.poison then
+				tint = Color(0.35, 0.75, 0.1, 0.6)
+			end
+			self:Ent(path .. "/Cloud").SpriteGUIRendererComponent.Color = tint
 			self:Place(path .. "/Cloud", cloud.x, cloud.y - 30)
 		end
 		-- 봉인은 능력이 사라진 것이라 글자로만 알린다
 		self:Show(path .. "/Note", m.silenced == true)
 		self:Place(path .. "/Note", 0, art.vh - 40)
 		self:DrawStat(path, m)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawShield(string path, number y, number w, number h)
+		-- 방패 모양의 꼭짓점을 막대로 이어 속이 빈 테두리를 만든다
+		self:Place(path, 0, y)
+		self:Box(path .. "/Art", 0, 0, w * 1.24, h * 1.1)
+		local p = { { 0, 0.5 }, { 0.47, 0.36 }, { 0.45, -0.04 }, { 0.28, -0.32 }, { 0, -0.5 }, { -0.28, -0.32 }, { -0.45, -0.04 }, { -0.47, 0.36 } }
+		for i = 1, 8 do
+			local a, b = p[i], p[i % 8 + 1]
+			local dx, dy = (b[1] - a[1]) * w, (b[2] - a[2]) * h
+			local x, y0, long = (a[1] + b[1]) / 2 * w, (a[2] + b[2]) / 2 * h, math.sqrt(dx * dx + dy * dy)
+			local turn = math.deg(math.acos(math.max(-1, math.min(1, dx / long))))
+			if dy < 0 then
+				turn = -turn
+			end
+			for name, thick in pairs({ E = 15, L = 8 }) do
+				self:Box(path .. "/" .. name .. i, x, y0, long + thick * 0.8, thick)
+				self:Tilt(path .. "/" .. name .. i, turn)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Body(table m)
+		-- 상태에 따른 몸 색
+		local a = 1
+		if m.kw.stealth then
+			a = 0.4
+		end
+		if m.frozen then
+			return Color(0.55, 0.8, 1, a)
+		elseif m.poison then
+			return Color(0.82, 1, 0.68, a)
+		elseif m.infect then
+			return Color(0.9, 0.82, 1, a)
+		end
+		return Color(1, 1, 1, a)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Paint(string path, any color)
+		-- 몬스터 그림의 색. 서 있는 그림, 말풍선 그림, 동작 그림을 함께 바꾼다
+		for _, part in ipairs({ "/Mon", "/Front", "/Act" }) do
+			self:Ent(path .. part).SpriteGUIRendererComponent.Color = color
+		end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -683,7 +1013,7 @@ script CardBattleUI extends Logic
 		self.slots = slots
 		local k = self:Size(#list)
 		for i = 1, 7 do
-			self:DrawSlot("Battle/" .. side .. i, list[i], seat, (i - (#list + 1) / 2) * 178 * k, k)
+			self:DrawSlot("Battle/" .. side .. i, list[i], seat, self.midX + (i - (#list + 1) / 2) * self.gapX * k, k)
 		end
 	end
 
@@ -704,6 +1034,7 @@ script CardBattleUI extends Logic
 	method void Render()
 		-- 받은 상태 그대로 전투 화면을 다시 그린다
 		local v = self.view
+		_CardSound:LoadView(v)
 		self.slots = {}
 		self.dropAt = 0
 		self:Show("Battle/Gap", false)
@@ -737,11 +1068,11 @@ script CardBattleUI extends Logic
 		self:Text("Battle/Mp", "MP " .. tostring(math.floor(me.mp)) .. " / " .. tostring(math.floor(me.maxMp)))
 		for i = 1, 10 do
 			self:Show("Battle/Pip" .. i, i <= me.maxMp or i <= me.mp)
-			local tint = Color(0.25, 0.72, 1, 1)
+			local tint = "#38A9F0"
 			if i > me.mp then
-				tint = Color(0.25, 0.25, 0.3, 1)
+				tint = "#D3BE93"
 			end
-			self:Ent("Battle/Pip" .. i).SpriteGUIRendererComponent.Color = tint
+			self:Dye("Battle/Pip" .. i, tint)
 		end
 		self.held = {}
 		for i, h in ipairs(me.hand) do
@@ -749,22 +1080,45 @@ script CardBattleUI extends Logic
 		end
 		self:DrawHand()
 		self:Mark()
+		self:Prepare(0)
+		for _, h in ipairs(me.hand) do
+			self:Prepare(h.id)
+		end
+		_CardAdventureUI:Dress(self.view)
 	end
 
 	@ExecSpace("ClientOnly")
 	method void DrawHand()
-		-- 보이는 손패(held)를 한 줄로 늘어놓는다
-		local step = math.min(205, 1160 / math.max(1, #self.held))
+		-- 보이는 손패(held)를 부채꼴로 펼친다. 작아도 카드 전체가 화면 안에 보이고, 마우스를 올리면 커진다
+		local n = #self.held
+		local step, tilt = math.min(116, 780 / math.max(1, n - 1)), math.min(4, 16 / math.max(1, n))
 		for i = 1, 10 do
 			local h, path = self.held[i], "Battle/H" .. i
 			self:Show(path, h ~= nil)
 			if h ~= nil then
+				local t = i - (n + 1) / 2
 				self:DrawCard(path, h.id, self:Cut(h))
-				self.handX[i] = 10 + (i - (#self.held + 1) / 2) * step
-				self:Place(path, self.handX[i], -398)
-				self:Scale(path, 1)
+				-- 일곱 장까지는 겹치지 않는다. 더 많으면 간격과 기울기를 줄인다. 바깥 카드도 화면 밖으로 나가지 않게 조금만 내린다
+				self.handX[i] = self.handX0 + t * step
+				self.handH[i] = self.handY - math.min(10, t * t * step * math.rad(tilt) / 2)
+				self.handA[i] = t * -tilt
+				self:Rest(i)
 			end
 		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Rest(integer n)
+		-- 손패 n 번째 카드를 부채꼴의 제자리에 둔다
+		local path = "Battle/H" .. n
+		self:Place(path, self.handX[n], self.handH[n])
+		self:Scale(path, self.handK)
+		self:Tilt(path, self.handA[n])
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tilt(string path, number angle)
+		self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, angle)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -774,7 +1128,9 @@ script CardBattleUI extends Logic
 		self:Text("Battle/HandF", "손패 " .. tostring(count))
 		for i = 1, 10 do
 			self:Show("Battle/FB" .. i, i <= count)
-			self:Place("Battle/FB" .. i, (i - (count + 1) / 2) * 46, 512)
+			local t = i - (count + 1) / 2
+			self:Place("Battle/FB" .. i, t * 34 - 60, 512 + t * t * 1.5)
+			self:Tilt("Battle/FB" .. i, t * 5)
 		end
 	end
 
@@ -799,7 +1155,7 @@ script CardBattleUI extends Logic
 		local out = {}
 		if self.view ~= nil and self.view.legal ~= nil then
 			for i, a in ipairs(self.view.legal) do
-				if a.type == kind and a.uid == uid then
+				if a.type == kind and a.uid == uid and _CardTutorial:Allows(a) then
 					out[#out + 1] = { n = i, target = a.target }
 				end
 			end
@@ -862,18 +1218,22 @@ script CardBattleUI extends Logic
 			local chosen = self.selKind == "play" and self.selUid == h.uid
 			local usable = mine and #self:Acts("play", h.uid) > 0
 			self:Show(path .. "/Ring", chosen or usable)
-			self:Show(path .. "/Dim", mine and not usable)
-			local y = -398
+			self:Dye(path .. "/Ring", chosen and "#FFD23F" or "#59F03C")
+			self:Off(path, mine and not usable)
+			self:Rest(i)
 			if chosen then
-				y = -340
+				-- 고른 카드는 바로 서서 솟아오른다
+				self:Tilt(path, 0)
+				self:Place(path, self.handX[i], self.handY + 80)
+				self:Scale(path, self.handK * 1.5)
 			end
-			self:Place(path, self.handX[i], y)
 		end
-		local tint = Color(0.49, 0.71, 0.09, 1)
+		local tint = "#7CC93A"
 		if not mine then
-			tint = Color(0.4, 0.4, 0.4, 1)
+			tint = "#CFC6B8"
 		end
-		self:Ent("Battle/End/Body").SpriteGUIRendererComponent.Color = tint
+		self:Dye("Battle/End/Body", tint)
+		self:Dye("Battle/End/BodySide", mine and "#4E8F1C" or "#A79C8B")
 		if v.phase == "mulligan" then
 			self:Text("Battle/Turn", "준비 중")
 		elseif v.turn == 1 then
@@ -889,28 +1249,31 @@ script CardBattleUI extends Logic
 	method void Detail(integer id, number x, number y)
 		-- 자세한 카드를 띄운다
 		local c = self:Card(id)
-		self:DrawCard("Battle/Detail", id, 0)
-		self:Text("Battle/Detail/Text", c.more or c.text)
-		local line = _CardData:Cards().rarity[c.rarity].name
-		if c.type == "skill" then
-			line = line .. " 스킬"
-			if c.job ~= nil then
-				line = line .. ", " .. c.job
-			end
-		elseif c.tribes ~= nil then
-			line = line .. ", " .. table.concat(c.tribes, ", ")
-		end
-		if c.set == "event" then
-			line = line .. ", 이벤트"
-		end
-		self:Text("Battle/Detail/Kind", line)
+		self:Face("Detail", id, 0, c.more or c.text)
 		local help = _CardData:Help(id)
-		self:Text("Battle/Detail/Help", help)
-		self:Show("Battle/Detail/Help", help ~= "")
-		self:Show("Battle/Detail/HelpEdge", help ~= "")
-		self:Show("Battle/Detail/HelpBg", help ~= "")
-		self:Place("Battle/Detail", math.max(-740, math.min(740, x)), y)
-		self:Show("Battle/Detail", true)
+		if self.state ~= "" then
+			help = self.state .. (help ~= "" and "\n" or "") .. help
+		end
+		self:Text("Detail/Help", help)
+		self:Show("Detail/Help", help ~= "")
+		self:Show("Detail/HelpEdge", help ~= "")
+		self:Show("Detail/HelpBg", help ~= "")
+		-- 설명 칸을 글 줄 수에 맞춘다
+		local lines = 0
+		for line in string.gmatch(help, "[^\n]+") do
+			line = string.gsub(line, "<[^>]*>", "")
+			lines = lines + math.max(1, math.ceil(#line / 78))
+		end
+		local high = math.max(1, math.min(5, lines)) * 25 + 20
+		for name, more in pairs({ HelpEdge = 8, HelpBg = 0, Help = -8 }) do
+			local rect = self:Ent("Detail/" .. name).UITransformComponent
+			rect.RectSize = Vector2(rect.RectSize.x, high + more)
+			self:Place("Detail/" .. name, 0, -276 - high / 2)
+		end
+		self.popAt = self.popAt + 1
+		self:Scale("Detail", 1)
+		self:Place("Detail", math.max(-740, math.min(740, x)), y)
+		self:Show("Detail", true)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -928,7 +1291,17 @@ script CardBattleUI extends Logic
 		else
 			x = x + 330
 		end
+		-- 지금 걸린 상태가 무엇인지 카드 아래에 함께 적는다
+		local words = {}
+		for _, w in ipairs({ { m.poison, "중독", "주인의 턴이 끝날 때마다 피해 " .. tostring(math.floor(m.poison or 0)) }, { m.infect, "감염", "쓰러지면 상대 전장에 좀비버섯으로 일어나요" },
+			{ m.frozen, "빙결", "얼어서 공격하지 못해요" }, { m.silenced, "봉인", "능력이 사라졌어요" } }) do
+			if w[1] then
+				words[#words + 1] = "<b><color=#FFD65C>" .. w[2] .. "</color></b>: " .. w[3]
+			end
+		end
+		self.state = table.concat(words, "\n")
 		self:Detail(m.id, x, 120)
+		self.state = ""
 	end
 
 	@ExecSpace("ClientOnly")
@@ -938,7 +1311,23 @@ script CardBattleUI extends Logic
 		end
 		local h = self.view.seats[1].hand[n]
 		if h ~= nil then
-			self:Detail(h.id, self:Ent("Battle/H" .. n).UITransformComponent.anchoredPosition.x, 120)
+			-- 작게 있던 카드가 그 자리에서 솟아오르며 커진다. 용어 설명은 화면 안쪽 옆에 붙인다
+			self:Detail(h.id, self.handX[n], -258)
+			local side = 384
+			if self.handX[n] > 250 then
+				side = -384
+			end
+			local high = self:Ent("Detail/HelpBg").UITransformComponent.RectSize.y
+			for _, name in ipairs({ "HelpEdge", "HelpBg", "Help" }) do
+				self:Place("Detail/" .. name, side, 220 - high / 2)
+			end
+			local pop, x = self.popAt, math.max(-740, math.min(740, self.handX[n]))
+			_TweenLogic:PlayTween(0, 1, 0.12, EaseType.QuadEaseOut, function(v)
+				if self.popAt == pop then
+					self:Scale("Detail", 0.6 + 0.4 * v)
+					self:Place("Detail", x, -350 + 92 * v)
+				end
+			end)
 		end
 	end
 
@@ -949,7 +1338,7 @@ script CardBattleUI extends Logic
 		self.selKind = ""
 		self.waiting = true
 		self:HideArrow()
-		self:Show("Battle/Detail", false)
+		self:Show("Detail", false)
 		self:Mark()
 		_CardBattle:RequestAct(self.view.seq, n, self.dropAt)
 	end
@@ -982,13 +1371,13 @@ script CardBattleUI extends Logic
 				if i >= at then
 					n = i + 1
 				end
-				x, size = (n - (#board + 2) / 2) * 178 * k, k
+				x, size = self.midX + (n - (#board + 2) / 2) * self.gapX * k, k
 			end
 			self:Place(slot.path, x, slot.y)
 			self:Scale(slot.path, size)
 		end
 		if at > 0 then
-			self:Place("Battle/Gap", (at - (#board + 2) / 2) * 178 * k, -95 - 70 * k)
+			self:Place("Battle/Gap", self.midX + (at - (#board + 2) / 2) * self.gapX * k, self.mineY - 70 * k)
 			self:Scale("Battle/Gap", k)
 		end
 	end
@@ -997,13 +1386,13 @@ script CardBattleUI extends Logic
 	method any TargetAt(Vector2 p)
 		-- 이 위치에 있는 몬스터나 캐릭터. 없으면 nil
 		for uid, slot in pairs(self.slots) do
-			if math.abs(slot.x - p.x) < 88 * slot.k and math.abs(slot.y - p.y) < 118 * slot.k then
+			if math.abs(slot.x - p.x) < 82 * slot.k and math.abs(slot.y - p.y) < 118 * slot.k then
 				return { seat = slot.seat, id = uid }
 			end
 		end
 		for seat = 1, 2 do
 			local at = self:Where(seat, 0)
-			if math.abs(at.x - p.x) < 115 and math.abs(at.y - p.y) < 140 then
+			if math.abs(at.x - p.x) < 115 and math.abs(at.y - p.y) < 110 then
 				return { seat = seat, id = 0 }
 			end
 		end
@@ -1024,7 +1413,7 @@ script CardBattleUI extends Logic
 			self:Refuse(h)
 			return
 		end
-		self:Show("Battle/Detail", false)
+		self:Show("Detail", false)
 		self:Select("play", h.uid)
 		self.dragKind = "play"
 	end
@@ -1038,12 +1427,14 @@ script CardBattleUI extends Logic
 			local acts = self:Acts("play", h.uid)
 			if acts[1].target == nil then
 				self:Place("Battle/H" .. n, p.x, p.y)
+				self:Scale("Battle/H" .. n, 0.9)
 			end
 			return
 		end
 		self:Place("Battle/H" .. n, p.x, p.y)
+		self:Scale("Battle/H" .. n, 0.9)
 		local at = 0
-		if p.y > -260 then
+		if p.y > self.playY then
 			at = 1
 			for _, m in ipairs(self.view.seats[1].board) do
 				if self.slots[m.uid].x < p.x then
@@ -1063,9 +1454,13 @@ script CardBattleUI extends Logic
 			return
 		end
 		local h = self.view.seats[1].hand[n]
-		if p.y <= -260 then
-			self:Select("", 0)
-			return
+		if p.y <= self.playY then
+			-- 내 캐릭터는 손패 칸에 서 있다. 거기에 쓰는 스킬이면 취소가 아니다
+			local acts, me = self:Acts("play", h.uid), self:TargetAt(p)
+			if acts[1].target == nil or self:Card(h.id).type == "monster" or me == nil or me.id ~= 0 then
+				self:Select("", 0)
+				return
+			end
 		end
 		self:MoveCard(n, p)
 		self.dropFrom = p
@@ -1102,7 +1497,7 @@ script CardBattleUI extends Logic
 		if m == nil or #self:Acts("attack", m.uid) == 0 then
 			return
 		end
-		self:Show("Battle/Detail", false)
+		self:Show("Detail", false)
 		self:Select("attack", m.uid)
 		self.dragKind = "attack"
 	end
@@ -1129,6 +1524,9 @@ script CardBattleUI extends Logic
 	@ExecSpace("ClientOnly")
 	method void Refuse(table h)
 		-- 이 카드를 왜 못 내는지 알려 준다
+		if _CardTutorial:Refuse() then
+			return
+		end
 		local cost = math.max(0, self:Card(h.id).cost - self:Cut(h))
 		if self.view.seats[1].limited then
 			self:Toast("시간이 멈춰서 이번 턴에는 카드를 더 낼 수 없어요")
@@ -1244,17 +1642,19 @@ script CardBattleUI extends Logic
 			return
 		end
 		for i, a in ipairs(self.view.legal) do
-			if a.type == "end" then
+			if a.type == "end" and _CardTutorial:Allows(a) then
 				self:Send(i)
 				return
 			end
 		end
+		_CardTutorial:Refuse()
 	end
 
 	-- ---------- 서버에서 받기와 연출 ----------
 	@ExecSpace("Client")
 	method void Receive(table ev, table view, string message)
 		-- 받은 차례대로 보여 준다. 앞의 연출이 끝나지 않았으면 줄을 세운다
+		_CardDamageSkin:FoeBack(view)
 		self:Whole(ev)
 		self:Whole(view)
 		self.queue[#self.queue + 1] = { ev = ev, view = view, message = message }
@@ -1287,6 +1687,7 @@ script CardBattleUI extends Logic
 		self.beat = _UtilLogic.ElapsedSeconds
 		while #self.queue > 0 do
 			local q = table.remove(self.queue, 1)
+			self:Scenery(q.view)
 			if q.view.phase == "mulligan" then
 				self.view = q.view
 				self:Screen("Mull")
@@ -1295,11 +1696,11 @@ script CardBattleUI extends Logic
 					self:Show("Battle/H" .. i, false)
 				end
 				self:DrawMulligan()
-				self:Show("Battle/Detail", false)
+				self:Show("Detail", false)
 			else
 				self:Screen("Battle")
 				if self.view ~= nil then
-					self:Show("Battle/Detail", false)
+					self:Show("Detail", false)
 					self:PlayEvents(q.ev, q.view)
 				end
 				-- 연출 중에 로비로 나갔으면 남은 줄은 비어 있고 view 도 없다
@@ -1335,6 +1736,8 @@ script CardBattleUI extends Logic
 		self:Text("Result/Title", text)
 		self:Text("Result/Info", tostring(math.floor(self.view.turnNo)) .. "턴 만에 끝났어요")
 		self:Screen("Result")
+		_CardFun:OnResult(self.view)
+		_CardAdventureUI:Result(self.view)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -1342,16 +1745,19 @@ script CardBattleUI extends Logic
 		-- 몬스터나 캐릭터가 화면 어디에 있는지. 새로 나온 몬스터는 아직 자리가 없어 nil 이다
 		if uid == 0 then
 			if seat == 1 then
-				return { path = "Battle/HeroM", x = -810, y = -110 }
+				return { path = "Battle/HeroM", x = -430, y = -385 }
 			end
-			return { path = "Battle/HeroF", x = 810, y = 230 }
+			return { path = "Battle/HeroF", x = 430, y = 455 }
 		end
 		return self.slots[uid]
 	end
 
 	@ExecSpace("ClientOnly")
-	method void Number(table at, string text, Color color)
-		-- 피해나 회복 숫자가 떠오르다 사라진다
+	method void Number(table at, string text, Color color, number size)
+		-- 피해나 회복 숫자가 튀어나왔다가 떠오르며 사라진다. size 는 크기 배율이다
+		if _CardDamageSkin:Play(at, text, size) then
+			return
+		end
 		self.numberAt = self.numberAt % 14 + 1
 		local path = "Battle/N" .. self.numberAt
 		local old = self.numbers[self.numberAt]
@@ -1362,7 +1768,11 @@ script CardBattleUI extends Logic
 		self:Ent(path).TextGUIRendererComponent.FontColor = color
 		self:Place(path, at.x, at.y)
 		self:Show(path, true)
-		local tween = _TweenLogic:MakeTween(0, 70, 0.8, EaseType.QuadEaseOut, function(v) self:Place(path, at.x, at.y + v) end)
+		self:Scale(path, size * 1.5)
+		local tween = _TweenLogic:MakeTween(0, 1, 0.8, EaseType.QuadEaseOut, function(v)
+			self:Place(path, at.x, at.y + 70 * v)
+			self:Scale(path, size * (1 + 0.5 * math.max(0, 1 - v * 3)))
+		end)
 		tween:SetOnEndCallback(function() self:Show(path, false) end)
 		tween:Play()
 		self.numbers[self.numberAt] = tween
@@ -1370,22 +1780,81 @@ script CardBattleUI extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void Slam(table from, table to)
-		-- 상대에게 뛰어가 몸으로 부딪히고 돌아온다
+		-- 상대에게 뛰어가 몸으로 부딪힌다. 피해를 보여 준 뒤 Release 가 제자리로 돌려보낸다
 		local art = _CardData:Art()[from.id or 0]
 		if art ~= nil and art.attack ~= nil then
-			self:Motion(from, art.attack)
+			self:Motion(from, art.attack, 0.9, false)
 		end
-		self:Voice(from.id or 0, "attack")
 		local dx, dy = (to.x - from.x) * 0.75, (to.y - from.y) * 0.75
-		_TweenLogic:PlayTween(0, 1, 0.18, EaseType.QuadEaseIn, function(v) self:Shift(from, dx * v, dy * v) end)
-		self:Pause(0.2)
-		_TweenLogic:PlayTween(1, 0, 0.2, EaseType.QuadEaseOut, function(v) self:Shift(from, dx * v, dy * v) end)
+		-- 살짝 물러났다가 달려든다
+		_TweenLogic:PlayTween(0, 1, 0.24, EaseType.QuadEaseIn, function(v)
+			local go = v * v * 1.25 - v * 0.25
+			self:Shift(from, dx * go, dy * go)
+		end)
+		self:Pause(0.25)
+		local far = math.max(1, math.sqrt(dx * dx + dy * dy))
+		self.pushX, self.pushY = dx / far, dy / far
+		self.lunge = { at = from, dx = dx, dy = dy, stop = 0.06 }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Release()
+		-- 부딪힌 채 아주 짧게 멈췄다가 제자리로 돌아온다
+		local go = self.lunge
+		if go == nil then
+			return
+		end
+		self:Pause(go.stop)
+		self.lunge = nil
+		_TweenLogic:PlayTween(1, 0, 0.2, EaseType.QuadEaseOut, function(v) self:Shift(go.at, go.dx * v, go.dy * v) end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hit(table at, number value)
+		-- 맞은 쪽이 붉게 번쩍이고 밀려난다. 피해가 클수록 더 멀리 밀리고 화면이 흔들린다
+		if value >= 5 then
+			self:Quake(math.min(20, 3 + value * 1.2))
+		end
+		local go = self.lunge
+		if go ~= nil then
+			go.stop = math.max(go.stop, math.min(0.16, 0.05 + value * 0.012))
+		end
+		if at.uid == nil then
+			-- 캐릭터
+			local mon = self:Ent(at.path .. "/Mon").SpriteGUIRendererComponent
+			mon.Color = Color(1, 0.35, 0.3, 1)
+			_TimerService:SetTimerOnce(function() mon.Color = Color(1, 1, 1, 1) end, 0.16)
+		else
+			self:Paint(at.path, Color(1, 0.35, 0.3, 1))
+			_TimerService:SetTimerOnce(function()
+				local m = self:Find(at.uid)
+				if m ~= nil and self.slots[at.uid] == at then
+					self:Paint(at.path, self:Body(m))
+				end
+			end, 0.16)
+		end
+		if go ~= nil and go.at == at then
+			return -- 달려든 쪽은 돌아가는 움직임이 따로 있다
+		end
+		local far, dx, dy = math.min(52, 12 + value * 5), self.pushX, self.pushY
+		_TimerService:SetTimerOnce(function()
+			_TweenLogic:PlayTween(0, 1, 0.26, EaseType.QuadEaseOut, function(v)
+				local k = far * 4 * v * (1 - v)
+				if at.uid ~= nil then
+					self:Shift(at, dx * k, dy * k)
+				else
+					self:Place(at.path, at.x + dx * k, at.y - 30 + dy * k)
+				end
+			end)
+		end, 0.05)
 	end
 
 	@ExecSpace("ClientOnly")
 	method string Effect(table fx, number x, number y)
-		-- 이펙트(CardData 의 Fx)를 (x, y) 에서 한 번 보여 준다. 쓴 자리의 이름을 돌려준다
-		self.fxAt = self.fxAt % 16 + 1
+		-- 이펙트(CardData 의 Fx)를 (x, y) 에서 한 번 끝까지 보여 준다. 쓴 자리의 이름을 돌려준다
+		local rate = self:Rate(fx.r, 1.6)
+		local sec = self:Length(fx.r) / rate
+		self.fxAt = self.fxAt % 24 + 1
 		local n = self.fxAt
 		local path = "Battle/X" .. n
 		if self.fxTimers[n] ~= nil then
@@ -1393,17 +1862,17 @@ script CardBattleUI extends Logic
 		end
 		self:Show(path, false)
 		self:Image(path, fx.r)
-		self:Ent(path).SpriteGUIRendererComponent.PlayRate = fx.v
+		self:Ent(path).SpriteGUIRendererComponent.PlayRate = rate
 		self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, 0)
-		self:Scale(path, fx.k)
-		self:Place(path, x + fx.x, y + fx.y)
+		self:Scale(path, fx.k * self.fxK)
+		self:Place(path, x + fx.x * self.fxK, y + fx.y * self.fxK)
 		self:Show(path, true)
 		self.fxTimers[n] = _TimerService:SetTimerOnce(function()
 			self.fxTimers[n] = nil
 			self:Show(path, false)
 			-- 같은 그림을 다시 쓸 때 처음 장면부터 돌게 비워 둔다
 			self:Image(path, "")
-		end, fx.s)
+		end, sec + 0.05)
 		return path
 	end
 
@@ -1450,21 +1919,127 @@ script CardBattleUI extends Logic
 		if fx.at == "target" and e.target ~= nil then
 			at = self:Where(e.target.seat, e.target.id) or at
 		elseif fx.at == "foes" or fx.at == "mine" then
-			at = { x = 0, y = -110 }
+			at = { x = self.midX, y = self.mineY }
 			if (e.seat == 1) == (fx.at == "foes") then
-				at.y = 205
+				at.y = self.foeY - 20
 			end
 		end
 		self:Effect(fx.cast, at.x, at.y)
-		self:Pause(math.min(0.9, fx.cast.s * 0.7))
+		self:Pause(math.min(1.1, self:Length(fx.cast.r) / self:Rate(fx.cast.r, 1.6) * 0.75))
 	end
 
 	@ExecSpace("ClientOnly")
-	method void Motion(table at, table pic)
-		-- 몬스터가 동작(공격, 등장, 쓰러짐)을 한 번 한다. 다음에 다시 그릴 때 서 있는 그림으로 돌아온다
-		local mon = self:Ent(at.path .. "/Mon").SpriteGUIRendererComponent
-		mon.AnimClipPlayType = SpriteAnimClipPlayType.Onetime
-		self:Monster(at.path .. "/Mon", pic, _CardData:Art()[at.id], -62, 1, at.flip)
+	method number Length(string ruid)
+		-- 움직임 하나가 끝까지 도는 데 걸리는 시간(초). 처음에는 그림을 불러오므로, 바꿔 끼울 때 깜빡이거나 늘어나지 않는다
+		if self.lengths[ruid] == nil then
+			local clip = _ResourceService:LoadAnimationClipAndWait(ruid)
+			local sec = 0
+			if clip ~= nil then
+				for i = 1, clip.Frames.Count do
+					sec = sec + clip.Frames[i].Delay
+				end
+				if sec > clip.Frames.Count * 5 then
+					sec = sec / 1000 -- 밀리초로 적힌 그림
+				end
+			end
+			if sec <= 0 then
+				sec = 1
+			end
+			self.lengths[ruid] = sec
+		end
+		return self.lengths[ruid]
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Rate(string ruid, number most)
+		-- 재생 빠르기. most 초보다 긴 것만 most 초에 끝나게 빨리 돌린다
+		return math.max(1, self:Length(ruid) / most)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Prepare(integer id)
+		-- 이 카드가 쓸 동작과 이펙트를 뒤에서 미리 불러 둔다. 0 은 공통 이펙트다
+		if self.ready[id] then
+			return
+		end
+		self.ready[id] = true
+		_TimerService:SetTimerOnce(function()
+			local list = _CardData:Fx().common
+			if id > 0 then
+				list = _CardData:Art()[id] or {}
+				for _, fx in pairs(_CardData:Fx().card[id] or {}) do
+					if type(fx) == "table" then
+						self:Length(fx.r)
+					end
+				end
+			end
+			for name, pic in pairs(list) do
+				if type(pic) == "table" and pic.r ~= nil then
+					self:Length(pic.r)
+				end
+			end
+		end, 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Motion(table at, table pic, number most, boolean stay)
+		-- 몬스터가 동작(공격, 등장, 스킬, 쓰러짐)을 한 번 끝까지 한다. 걸리는 시간을 돌려준다
+		-- 모든 동작이 여기를 지난다. 원래 크기 그림에 서 있을 때와 같은 배율(art.k)을 곱하고 기준점을 같은 자리에 두므로 크기와 발 위치가 그대로다
+		-- stay 면 끝난 뒤 마지막 장면에 머문다
+		local rate = self:Rate(pic.r, most)
+		local sec = self:Length(pic.r) / rate
+		if self.slots[at.uid] ~= at then
+			return 0
+		end
+		local art, path = _CardData:Art()[at.id], at.path .. "/Act"
+		local x = art.x
+		if at.flip then
+			x = -x
+		end
+		local act = { uid = at.uid, id = at.id, till = _UtilLogic.ElapsedSeconds + sec }
+		self.moving[at.path] = act
+		self:Show(path, false)
+		self:Image(path, pic.r)
+		local look = self:Ent(path).SpriteGUIRendererComponent
+		look.PlayRate = rate
+		look.FlipX = at.flip
+		self:Scale(path, art.k)
+		self:Place(path, x, art.y - 62)
+		self:Show(path, true)
+		self:Show(at.path .. "/Mon", false)
+		self:Show(at.path .. "/Front", false)
+		self:Show(at.path .. "/Lv", false)
+		if not stay then
+			_TimerService:SetTimerOnce(function()
+				if self.moving[at.path] == act then
+					self.moving[at.path] = nil
+					self:Show(path, false)
+					self:Show(at.path .. "/Mon", true)
+					self:Show(at.path .. "/Front", art.front ~= nil)
+					self:Show(at.path .. "/Lv", art.front ~= nil)
+				end
+			end, sec)
+		end
+		return sec
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Left()
+		-- 몬스터들의 동작이 모두 끝날 때까지 남은 시간
+		local sec = 0
+		for _, act in pairs(self.moving) do
+			sec = math.max(sec, act.till - _UtilLogic.ElapsedSeconds)
+		end
+		return sec
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Settle()
+		-- 자리를 바꾸기 전에 하던 동작을 마저 보여 준다
+		local sec = self:Left()
+		if sec > 0 then
+			self:Pause(sec)
+		end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -1475,6 +2050,12 @@ script CardBattleUI extends Logic
 			kind = e.kw
 		end
 		local own = nil
+		local gain = self:Gain(e)
+		if kind == "buff" and gain ~= "" and string.find(gain, "+", 1, true) == nil then
+			kind = "weak" -- 줄어든 것은 강화가 아니다
+		elseif gain ~= "" then
+			self:Boost(at)
+		end
 		if kind == "buff" then
 			own = self:CardFx("buff")
 		elseif kind == "damage" or kind == "destroy" or kind == "freeze" then
@@ -1484,19 +2065,17 @@ script CardBattleUI extends Logic
 			end
 		end
 		if e.t == "damage" then
-			local list = _CardData:Sounds().card[self.hitBy]
-			if list ~= nil then
-				self:Sound(list.hit)
-			end
 			local fall = self:CardFx("fall")
 			if fall ~= nil then
 				self:Fall(fall, at)
 			end
-			if e.uid ~= nil and e.uid > 0 and at.id ~= nil then
-				self:Voice(at.id, "hurt")
-			else
-				self:Sfx("hurt")
+			local late = 0
+			if own ~= nil and own.d ~= nil then
+				late = own.d
 			end
+			_CardSound:Damage(e, at.id or 0, self.hitBy, late)
+		elseif e.t == "shield_break" then
+			_CardSound:Damage(e, at.id or 0, self.hitBy, 0)
 		elseif e.t ~= "heal" or e.value > 0 then
 			self:Sfx(kind)
 		end
@@ -1505,13 +2084,21 @@ script CardBattleUI extends Logic
 		elseif e.t ~= "heal" or e.value > 0 then
 			self:Spark(kind, at)
 		end
-		local text, color = self:Word(e), Color(1, 0.9, 0.3, 1)
+		local text, color, size = self:Word(e), Color(1, 0.9, 0.3, 1), 1
 		if e.t == "damage" then
 			text, color = "-" .. tostring(math.floor(e.value)), Color(1, 0.3, 0.2, 1)
+			size = 1 + math.min(0.9, e.value * 0.08)
 		elseif e.t == "heal" and e.value > 0 then
 			text, color = "+" .. tostring(math.floor(e.value)), Color(0.4, 1, 0.4, 1)
 		elseif e.t == "shield_break" then
 			text, color = "막음", Color(0.6, 0.85, 1, 1)
+		elseif e.t == "star" then
+			text = text .. "  " .. gain
+		elseif gain ~= "" then
+			text = gain
+			if kind == "weak" then
+				color = Color(0.8, 0.7, 1, 1)
+			end
 		end
 		if text == "" then
 			self:Change(e)
@@ -1520,14 +2107,61 @@ script CardBattleUI extends Logic
 		if own ~= nil and own.d ~= nil then
 			-- 하늘에서 떨어지는 것은 닿을 때 숫자가 나온다
 			_TimerService:SetTimerOnce(function()
-				self:Number(at, text, color)
+				self:Number(at, text, color, size)
 				self:Change(e)
+				if e.t == "damage" then
+					self:Hit(at, e.value)
+				end
 			end, own.d)
 			self.hold = own.d
 		else
-			self:Number(at, text, color)
+			self:Number(at, text, color, size)
 			self:Change(e)
+			if e.t == "damage" then
+				self:Hit(at, e.value)
+			end
 		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Gain(table e)
+		-- 공격력과 HP 가 얼마나 달라졌는지 "+1/+1" 처럼 적는다. 달라지지 않았으면 빈 글자다
+		local m = nil
+		if e.t == "buff" or e.t == "star" or e.t == "merge" then
+			m = self:Find(e.uid)
+		end
+		if m == nil or e.atk == nil or e.hp == nil then
+			return ""
+		end
+		local a, h = math.floor(e.atk - m.atk), math.floor(e.hp - m.hp)
+		if a == 0 and h == 0 then
+			return ""
+		elseif h == 0 then
+			return "공격력 " .. self:Sign(a)
+		elseif a == 0 then
+			return "HP " .. self:Sign(h)
+		end
+		return self:Sign(a) .. "/" .. self:Sign(h)
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Sign(integer n)
+		if n < 0 then
+			return tostring(n)
+		end
+		return "+" .. tostring(n)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Boost(table at)
+		-- 강해지는 순간. 화살표가 솟고 공격력과 HP 판이 커졌다가 돌아온다
+		self:Spark("up", at)
+		if at.path == nil then
+			return
+		end
+		_TweenLogic:PlayTween(0, 1, 0.5, EaseType.QuadEaseOut, function(v)
+			self:Scale(at.path .. "/Stat", 1 + 1.8 * v * (1 - v))
+		end)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -1611,6 +2245,10 @@ script CardBattleUI extends Logic
 	@ExecSpace("ClientOnly")
 	method void Arrive(table e, table after)
 		-- 새 몬스터가 전장에 선다. 연출이 끝났을 때의 순서(after)에 맞는 자리에 끼운다
+		self:Settle()
+		if self.view == nil then
+			return
+		end
 		local list = {}
 		for _, m in ipairs(self.boards[e.seat]) do
 			if not m.gone then
@@ -1679,7 +2317,7 @@ script CardBattleUI extends Logic
 		local fx = _CardData:Fx().common.land
 		if great then
 			fx = _CardData:Fx().common.crash
-			self:Quake()
+			self:Quake(12)
 		end
 		self:Effect(fx, at.x, at.y - 62 * at.k)
 		self:Voice(at.id, "enter")
@@ -1694,9 +2332,7 @@ script CardBattleUI extends Logic
 			if self.view == nil then
 				return
 			end
-			self:Motion(at, pic)
-			self:Pause(pic.s)
-			self:Redraw(at.seat)
+			self:Pause(self:Motion(at, pic, 2.2, false))
 		elseif played then
 			self:Pause(0.3)
 		else
@@ -1728,10 +2364,10 @@ script CardBattleUI extends Logic
 	end
 
 	@ExecSpace("ClientOnly")
-	method void Quake()
-		-- 큰 몬스터가 내려앉을 때 화면이 흔들린다
+	method void Quake(number power)
+		-- 큰 몬스터가 내려앉거나 큰 피해를 받을 때 화면이 흔들린다. power 는 흔들리는 폭이다
 		local tween = _TweenLogic:MakeTween(0, 1, 0.3, EaseType.QuadEaseOut, function(v)
-			self:Place("Battle", 0, math.sin(v * 25) * 12 * (1 - v))
+			self:Place("Battle", 0, math.sin(v * 25) * power * (1 - v))
 		end)
 		tween:SetOnEndCallback(function() self:Place("Battle", 0, 0) end)
 		tween:Play()
@@ -1773,99 +2409,21 @@ script CardBattleUI extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void Log(table e)
-		-- 일어난 일을 기록에 한 줄 적는다. 상대가 뽑은 카드는 서버가 이름을 보내지 않는다
-		local text, card = "", 0
-		if e.card ~= nil then
-			card = e.card
-			if e.uid ~= nil and (e.t == "summon" or e.t == "transform" or e.t == "comeback") then
-				self.names[e.uid] = e.card
-			end
-		elseif e.uid ~= nil then
-			card = self.names[e.uid] or 0
-		end
-		if e.t == "turn" then
-			text = "상대 턴"
-			if e.seat == 1 then
-				text = "내 턴"
-			end
-			text = "=== " .. text .. " ==="
-		elseif e.t == "play" then
-			text = self:Card(e.card).name
-			if e.target ~= nil then
-				text = text .. " > " .. self:Name(e.target.seat, e.target.id)
-			end
-			text = "[카드] " .. text
-		elseif e.t == "recast" then
-			text = "[다시] " .. self:Card(e.card).name
-		elseif e.t == "attack" then
-			text = "[공격] " .. self:Name(e.seat, e.uid) .. " > " .. self:Name(e.target.seat, e.target.id)
-		elseif e.t == "damage" then
-			text = "  " .. self:Name(e.seat, e.uid) .. " -" .. tostring(math.floor(e.value))
-		elseif e.t == "heal" and e.value > 0 then
-			text = "  " .. self:Name(e.seat, e.uid) .. " +" .. tostring(math.floor(e.value))
-		elseif e.t == "shield_break" then
-			text = "  " .. self:Name(e.seat, e.uid) .. " 보호막 깨짐"
-		elseif e.t == "death" then
-			text = "  " .. self:Card(e.card).name .. " 쓰러짐"
-		elseif e.t == "summon" then
-			text = "  " .. self:Card(e.card).name .. " 등장"
-		elseif e.t == "draw" and e.card ~= nil then
-			text = "[뽑기] " .. self:Card(e.card).name
-		elseif e.t == "draw" then
-			text = "[뽑기] 상대가 1장"
-		elseif e.t == "fatigue" then
-			text = "덱이 비어서 피해 " .. tostring(math.floor(e.value))
-		elseif self:Word(e) ~= "" then
-			text = "  " .. self:Name(e.seat, e.uid or 0) .. " " .. self:Word(e)
-		else
-			text = self:Banner(e)
-		end
-		if text == "" then
-			return
-		end
-		local color = Color(0.62, 0.86, 1, 1)
-		if e.t == "turn" then
-			color = Color(1, 0.85, 0.3, 1)
-		elseif e.seat == 2 then
-			color = Color(1, 0.72, 0.6, 1)
-		end
-		self.logs[#self.logs + 1] = { text = text, color = color, card = card }
-		if #self.logs > 200 then
-			table.remove(self.logs, 1)
-		end
-		self:DrawLog(0)
+		-- 그림 기록은 CardLog 가 맡는다
+		_CardLog:Hear(e)
 	end
 
 	@ExecSpace("ClientOnly")
 	method void DrawLog(integer back)
-		-- 기록을 아래에서 back 줄 올려서 보여 준다
-		self.logBack = math.max(0, math.min(back, #self.logs - 10))
-		local first = math.max(0, #self.logs - 10 - self.logBack)
-		for i = 1, 10 do
-			local l = self.logs[first + i]
-			if l ~= nil then
-				self:Text("Battle/Log/L" .. i .. "/Text", l.text)
-				self:Ent("Battle/Log/L" .. i .. "/Text").TextGUIRendererComponent.FontColor = l.color
-			else
-				self:Text("Battle/Log/L" .. i .. "/Text", "")
-			end
-		end
-	end
-
-	@ExecSpace("ClientOnly")
-	method void HoverLog(integer n)
-		-- 기록에 나온 카드를 크게 보여 준다
-		if self.view == nil or self.playing or self.dragKind ~= "" then
-			return
-		end
-		local l = self.logs[math.max(0, #self.logs - 10 - self.logBack) + n]
-		if l ~= nil and l.card > 0 then
-			self:Detail(l.card, -430, 120)
-		end
+		-- 그림 기록을 back 줄 옛날부터 보여 준다
+		_CardLog:Draw(back)
 	end
 
 	@ExecSpace("ClientOnly")
 	method string Banner(table e)
+		if e.t == "boss" then
+			return e.text
+		end
 		-- 화면 가운데에 글로 알릴 일. 알릴 것이 없으면 빈 글자다
 		local who = "내"
 		if e.seat == 2 then
@@ -1915,7 +2473,7 @@ script CardBattleUI extends Logic
 			if self.heldFoe < 10 then
 				self:DrawFoeHand(self.heldFoe + 1)
 				local n = self.heldFoe
-				self:Fly("Battle/FB" .. n, x, y, 1, (n - 1) / 2 * 46, 512, 1, 0.25)
+				self:Fly("Battle/FB" .. n, x, y, 1, (n - 1) / 2 * 34 - 60, 512, 1, 0.25)
 			end
 			return
 		end
@@ -1927,15 +2485,17 @@ script CardBattleUI extends Logic
 		local n = #self.held
 		local path = "Battle/H" .. n
 		self:Show(path .. "/Ring", false)
-		self:Show(path .. "/Dim", false)
+		self:Off(path, false)
 		self:Sfx("draw")
 		if quick then
-			self:Fly(path, x, y, 0.3, self.handX[n], -398, 1, 0.22)
+			self:Fly(path, x, y, 0.3, self.handX[n], self.handH[n], self.handK, 0.22)
 			return
 		end
-		self:Fly(path, x, y, 0.3, -470, -110, 1.35, 0.28)
+		self:Tilt(path, 0)
+		self:Fly(path, x, y, 0.3, -560, -60, 1.35, 0.28)
 		self:Pause(0.35)
-		self:Fly(path, -470, -110, 1.35, self.handX[n], -398, 1, 0.24)
+		self:Tilt(path, self.handA[n])
+		self:Fly(path, -560, -60, 1.35, self.handX[n], self.handH[n], self.handK, 0.24)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -1957,17 +2517,19 @@ script CardBattleUI extends Logic
 	@ExecSpace("ClientOnly")
 	method void PlayEvents(table ev, table after)
 		-- 이전 화면 위에서 일어난 일을 차례로 보여 준다. 끝나면 Render 가 정확한 상태로 맞춘다
+		_CardSound:Batch(ev)
 		local shown = false
 		self.flying = nil
 		self.hitBy = 0
 		self.hold = 0
+		self.lunge = nil
 		-- 손패를 바꾼 직후에는 뽑기를 하나씩 따라가지 않고, 정해진 손패를 처음부터 나눠 준다
 		local opening = self.view.phase == "mulligan"
 		if opening then
 			self.held = {}
 			self:DrawHand()
 			for _, h in ipairs(after.seats[1].hand) do
-				self:Deal(1, h, -874, -470, true)
+				self:Deal(1, h, -890, -500, true)
 				if self.view == nil then
 					return
 				end
@@ -1985,8 +2547,19 @@ script CardBattleUI extends Logic
 			if self.view == nil then
 				return
 			end
+			if self.lunge ~= nil and e.t ~= "damage" and e.t ~= "heal" and e.t ~= "shield_break" and e.t ~= "immune" then
+				self:Release()
+				if self.view == nil then
+					return
+				end
+			end
 			self:Log(e)
+			_CardTalk:Hear(e, after)
 			if e.t == "play" then
+				self.pushX, self.pushY = 0, 1
+				if e.seat == 2 then
+					self.pushY = -1
+				end
 				shooter = e.seat
 				-- 카드가 날아가기 시작하는 곳. 내가 끌어다 놓은 자리나 손패, 상대는 화면 가운데다
 				self.flying = { card = e.card, x = 0, y = 120, k = 1.6 }
@@ -2016,7 +2589,7 @@ script CardBattleUI extends Logic
 				if e.seat == 2 then
 					self:Detail(e.card, 0, 120)
 					self:Pause(1.1)
-					self:Show("Battle/Detail", false)
+					self:Show("Detail", false)
 					self:FoeArrow({ x = 0, y = 120 }, e.target)
 					if self.view == nil then
 						return
@@ -2042,6 +2615,7 @@ script CardBattleUI extends Logic
 						m.kw.stealth = nil
 						self:DrawSlot(from.path, m, from.seat, from.x, from.k)
 					end
+					_CardSound:Strike(e, from.id or 0, to.id or 0, 0.25)
 					self:Slam(from, to)
 				end
 			elseif e.t == "act" then
@@ -2056,11 +2630,7 @@ script CardBattleUI extends Logic
 						self:Pause(0.3)
 					elseif pic ~= nil and at.id == e.card then
 						self:Voice(at.id, "skill")
-						self:Motion(at, pic)
-						self:Pause(pic.s)
-						if self.view ~= nil then
-							self:Redraw(at.seat)
-						end
+						self:Pause(self:Motion(at, pic, 2.2, false))
 					else
 						-- 전용 동작이 없으면 빛나며 한 번 뛰어오른다
 						self:Spark("act", at)
@@ -2084,7 +2654,7 @@ script CardBattleUI extends Logic
 					end
 					self:Happen(e, at)
 					-- 여러 발이 이어지면 하나씩 보인다
-					if ev[i + 1] ~= nil and ev[i + 1].t == "damage" then
+					if self.lunge == nil and ev[i + 1] ~= nil and ev[i + 1].t == "damage" then
 						self:Pause(0.14)
 					end
 					shown = true
@@ -2095,7 +2665,7 @@ script CardBattleUI extends Logic
 				shown = true
 			elseif e.t == "mp" then
 				self:Spark("mp", self:Where(e.seat, 0))
-				self:Number(self:Where(e.seat, 0), "MP +" .. tostring(math.floor(e.value)), Color(0.4, 0.8, 1, 1))
+				self:Number(self:Where(e.seat, 0), "MP +" .. tostring(math.floor(e.value)), Color(0.4, 0.8, 1, 1), 1)
 				shown = true
 			elseif e.t == "summon" or e.t == "comeback" then
 				if e.t == "comeback" then
@@ -2108,7 +2678,7 @@ script CardBattleUI extends Logic
 				shown = true
 			elseif e.t == "draw" then
 				if not opening and e.seat == 1 then
-					self:Deal(1, { uid = e.uid, id = e.card }, -874, -470, draws > 2)
+					self:Deal(1, { uid = e.uid, id = e.card }, -890, -500, draws > 2)
 				elseif not opening then
 					self:Deal(2, {}, 640, 500, true)
 				end
@@ -2152,7 +2722,7 @@ script CardBattleUI extends Logic
 			elseif e.t == "recast" then
 				self:Detail(e.card, 0, 120)
 				self:Pause(0.7)
-				self:Show("Battle/Detail", false)
+				self:Show("Detail", false)
 				if self.view ~= nil then
 					shooter = e.seat
 					self:Cast(e)
@@ -2160,6 +2730,8 @@ script CardBattleUI extends Logic
 			elseif self:Banner(e) ~= "" then
 				if e.t == "dice" then
 					self:Spark("dice", { x = 0, y = 40 })
+				elseif e.t == "fail" then
+					self:Spark("fail", { x = 0, y = 40 })
 				end
 				self:Toast(self:Banner(e))
 				self:Pause(0.8)
@@ -2174,15 +2746,24 @@ script CardBattleUI extends Logic
 				local at = self:Where(e.seat, e.uid)
 				if at ~= nil then
 					local art = _CardData:Art()[e.card]
-					if art.die ~= nil then
-						self:Motion(at, art.die)
+					local act = self.moving[at.path]
+					if act ~= nil and act.uid == e.uid then
+						-- 공격하다 쓰러졌으면 공격하는 동작을 마저 보여 준다
+						self:Pause(math.max(0.01, act.till - _UtilLogic.ElapsedSeconds))
+						if self.view == nil then
+							return
+						end
 					end
-					self:Voice(e.card, "die")
+					local sec = 0.6
+					if art.die ~= nil then
+						sec = math.max(sec, self:Motion(at, art.die, 1.3, true))
+					end
+					_CardSound:Die(e.card)
 					self:Gone(e.uid)
-					_TweenLogic:PlayTween(1, 0.15, 0.6, EaseType.QuadEaseIn, function(v)
-						-- 그 사이 같은 자리에 다른 몬스터가 섰으면 건드리지 않는다
+					_TweenLogic:PlayTween(0, 1, sec, EaseType.QuadEaseIn, function(v)
+						-- 쓰러지는 동작을 볼 수 있게 끝에 가서 흐려진다. 그 사이 같은 자리에 다른 몬스터가 섰으면 건드리지 않는다
 						if self.slots[e.uid] == at then
-							self:Alpha(at.path, v)
+							self:Alpha(at.path, 1 - math.max(0, v - 0.4) * 1.5)
 						end
 					end)
 					self:Pause(0.12)
@@ -2190,8 +2771,12 @@ script CardBattleUI extends Logic
 				end
 			end
 		end
+		self:Release()
 		if shown then
 			self:Pause(0.55 + self.hold)
+		end
+		if self.view ~= nil then
+			self:Settle()
 		end
 	end
 

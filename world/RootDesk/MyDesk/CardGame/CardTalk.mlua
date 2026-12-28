@@ -1,0 +1,272 @@
+@Logic
+script CardTalk extends Logic
+
+	-- 상대가 상황에 맞게 치는 대사. 화면에서만 돈다. 대사 글은 extras/tools/talk.py 에 있고 gen_talk.py 로 이 파일을 만든다
+	property boolean on = true
+
+	-- 말하는 상대. 빈 글자면 보통 상대, 보스는 카드 이름, "off" 면 말하지 않는다
+	property string speaker = ""
+
+	-- 이번 판에서 한 말. count 는 말한 수, used 는 상황마다 말한 수, last 는 마지막으로 말한 때다
+	property integer count = 0
+
+	property table used = {}
+
+	property number last = 0
+
+	property number turnAt = 0
+
+	property table fallen = {}
+
+	property integer hideTimer = 0
+
+	-- 마지막에 쓴 대사들. 다음 판까지 기억해서 같은 말이 잇따르지 않게 한다
+	property table recent = {}
+
+	@ExecSpace("ClientOnly")
+	method void Begin()
+		-- 새 판이 시작됐다
+		self.count = 0
+		self.used = {}
+		self.fallen = { 0, 0 }
+		self.turnAt = 0
+		self.last = -100
+		self:Hide()
+		self:Say("start", 70)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hear(table e, table view)
+		-- 화면에 보여 주는 일 하나를 듣고, 할 말이 있으면 가끔 한다. view 는 이 일들이 끝난 뒤의 상태다
+		if not self.on or self.speaker == "off" then
+			return
+		end
+		local value = e.value or 0
+		if e.t == "turn" then
+			self.fallen = { 0, 0 }
+			self.turnAt = 0
+			if e.seat == 1 then
+				self.turnAt = _UtilLogic.ElapsedSeconds
+			end
+		elseif e.t == "play" and _CardCore:Engine().Cards[e.card].rarity == "legendary" then
+			if e.seat == 2 then
+				self:Say("legend", 60)
+			else
+				self:Say("wow", 50)
+			end
+		elseif e.t == "damage" and (e.uid or 0) == 0 and e.hp ~= nil and e.hp > 0 then
+			if e.seat == 1 and e.hp <= 8 and e.hp + value > 8 then
+				self:Say("almost", 60)
+			elseif e.seat == 2 and e.hp <= 8 and e.hp + value > 8 then
+				self:Say("danger", 80)
+			elseif e.seat == 1 and value >= 5 then
+				self:Say("hit", 45)
+			elseif e.seat == 2 and value >= 5 then
+				self:Say("ouch", 45)
+			end
+		elseif e.t == "death" then
+			self.fallen[e.seat] = self.fallen[e.seat] + 1
+			if self.fallen[e.seat] == 3 and e.seat == 1 then
+				self:Say("wipe", 60)
+			elseif self.fallen[e.seat] == 3 then
+				self:Say("wiped", 60)
+			end
+		elseif e.t == "fail" then
+			if e.seat == 1 then
+				self:Say("laugh", 50)
+			else
+				self:Say("unlucky", 50)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 내 차례에 40초 넘게 가만히 있으면 한 번 말을 건다
+		if self.turnAt == 0 or _UtilLogic.ElapsedSeconds - self.turnAt < 40 then
+			return
+		end
+		self.turnAt = 0
+		if _CardBattleUI:MyTurn() then
+			self:Say("slow", 100)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Pick(string kind)
+		-- 이 상황의 대사 하나. 보스에게 없는 상황이면 말하지 않는다. 최근에 한 말은 피한다
+		local all = self:Lines()
+		local own = all[self.speaker] or all[""]
+		local list = {}
+		for _, line in ipairs(own[kind] or {}) do
+			local fresh = true
+			for _, r in ipairs(self.recent) do
+				if r == line then
+					fresh = false
+				end
+			end
+			if fresh then
+				list[#list + 1] = line
+			end
+		end
+		if #list == 0 then
+			return ""
+		end
+		return list[_UtilLogic:RandomIntegerRange(1, #list)]
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Remember(string line)
+		self.recent[#self.recent + 1] = line
+		if #self.recent > 6 then
+			table.remove(self.recent, 1)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Say(string kind, integer chance)
+		-- chance 는 말할 확률(%). 15초 안에 다시 말하지 않고, 한 판에 여섯 번, 같은 상황은 한 번까지만 말한다
+		local now = _UtilLogic.ElapsedSeconds
+		if not self.on or self.speaker == "off" or self.count >= 6 or self.used[kind] or now - self.last < 15 then
+			return
+		end
+		if _UtilLogic:RandomIntegerRange(1, 100) > chance then
+			return
+		end
+		local line = self:Pick(kind)
+		if line == "" then
+			return
+		end
+		self.count = self.count + 1
+		self.used[kind] = true
+		self.last = now
+		self:Remember(line)
+		_CardBattleUI:Text("Battle/Say/Text", line)
+		_CardBattleUI:Show("Battle/Say", true)
+		_CardSound:Say("talk")
+		_TweenLogic:PlayTween(0.6, 1, 0.16, EaseType.QuadEaseOut, function(v) _CardBattleUI:Scale("Battle/Say", v) end)
+		if self.hideTimer > 0 then
+			_TimerService:ClearTimer(self.hideTimer)
+		end
+		self.hideTimer = _TimerService:SetTimerOnce(function()
+			self.hideTimer = 0
+			_CardBattleUI:Show("Battle/Say", false)
+		end, 3)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hide()
+		if self.hideTimer > 0 then
+			_TimerService:ClearTimer(self.hideTimer)
+			self.hideTimer = 0
+		end
+		_CardBattleUI:Show("Battle/Say", false)
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Last(table view)
+		-- 판이 끝났을 때 결과 화면에 띄울 말. 대사를 껐으면 빈 글자다
+		if not self.on or self.speaker == "off" then
+			return ""
+		end
+		local kind = "draw"
+		if view.winner == 1 then
+			kind = "lose"
+		elseif view.winner == 2 then
+			kind = "win"
+			if view.seats[2].hp >= 20 then
+				kind = "easywin"
+			end
+		end
+		local line = self:Pick(kind)
+		if line ~= "" then
+			self:Remember(line)
+		end
+		return line
+	end
+
+	method table Lines()
+		-- 원본: extras/tools/talk.py
+		local t = {}
+		t[""] = {
+			start = { "잘 부탁해! 살살 해 줘.", "오늘 덱 느낌이 좋은데?", "한 판만 하고 자려고 했는데." },
+			hit = { "아프지? 나도 알아.", "이 맛에 카드게임 하지.", "방금 건 좀 셌다!" },
+			ouch = { "아야! 진짜 때리네.", "포션 어디 뒀더라...", "이건 좀 아픈데?" },
+			danger = { "잠깐, 말로 하자.", "아직 안 끝났어!", "부활 주문서 있는 사람?" },
+			almost = { "이제 거의 다 왔는데?", "슬슬 마무리해 볼까?" },
+			legend = { "이거 뽑으려고 얼마나 기다렸는데!", "자, 주인공 등장!" },
+			wow = { "그걸 지금 뽑는다고?", "와, 나도 그 카드 갖고 싶다." },
+			wipe = { "깨끗하게 청소했어.", "자리가 넓어졌네?" },
+			wiped = { "내 몬스터 다 어디 갔어?", "그거 세우느라 오래 걸렸는데..." },
+			laugh = { "운도 실력이래.", "괜찮아, 나도 맨날 그래." },
+			unlucky = { "아니, 이게 왜 안 돼?", "강화도 이렇게 터지더니." },
+			slow = { "천천히 해. 나 간식 먹고 있어.", "혹시 자는 거 아니지?" },
+			win = { "좋은 승부였어!", "한 판 더 할래?", "이번엔 내가 이겼네." },
+			easywin = { "아무것도 안 했는데 이겼네?", "어? 벌써 끝났어?" },
+			lose = { "졌다! 진짜 잘하네.", "다음엔 안 봐준다?", "방금 건 연습이었어." },
+			draw = { "둘 다 진 거야, 이긴 거야?", "이것도 재주다." },
+		}
+		t["머쉬맘"] = {
+			start = { "내 숲에 온 걸 환영한다.", "누가 내 버섯을 밟았느냐?" },
+			hit = { "쿵!", "밟히기 싫으면 비켜라." },
+			danger = { "버섯은 쉽게 시들지 않는다." },
+			wiped = { "내 아이들이!" },
+			win = { "숲의 거름이 되거라." },
+			easywin = { "아무것도 안 했는데 이겼네?" },
+			lose = { "포자는 다시 퍼질 것이다..." },
+		}
+		t["킹슬라임"] = {
+			start = { "말랑한 게 약한 건 아니야.", "탱글탱글하게 해 주지." },
+			hit = { "철퍼덕!" },
+			ouch = { "출렁..." },
+			danger = { "나눠지면 그만이야!" },
+			wiped = { "다시 뭉치면 돼." },
+			win = { "끈적한 승리다!" },
+			easywin = { "아무것도 안 했는데 이겼네?" },
+			lose = { "녹는다..." },
+		}
+		t["자쿰"] = {
+			start = { "제단에 무엇을 바치러 왔느냐.", "불의 눈은 가져왔겠지?" },
+			hit = { "불타올라라." },
+			ouch = { "팔이 몇 개인데 그걸 못 막았군." },
+			danger = { "내 팔은 아직 남았다!" },
+			legend = { "제단이 깨어난다." },
+			win = { "투구는 다음에 가져가라." },
+			easywin = { "팔 하나로 충분했다." },
+			lose = { "투구를... 가져가라." },
+		}
+		t["파풀라투스"] = {
+			start = { "내 시계탑에서 떠들지 마라.", "네 시간은 이제 내 것이다." },
+			hit = { "째깍!" },
+			ouch = { "태엽이 튀었잖아!" },
+			danger = { "시간을 되돌려야겠군..." },
+			slow = { "시간은 많아. 내 시간이지만." },
+			win = { "딱 예정된 시간이군." },
+			easywin = { "아무것도 안 했는데 이겼네?" },
+			lose = { "차원의 틈이... 닫힌다..." },
+		}
+		t["혼테일"] = {
+			start = { "내 동굴을 찾아온 게 몇 년 만이냐.", "머리가 셋이니 세 배로 생각하지." },
+			hit = { "재가 되어라." },
+			ouch = { "비늘이 간지럽군." },
+			danger = { "머리 하나쯤은 없어도 된다!" },
+			wipe = { "꼬리만 흔들었을 뿐이다." },
+			win = { "목걸이는 포기해라." },
+			easywin = { "머리 하나는 자고 있었다." },
+			lose = { "목걸이를... 받을 자격이 있다." },
+		}
+		t["스우"] = {
+			start = { "중력을 거스를 수 있겠나.", "블랙헤븐에 온 것을 후회할 거다." },
+			hit = { "무너져라." },
+			ouch = { "손상 확인." },
+			danger = { "출력을 최대로 올린다." },
+			legend = { "잔해가 쏟아진다." },
+			wipe = { "모두 잔해가 됐군." },
+			win = { "예상한 결과다." },
+			easywin = { "움직일 필요도 없었다." },
+			lose = { "여기까지... 인가." },
+		}
+		return t
+	end
+
+end

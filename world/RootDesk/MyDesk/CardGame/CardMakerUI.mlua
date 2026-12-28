@@ -1,0 +1,823 @@
+@Logic
+script CardMakerUI extends Logic
+
+	-- 카드 만들기, 내 요청, 승인함 화면. 그리기는 CardBattleUI 의 도구를 쓰고, 검사와 저장은 CardMaker 가 서버에서 다시 한다
+	-- draft 는 만드는 중인 카드, slot 은 고르는 창을 연 효과 칸(0 이면 그림), tab 은 Make(직접 고르기) / Write(글로 쓰기) / Mine / Box
+	-- answer 는 제작자가 카드로 만들고 있는 글 요청의 번호, own 은 글로 쓰기에서 직접 고른 그림
+	property table draft = {}
+
+	property integer from = 0
+
+	property integer slot = 0
+
+	property integer page = 1
+
+	property string tab = "Make"
+
+	property boolean ready = false
+
+	property boolean owner = false
+
+	property integer waiting = 0
+
+	property boolean sending = false
+
+	property table list = {}
+
+	property integer chosen = 0
+
+	property boolean approvedView = false
+
+	property boolean hookOn = false
+
+	property table art = {}
+
+	property string typed = ""
+
+	property integer answer = 0
+
+	property integer own = 0
+
+	property number clock = 0
+
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		-- CardBattleUI 가 화면을 준비한 뒤에 버튼을 잇는다
+		wait(0.5)
+		local U = _CardBattleUI
+		self.art = {}
+		for _, c in ipairs(_CardData:Cards().cards) do
+			if _CardMaker:Pics()[c.id] then
+				self.art[#self.art + 1] = c.id
+			end
+		end
+		self:Reset()
+		U:Click("Lobby/Maker", function() self:Open() end)
+		U:Click("Maker/Close", function() U:Show("Maker", false) end)
+		U:Click("Maker/TabMake", function() self:Tab("Make") end)
+		U:Click("Maker/TabWrite", function() self:Tab("Write") end)
+		U:Click("Maker/TabMine", function() self:Tab("Mine") end)
+		U:Click("Maker/TabBox", function() self:Tab("Box") end)
+		self:Stepper("Cost", "cost", 0, 10)
+		self:Stepper("Atk", "atk", 0, 12)
+		self:Stepper("Hp", "hp", 1, 12)
+		for i = 1, 5 do
+			local tribe = _CardMaker:Rules().tribes[i - 1] or ""
+			U:Click("Maker/Make/T" .. i, function()
+				self.draft.tribe = tribe
+				self:Draw()
+			end)
+		end
+		U:Click("Maker/Stage/Pic", function() self:OpenPick(0) end)
+		U:Click("Maker/Send/Go", function() self:Send() end)
+		U:Click("Maker/Write/Move", function() self:Move() end)
+		U:Num("Maker/Send/Go/Price", _CardMaker.price)
+		for i, e in ipairs(self:Examples()) do
+			local one = e
+			U:Click("Maker/Write/E" .. i, function()
+				self:Input("Maker/Write/Name").Text = one.name
+				self:Input("Maker/Write/Text").Text = one.text
+				self.own = 0
+				self:DrawIdea()
+			end)
+		end
+		U:Click("Maker/Make/Clear", function()
+			self:Reset()
+			self:Draw()
+		end)
+		local kw = _CardMaker:Rules().kw
+		for i = 1, 8 do
+			local id = kw[i].id
+			U:Click("Maker/Make/K" .. i, function() self:Toggle(id) end)
+		end
+		for i = 1, 2 do
+			local n = i
+			local p = "Maker/Make/F" .. n
+			U:Click(p .. "What", function() self:OpenPick(n) end)
+			U:Click(p .. "More/When", function() self:NextWhen(n) end)
+			U:Click(p .. "More/Down", function() self:AddFx(n, -1) end)
+			U:Click(p .. "More/Up", function() self:AddFx(n, 1) end)
+			U:Click(p .. "More/Drop", function() table.remove(self.draft.fx, n) self:Draw() end)
+		end
+		for i = 1, 18 do
+			local n = i
+			U:Click("Maker/Pick/What/W" .. n, function() self:PickWhat(n) end)
+		end
+		for i = 1, 24 do
+			local n = i
+			U:Click("Maker/Pick/Art/A" .. n, function() self:PickArt(n) end)
+		end
+		U:Click("Maker/Pick/Close", function() U:Show("Maker/Pick", false) end)
+		U:Click("Maker/Pick/Prev", function() self:TurnArt(-1) end)
+		U:Click("Maker/Pick/Next", function() self:TurnArt(1) end)
+		for i = 1, 7 do
+			local n = i
+			U:Click("Maker/List/L" .. n, function() self:Choose((self.page - 1) * 7 + n) end)
+		end
+		U:Click("Maker/List/Prev", function() self:TurnList(-1) end)
+		U:Click("Maker/List/Next", function() self:TurnList(1) end)
+		U:Click("Maker/List/Reload", function() self:Tab(self.tab) end)
+		U:Click("Maker/List/Fix", function() self:Fix() end)
+		U:Click("Maker/List/Down", function() self:TakeDown() end)
+		U:Click("Maker/List/Judge/Ok", function() self:Judge(true) end)
+		U:Click("Maker/List/Judge/No", function() self:Judge(false) end)
+		for i, t in ipairs({ "이름을 바꿔요", "너무 강해요", "너무 약해요", "비슷한 카드 있음" }) do
+			local text = t
+			U:Text("Maker/List/Judge/R" .. i .. "/Label", text)
+			U:Click("Maker/List/Judge/R" .. i, function() self:Input("Maker/List/Judge/Note").Text = text end)
+		end
+		U:Click("Maker/List/Owner/Kind", function()
+			self.approvedView = not self.approvedView
+			self:Tab("Box")
+		end)
+		U:Click("Maker/List/Owner/HookSave", function() self:SaveHook() end)
+		self.ready = true
+		_CardMaker:RequestHello()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 이름을 적는 동안 미리보기를 따라 바꾼다
+		self.clock = self.clock + delta
+		if self.clock < 0.3 or not self.ready then
+			return
+		end
+		self.clock = 0
+		if not _CardBattleUI:Ent("Maker").Enable then
+			return
+		end
+		if self.tab == "Make" and self:Input("Maker/Make/Name").Text ~= self.typed then
+			self:Draw()
+		elseif self.tab == "Write" and self:Input("Maker/Write/Name").Text .. "/" .. self:Input("Maker/Write/Text").Text ~= self.typed then
+			self:DrawIdea()
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Input(string path)
+		return _CardBattleUI:Ent(path).TextGUIRendererInputComponent
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Reset()
+		-- 빈 카드로 시작한다
+		self.draft = { cost = 2, atk = 2, hp = 3, tribe = "", kw = {}, fx = {}, pic = self.art[1] }
+		self.from = 0
+		self.answer = 0
+		self.own = 0
+		self:Input("Maker/Write/Name").Text = ""
+		self:Input("Maker/Write/Text").Text = ""
+		self:Input("Maker/Make/Name").Text = ""
+		self:Input("Maker/Make/Wish").Text = ""
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Open()
+		_CardBattleUI:Show("Maker/Pick", false)
+		_CardBattleUI:Show("Maker/TabBox", self.owner)
+		_CardBattleUI:Show("Maker", true)
+		if self.owner and self.waiting > 0 then
+			self.approvedView = false
+			self:Tab("Box")
+		else
+			self:Tab("Make")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tab(string name)
+		-- 탭을 바꾸고, 목록이면 서버에 새로 물어본다
+		local U = _CardBattleUI
+		self.tab = name
+		for _, t in ipairs({ "Make", "Write", "Mine", "Box" }) do
+			U:Show("Maker/Tab" .. t .. "/On", t == name)
+		end
+		U:Show("Maker/Make", name == "Make")
+		U:Show("Maker/Write", name == "Write")
+		U:Show("Maker/Stage", name == "Make" or name == "Write")
+		U:Show("Maker/Send", name == "Make" or name == "Write")
+		U:Show("Maker/List", name == "Mine" or name == "Box")
+		if name == "Make" then
+			self:Draw()
+			return
+		elseif name == "Write" then
+			self:DrawIdea()
+			return
+		end
+		self.list = {}
+		self.page = 1
+		self.chosen = 0
+		self:DrawList("불러오는 중이에요")
+		if name == "Mine" then
+			_CardMaker:RequestMine()
+		else
+			_CardMaker:RequestInbox(self.approvedView)
+		end
+	end
+
+	-- ---------- 만들기 ----------
+	@ExecSpace("ClientOnly")
+	method void Stepper(string part, string key, integer low, integer high)
+		local function add(n)
+			self.draft[key] = _CardMaker:Int(self.draft[key] + n, low, high)
+			self:Draw()
+		end
+		_CardBattleUI:Click("Maker/Make/" .. part .. "Down", function() add(-1) end)
+		_CardBattleUI:Click("Maker/Make/" .. part .. "Up", function() add(1) end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Toggle(string id)
+		local kw = self.draft.kw
+		for i, k in ipairs(kw) do
+			if k == id then
+				table.remove(kw, i)
+				self:Draw()
+				return
+			end
+		end
+		if #kw >= _CardMaker:Rules().maxKw then
+			_CardBattleUI:Toast("키워드는 3개까지 고를 수 있어요")
+			return
+		end
+		kw[#kw + 1] = id
+		self:Draw()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void NextWhen(integer n)
+		local f = self.draft.fx[n]
+		local when = _CardMaker:Rules().byWhat[f.what].when
+		for i, w in ipairs(when) do
+			if w == f.when then
+				f.when = when[i % #when + 1]
+				break
+			end
+		end
+		self:Draw()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void AddFx(integer n, integer by)
+		local f = self.draft.fx[n]
+		f.n = _CardMaker:Int(f.n + by, 1, _CardMaker:Rules().byWhat[f.what].max)
+		self:Draw()
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Card()
+		-- 지금 화면의 카드
+		local d = self.draft
+		return _CardMaker:Clean({ name = self:Input("Maker/Make/Name").Text, wish = self:Input("Maker/Make/Wish").Text, cost = d.cost, atk = d.atk, hp = d.hp,
+			tribe = d.tribe, kw = d.kw, fx = d.fx, pic = d.pic })
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Preview(string path, table c)
+		-- 저장하지 않은 카드를 9999 번으로 잠깐 올려 그린다. 화면에만 있고 목록에는 넣지 않는다
+		_CardCore:Engine().Cards[9999] = _CardMaker:Build(c, 9999)
+		_CardData:Art()[9999] = _CardData:Art()[c.pic]
+		_CardBattleUI:DrawCard(path, 9999, 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Draw()
+		local U, R, d = _CardBattleUI, _CardMaker:Rules(), self.draft
+		self.typed = self:Input("Maker/Make/Name").Text
+		local c = self:Card()
+		local bad = _CardMaker:Problem(c, 0)
+		if c.name == "" then
+			c.name = "이름"
+		end
+		self:Preview("Maker/Stage/Card", c)
+		self:Scene(d.tribe)
+		U:Num("Maker/Make/Cost", d.cost)
+		U:Num("Maker/Make/Atk", d.atk)
+		U:Num("Maker/Make/Hp", d.hp)
+		for i = 1, 5 do
+			U:Show("Maker/Make/T" .. i .. "/On", d.tribe == (R.tribes[i - 1] or ""))
+		end
+		for i = 1, 8 do
+			local on = false
+			for _, k in ipairs(d.kw) do
+				on = on or k == R.kw[i].id
+			end
+			U:Text("Maker/Make/K" .. i .. "/Label", _CardData:Cards().keyword[R.kw[i].id] .. " " .. tostring(R.kw[i].pt) .. "점")
+			U:Show("Maker/Make/K" .. i .. "/On", on)
+		end
+		for i = 1, 2 do
+			local p, f = "Maker/Make/F" .. i, d.fx[i]
+			U:Show(p .. "More", f ~= nil)
+			U:Show(p .. "What", f ~= nil or i == #d.fx + 1)
+			U:Show(p .. "Bg", f ~= nil or i == #d.fx + 1)
+			if f ~= nil then
+				local w = R.byWhat[f.what]
+				U:Text(p .. "What/Label", w.name)
+				U:Text(p .. "More/When/Label", R.when[f.when].name)
+				U:Num(p .. "More/N", f.n)
+				U:Text(p .. "More/Cost", string.format("%.1f", _CardMaker:FxPoint(f)) .. "점")
+			else
+				U:Text(p .. "What/Label", "+ 능력 고르기")
+			end
+		end
+		local pt = _CardMaker:Points(c)
+		self:Gauge(pt.used, pt.limit)
+		if bad == "" then
+			self:Why("이대로 보낼 수 있어요!", "#3F8A12")
+		else
+			self:Why(bad, "#C2331F")
+		end
+		self:SendLabel()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Why(string text, string color)
+		_CardBattleUI:Text("Maker/Stage/Why", text)
+		_CardBattleUI:Ent("Maker/Stage/Why").TextGUIRendererComponent.FontColor = Color.FromHexCode(color)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Gauge(integer used, integer limit)
+		-- 점수 막대. 넘치면 빨갛게 가득 찬다
+		local U, over = _CardBattleUI, used > limit
+		U:Show("Maker/Stage/Point", true)
+		U:Text("Maker/Stage/Point/Text", "점수 " .. tostring(used) .. " / " .. tostring(limit))
+		local w = 450 * math.max(0.06, math.min(1, used / limit))
+		U:Ent("Maker/Stage/Point/Bar").UITransformComponent.RectSize = Vector2(w, 24)
+		U:Place("Maker/Stage/Point/Bar", w / 2 - 225, -14)
+		local color, ink = "#7CC93A", "#4A2C17"
+		if over then
+			color, ink = "#F26A5A", "#C2331F"
+		elseif used == limit then
+			color = "#FFC21A"
+		end
+		U:Ent("Maker/Stage/Point/Bar").SpriteGUIRendererComponent.Color = Color.FromHexCode(color)
+		U:Ent("Maker/Stage/Point/Text").TextGUIRendererComponent.FontColor = Color.FromHexCode(ink)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Scene(string tribe)
+		-- 카드 뒤의 풍경은 종족을 따라간다
+		local scene = { ["버섯"] = "9095a2b6497b4d81961aa4475c917c2b", ["슬라임"] = "56f4e109f2aa4753a10f2b6efbe3b1f3", ["언데드"] = "5daa2b4312cf4d3ab0555661027a45d3", ["골렘"] = "3ddd10d700a84e3c8cd669e67fe8e9d9" }
+		_CardBattleUI:Image("Maker/Stage/Scene", scene[tribe] or "00d07f19248d467c92b83626022d914c")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void SendLabel()
+		local U, text = _CardBattleUI, "요청 보내기"
+		if self.answer > 0 and self.tab == "Make" then
+			text = "이 카드로 승인하기"
+		elseif self.from > 0 then
+			text = "다시 보내기"
+		end
+		U:Text("Maker/Send/Go/Label", text)
+		local pay = self.answer == 0 or self.tab ~= "Make"
+		U:Show("Maker/Send/Go/Coin", pay)
+		U:Show("Maker/Send/Go/Price", pay)
+		U:Show("Maker/Send/Info", pay)
+	end
+
+	-- ---------- 글로 쓰기 ----------
+	@ExecSpace("ClientOnly")
+	method table Examples()
+		return {
+			{ name = "무덤 파수꾼", text = "5코스트 언데드. 공격력 4, 체력 5. 길막기가 있고, 죽으면 카드 1장을 뽑아요" },
+			{ name = "서리 주먹", text = "비용 4짜리 골렘이에요. 등장할 때 적 몬스터 하나를 얼리고, 공격력은 3이면 좋겠어요" },
+			{ name = "버섯 대장", text = "주황버섯 그림으로, 낼 때 아기 버섯 두 마리를 소환하는 6코 버섯 카드" },
+		}
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Idea()
+		-- 지금 적은 글을 알아들은 만큼 카드로
+		local r = _CardMaker:Listen(self:Input("Maker/Write/Text").Text)
+		r.card.name = self:Input("Maker/Write/Name").Text
+		if self.own > 0 then
+			r.card.pic = self.own
+		end
+		r.card = _CardMaker:Clean(r.card)
+		return r
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawIdea()
+		local U = _CardBattleUI
+		self.typed = self:Input("Maker/Write/Name").Text .. "/" .. self:Input("Maker/Write/Text").Text
+		local r = self:Idea()
+		if r.card.name == "" then
+			r.card.name = "이름"
+		end
+		self:Preview("Maker/Stage/Card", r.card)
+		self:Scene(r.card.tribe)
+		U:Show("Maker/Stage/Point", false)
+		self:Why("적은 글로 그려 본 밑그림이에요.\n마지막 모습은 제작자가 정해요", "#8A6A4C")
+		if #r.heard > 0 then
+			U:Text("Maker/Write/Heard", table.concat(r.heard, "  ·  "))
+		else
+			U:Text("Maker/Write/Heard", "아직 없어요. 비용, 공격력, 종족, 능력을 적으면 여기에 보여요")
+		end
+		self:SendLabel()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Move()
+		-- 알아들은 카드를 직접 고르기로 가져가 다듬는다
+		self:Load(self:Idea().card)
+		self:Tab("Make")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Load(table card)
+		local c = _CardMaker:Clean(card)
+		self.draft = { cost = c.cost, atk = c.atk, hp = c.hp, tribe = c.tribe, kw = c.kw, fx = c.fx, pic = c.pic }
+		self:Input("Maker/Make/Name").Text = c.name
+		self:Input("Maker/Make/Wish").Text = c.wish
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Send()
+		if self.sending then
+			return
+		end
+		local answer, c, bad = self.tab == "Make" and self.answer > 0, nil, ""
+		if self.tab == "Write" then
+			c = self:Idea().card
+			c.text = _CardMaker:Plain(self:Input("Maker/Write/Text").Text)
+			bad = _CardMaker:NameProblem(c, 0)
+			if bad == "" and _CardMaker:Count(c.text) < 10 then
+				bad = "어떤 카드인지 조금 더 적어 주세요 (10자부터)"
+			end
+		else
+			c = self:Card()
+			bad = _CardMaker:Problem(c, 0)
+		end
+		if bad == "" and not answer and _CardGold.mine >= 0 and _CardGold.mine < _CardMaker.price then
+			bad = "골드가 모자라요. 대전에서 이기면 골드를 얻어요"
+		end
+		if bad ~= "" then
+			_CardBattleUI:Toast(bad)
+			return
+		end
+		self.sending = true
+		_CardBattleUI:Toast("보내는 중이에요")
+		if answer then
+			_CardMaker:RequestAnswer(self.answer, _CardGold:Json(c))
+		else
+			c.from = self.from
+			_CardMaker:RequestSend(_CardGold:Json(c))
+		end
+		-- 답이 오지 않아도 다시 보낼 수 있게 풀어 둔다
+		_TimerService:SetTimerOnce(function() self.sending = false end, 15)
+	end
+
+	-- ---------- 고르는 창 ----------
+	@ExecSpace("ClientOnly")
+	method void OpenPick(integer slot)
+		local U = _CardBattleUI
+		self.slot = slot
+		U:Show("Maker/Pick", true)
+		U:Show("Maker/Pick/What", slot > 0)
+		U:Show("Maker/Pick/Art", slot == 0)
+		for _, n in ipairs({ "Prev", "Page", "Next" }) do
+			U:Show("Maker/Pick/" .. n, slot == 0)
+		end
+		if slot == 0 then
+			U:Text("Maker/Pick/Title/Label", "그림 고르기")
+			self.page = 1
+			self:DrawArt()
+			return
+		end
+		U:Text("Maker/Pick/Title/Label", "능력 고르기")
+		for i, w in ipairs(_CardMaker:Rules().what) do
+			U:Text("Maker/Pick/What/W" .. i .. "/Label", w.name .. "  " .. tostring(w.pt) .. "점부터")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickWhat(integer n)
+		local w = _CardMaker:Rules().what[n]
+		self.draft.fx[math.min(self.slot, #self.draft.fx + 1)] = { what = w.id, when = w.when[1], n = 1 }
+		_CardBattleUI:Show("Maker/Pick", false)
+		self:Draw()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawArt()
+		local U = _CardBattleUI
+		for i = 1, 24 do
+			local id, p = self.art[(self.page - 1) * 24 + i], "Maker/Pick/Art/A" .. i
+			U:Show(p, id ~= nil)
+			if id ~= nil then
+				local a = _CardData:Art()[id]
+				U:Monster(p .. "/Mon", a, a, -60, math.min(168 / a.vw, 122 / a.vh), false)
+			end
+		end
+		U:Text("Maker/Pick/Page", tostring(self.page) .. " / " .. tostring(math.ceil(#self.art / 24)))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void TurnArt(integer by)
+		self.page = _CardMaker:Int(self.page + by, 1, math.ceil(#self.art / 24))
+		self:DrawArt()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickArt(integer n)
+		_CardBattleUI:Show("Maker/Pick", false)
+		if self.tab == "Write" then
+			self.own = self.art[(self.page - 1) * 24 + n]
+			self:DrawIdea()
+			return
+		end
+		self.draft.pic = self.art[(self.page - 1) * 24 + n]
+		self:Draw()
+	end
+
+	-- ---------- 내 요청, 승인함 ----------
+	@ExecSpace("ClientOnly")
+	method void DrawList(string empty)
+		local U, box = _CardBattleUI, self.tab == "Box"
+		local state = { wait = { "대기 중", "#38A9F0" }, ok = { "승인됨", "#5FAE24" }, no = { "반려됨", "#E2503F" } }
+		for i = 1, 7 do
+			local at, p = (self.page - 1) * 7 + i, "Maker/List/L" .. i
+			local r = self.list[at]
+			U:Show(p, r ~= nil)
+			if r ~= nil then
+				local c = _CardMaker:Build(r.card, 0)
+				U:Show(p .. "/On", at == self.chosen)
+				U:Text(p .. "/Name", c.name)
+				U:Text(p .. "/By", "비용 " .. tostring(c.cost) .. ", " .. tostring(c.atk) .. "/" .. tostring(c.hp) .. "  " .. _CardMaker:Letters(tostring(r.by), 20, false))
+				if self:Said(r) ~= "" then
+					U:Text(p .. "/Info", self:Said(r))
+					U:Text(p .. "/Kind/Text", "글")
+					U:Ent(p .. "/Kind/Bg").SpriteGUIRendererComponent.Color = Color.FromHexCode("#FF9440")
+				else
+					local plain = string.gsub(c.text, "<[^>]*>", "")
+					U:Text(p .. "/Info", plain)
+					U:Text(p .. "/Kind/Text", "직접")
+					U:Ent(p .. "/Kind/Bg").SpriteGUIRendererComponent.Color = Color.FromHexCode("#38A9F0")
+				end
+				local s = state[r.st] or state.wait
+				U:Text(p .. "/State/Text", s[1])
+				U:Ent(p .. "/State/Bg").SpriteGUIRendererComponent.Color = Color.FromHexCode(s[2])
+			end
+		end
+		if #self.list > 0 then
+			empty = ""
+		end
+		U:Text("Maker/List/Empty", empty)
+		U:Text("Maker/List/Page", tostring(self.page) .. " / " .. tostring(math.max(1, math.ceil(#self.list / 7))))
+		U:Show("Maker/List/Owner", box)
+		if self.approvedView then
+			U:Text("Maker/List/Owner/Kind/Label", "새 요청 보기")
+		else
+			U:Text("Maker/List/Owner/Kind/Label", "승인된 카드 보기")
+		end
+		if self.hookOn then
+			U:Text("Maker/List/Owner/HookName", "디스코드 알림: 켜짐")
+		else
+			U:Text("Maker/List/Owner/HookName", "디스코드 알림: 꺼짐")
+		end
+		local r = self.list[self.chosen]
+		U:Show("Maker/List/Card", r ~= nil)
+		U:Show("Maker/List/Tip", r == nil)
+		U:Show("Maker/List/Judge", r ~= nil and box and not self.approvedView)
+		U:Show("Maker/List/Down", r ~= nil and box and self.approvedView)
+		U:Show("Maker/List/Fix", r ~= nil and not box and r.st == "no")
+		U:Text("Maker/List/WishTitle", "")
+		U:Text("Maker/List/Wish", "")
+		U:Text("Maker/List/Points", "")
+		if r == nil then
+			return
+		end
+		self:Preview("Maker/List/Card", r.card)
+		local pt = _CardMaker:Points(r.card)
+		U:Text("Maker/List/Points", "점수 " .. tostring(pt.used) .. " / " .. tostring(pt.limit))
+		U:Text("Maker/List/Judge/Ok/Label", "승인하기")
+		if self:Said(r) ~= "" and r.st ~= "ok" then
+			U:Text("Maker/List/Points", "알아들은 만큼 그린 밑그림")
+			U:Text("Maker/List/Judge/Ok/Label", "이 글로 카드 만들기")
+		end
+		if not box and r.note ~= nil and r.note ~= "" then
+			U:Text("Maker/List/WishTitle", "제작자의 답")
+			U:Text("Maker/List/Wish", r.note)
+		elseif self:Said(r) ~= "" then
+			U:Text("Maker/List/WishTitle", "글로 쓴 요청")
+			U:Text("Maker/List/Wish", self:Said(r))
+		elseif r.card.wish ~= "" then
+			U:Text("Maker/List/WishTitle", "한마디")
+			U:Text("Maker/List/Wish", r.card.wish)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Said(table r)
+		-- 글로 쓴 요청이면 그 글. 직접 고른 요청이면 빈 글자
+		return _CardMaker:Plain(r.text or "")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Choose(integer at)
+		self.chosen = at
+		self:Input("Maker/List/Judge/Note").Text = ""
+		self:DrawList("")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void TurnList(integer by)
+		self.page = _CardMaker:Int(self.page + by, 1, math.max(1, math.ceil(#self.list / 7)))
+		self:DrawList("")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fix()
+		-- 반려된 카드를 만들기 화면으로 가져온다
+		local r = self.list[self.chosen]
+		if r == nil then
+			return
+		end
+		self.answer = 0
+		self.from = _CardMaker:Int(r.id, 0, 100000000)
+		if self:Said(r) ~= "" then
+			self:Input("Maker/Write/Name").Text = _CardMaker:Clean(r.card).name
+			self:Input("Maker/Write/Text").Text = self:Said(r)
+			self.own = _CardMaker:Clean(r.card).pic
+			self:Tab("Write")
+			return
+		end
+		self:Load(r.card)
+		self:Tab("Make")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Judge(boolean ok)
+		local r = self.list[self.chosen]
+		if r == nil or self.sending then
+			return
+		end
+		if ok and self:Said(r) ~= "" then
+			-- 글 요청은 밑그림을 직접 고르기로 가져와 다듬은 다음 승인한다
+			self:Load(r.card)
+			self.from = 0
+			self.answer = _CardMaker:Int(r.id, 1, 100000000)
+			self:Tab("Make")
+			_CardBattleUI:Toast("카드를 다듬고 승인하기를 눌러 주세요")
+			return
+		end
+		local note = self:Input("Maker/List/Judge/Note").Text
+		if not ok and note == "" then
+			_CardBattleUI:Toast("반려 이유를 고르거나 적어 주세요")
+			return
+		end
+		self.sending = true
+		_TimerService:SetTimerOnce(function() self.sending = false end, 15)
+		_CardMaker:RequestReview(_CardMaker:Int(r.id, 1, 100000000), ok, note)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void TakeDown()
+		local r = self.list[self.chosen]
+		if r == nil or self.sending then
+			return
+		end
+		self.sending = true
+		_TimerService:SetTimerOnce(function() self.sending = false end, 15)
+		_CardMaker:RequestTakeDown(_CardMaker:Int(r.id, 1, 100000000))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void SaveHook()
+		-- 주소는 보낸 뒤 바로 칸에서 지운다. 빈칸으로 누르면 알림을 끈다
+		local input = self:Input("Maker/List/Owner/Hook")
+		_CardMaker:RequestHook(input.Text)
+		input.Text = ""
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Badge()
+		_CardBattleUI:Show("Lobby/Maker/Badge", self.owner and self.waiting > 0)
+		_CardBattleUI:Num("Lobby/Maker/Badge/Text", self.waiting)
+	end
+
+	-- ---------- 서버의 답 ----------
+	@ExecSpace("Client")
+	method void ReceiveCards(string json)
+		-- 승인된 카드들
+		for _, rec in ipairs(_CardMaker:Wholes(_HttpService:JSONDecode(json).list)) do
+			_CardMaker:Register(rec)
+		end
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveGone(integer id)
+		_CardMaker:Unregister(math.floor(id))
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveOwner(integer count, string code, boolean set)
+		-- 나는 제작자다. ownerCode 가 내 코드와 다르면 넣을 값을 한 글자씩 알려 준다
+		self.owner = true
+		self.waiting = math.floor(count)
+		self:Badge()
+		if not set then
+			local spell = {}
+			for i = 1, #code do
+				local ch = string.sub(code, i, i)
+				local kind = "숫자 "
+				if string.find(ch, "%l") ~= nil then
+					kind = "소문자 "
+				elseif string.find(ch, "%u") ~= nil then
+					kind = "대문자 "
+				end
+				spell[#spell + 1] = kind .. string.upper(ch)
+			end
+			log("CardMaker 의 ownerCode 와 내 프로필 코드가 달라요: " .. code .. " (" .. table.concat(spell, ", ") .. ")")
+		end
+		if count > 0 then
+			_CardBattleUI:Toast("새 카드 요청이 " .. tostring(count) .. "개 있어요")
+		end
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveNew(string name)
+		self.owner = true
+		self.waiting = self.waiting + 1
+		self:Badge()
+		_CardBattleUI:Toast("새 카드 요청이 왔어요: " .. name)
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveSent(boolean ok, string message)
+		self.sending = false
+		if not ok then
+			_CardBattleUI:Toast(message)
+			return
+		end
+		_CardBattleUI:Toast("요청을 보냈어요. 승인되면 덱에 넣을 수 있어요")
+		self:Reset()
+		if _CardBattleUI:Ent("Maker").Enable then
+			self:Tab("Mine")
+		end
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveAnswer(boolean ok, string message)
+		-- 글 요청에 만든 카드의 답
+		self.sending = false
+		_CardBattleUI:Toast(message)
+		if ok then
+			self:Reset()
+			self.approvedView = false
+			if _CardBattleUI:Ent("Maker").Enable then
+				self:Tab("Box")
+			end
+		end
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveMine(string json)
+		if self.tab ~= "Mine" then
+			return
+		end
+		self.list = _CardMaker:Wholes(_HttpService:JSONDecode(json).list)
+		self:DrawList("아직 보낸 요청이 없어요")
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveInbox(string json, boolean first, boolean approved, boolean hook, string message)
+		self.sending = false
+		self.hookOn = hook
+		if message ~= "" then
+			_CardBattleUI:Toast(message)
+		end
+		if first then
+			self.list = {}
+			self.chosen = 0
+			self.page = 1
+		end
+		for _, r in ipairs(_CardMaker:Wholes(_HttpService:JSONDecode(json).list)) do
+			self.list[#self.list + 1] = r
+		end
+		if not approved then
+			self.waiting = #self.list
+			self:Badge()
+		end
+		if self.tab == "Box" and approved == self.approvedView then
+			if approved then
+				self:DrawList("승인된 카드가 아직 없어요")
+			else
+				self:DrawList("기다리는 요청이 없어요")
+			end
+		end
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveHook(boolean on, string message)
+		self.hookOn = on or (self.hookOn and message == "디스코드 웹훅 주소가 아니에요")
+		_CardBattleUI:Toast(message)
+		if self.tab == "Box" then
+			self:DrawList("기다리는 요청이 없어요")
+		end
+	end
+
+end

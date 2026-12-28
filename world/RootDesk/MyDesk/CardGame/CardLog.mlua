@@ -1,0 +1,300 @@
+@Logic
+script CardLog extends Logic
+
+	-- 그림으로 남기는 전투 기록. 카드 내기, 스킬, 공격, 처치만 한 줄씩 남긴다. 목록은 CardBattleUI.logs 에 있고 새것이 뒤에 온다
+	-- 한 줄은 { seat, act, who = 한 쪽, hits = { 당한 쪽들 } } 이고, 쪽은 { seat, uid, card(0 이면 캐릭터), dead } 다
+	-- 이미 모두에게 보인 일만 쓴다. 뽑기, 훔치기, 손패에서 사라진 카드는 상대의 숨은 카드를 알려 줄 수 있어 남기지 않는다
+	property integer rows = 5
+
+	-- 지금 일을 벌이고 있는 쪽 { seat, uid, card, row, act }. row 는 이미 남긴 줄이고 없으면 nil 이다
+	property any source = nil
+
+	-- 지금 치르는 공격의 줄
+	property any fight = nil
+
+	-- 몬스터 uid 로 찾는, 마지막으로 다치게 한 쪽과 중독시킨 쪽
+	property table hurtBy = {}
+
+	property table poisonBy = {}
+
+	-- 화면에 보이는 칸이 가리키는 카드. "1/A" 처럼 찾는다
+	property table shown = {}
+
+	@ExecSpace("ClientOnly")
+	method void Setup()
+		-- CardBattleUI 가 준비를 마친 뒤 한 번 부른다
+		local U = _CardBattleUI
+		self:Reset()
+		for i = 1, self.rows do
+			for _, side in ipairs({ "A", "B" }) do
+				local key = i .. "/" .. side
+				U:Hover("Battle/Log/L" .. key, function() self:Look(key) end)
+			end
+			-- 처치 표시는 엇갈린 막대 두 개다
+			for _, side in ipairs({ "A", "B" }) do
+				U:Ent("Battle/Log/L" .. i .. "/" .. side .. "/Dead/X1").UITransformComponent.UIRotation = Vector3(0, 0, 45)
+				U:Ent("Battle/Log/L" .. i .. "/" .. side .. "/Dead/X2").UITransformComponent.UIRotation = Vector3(0, 0, -45)
+			end
+		end
+		self:Draw(0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Reset()
+		self.source = nil
+		self.fight = nil
+		self.hurtBy = {}
+		self.poisonBy = {}
+	end
+
+	-- ---------- 기록하기 ----------
+	@ExecSpace("ClientOnly")
+	method table Side(integer seat, integer uid)
+		-- 이 몬스터나 캐릭터를 가리키는 쪽
+		return { seat = seat, uid = uid, card = _CardBattleUI.names[uid] or 0, dead = false }
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Add(string act, table who, table hits)
+		-- 한 줄을 남긴다
+		local logs = _CardBattleUI.logs
+		local row = { seat = who.seat, act = act, who = who, hits = hits }
+		logs[#logs + 1] = row
+		if #logs > 100 then
+			table.remove(logs, 1)
+		end
+		return row
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Harms(integer card, string on)
+		-- 이 카드의 효과 가운데 on 일 때 몬스터를 다치게 하는 것이 있는지. 없으면 뒤이은 처치는 그 전부터 하던 일 때문이다
+		local ops = { damage = true, destroy = true, storm = true, meso = true, chain = true, shatter = true, holyheal = true, hp_one = true }
+		for _, x in ipairs(_CardBattleUI:Card(card).effects or {}) do
+			if x.on == on and ops[x.op] and x.target ~= "enemy_hero" then
+				return true
+			end
+		end
+		return false
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hear(table e)
+		-- 일어난 일 하나를 듣는다. CardBattleUI:Log 가 연출 차례대로 부른다
+		local U = _CardBattleUI
+		if #U.logs == 0 and e.t == "turn" then
+			self:Reset()
+		end
+		if e.uid ~= nil and e.card ~= nil and (e.t == "summon" or e.t == "transform" or e.t == "comeback") then
+			U.names[e.uid] = e.card
+		end
+		if e.t == "turn" then
+			self.source = nil
+			self.fight = nil
+			return
+		elseif e.t == "play" or e.t == "recast" then
+			local who, hits = { seat = e.seat, uid = -1, card = e.card, dead = false }, {}
+			if e.target ~= nil then
+				hits[1] = self:Side(e.target.seat, e.target.id)
+			end
+			self.fight = nil
+			self.source = { seat = e.seat, uid = -1, card = e.card, act = "play", row = self:Add("play", who, hits) }
+		elseif e.t == "attack" then
+			local who = self:Side(e.seat, e.uid)
+			self.fight = self:Add("attack", who, { self:Side(e.target.seat, e.target.id) })
+			self.source = { seat = e.seat, uid = e.uid, card = who.card, act = "attack", row = self.fight }
+		elseif e.t == "act" then
+			if self:Harms(e.card, e.on) then
+				-- 드롭은 다른 카드의 효과 도중에 끼어들 수 있어서, 한 번 다치게 한 뒤 돌아갈 곳(before)을 적어 둔다
+				local before = nil
+				if e.on == "death" then
+					before = self.source
+				end
+				self.source = { seat = e.seat, uid = e.uid, card = e.card, act = e.on, before = before }
+			end
+			return
+		elseif e.t == "boss" then
+			-- 모험의 보스 규칙. 캐릭터가 한 일로 남긴다
+			self.source = { seat = e.seat, uid = 0, card = 0, act = "boss" }
+			return
+		elseif e.t == "summon" then
+			-- 방금 낸 카드가 몬스터로 섰으면, 나중에 그 몬스터가 쓰러진 것을 알 수 있게 번호를 이어 준다
+			local s = self.source
+			if s ~= nil and s.act == "play" and s.uid == -1 and s.card == e.card and s.seat == e.seat then
+				s.uid = e.uid
+				s.row.who.uid = e.uid
+			end
+			return
+		elseif e.t == "poison" then
+			self.poisonBy[e.uid] = self.source
+			return
+		elseif e.t == "damage" or e.t == "destroy" or e.t == "buff" then
+			if e.uid ~= nil and e.uid > 0 and (e.t ~= "buff" or e.hp <= 0) then
+				self:Hurt(e)
+			end
+			return
+		elseif e.t == "merge" then
+			-- 상대 몬스터를 삼킨 것만 처치로 남긴다
+			local slot = U.slots[e.from]
+			if slot == nil or slot.seat == e.seat or self.source == nil then
+				return
+			end
+			self.hurtBy[e.from] = self.source
+			self:Fall({ seat = slot.seat, uid = e.from, card = slot.id })
+		elseif e.t == "death" then
+			self:Fall(e)
+		else
+			return
+		end
+		U:DrawLog(0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hurt(table e)
+		-- 이 몬스터를 누가 다치게 했는지 적어 둔다. 드롭은 상대 몬스터 하나만 다치게 한다
+		while self.source ~= nil and self.source.before ~= nil and self.source.seat == e.seat do
+			self.source = self.source.before
+		end
+		local by, poison = self.source, self.poisonBy[e.uid]
+		if by ~= nil and by.before ~= nil then
+			self.source = by.before
+		end
+		if poison ~= nil and e.t == "damage" and (by == nil or (by.act == "turn_end" and by.seat == e.seat)) then
+			-- 턴이 끝날 때 제 편 때문에 다칠 일은 없으니 중독이다
+			by = poison
+		end
+		self.hurtBy[e.uid] = by
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fall(table e)
+		-- 몬스터가 쓰러졌다. 싸우던 둘이면 그 줄에 표시하고, 아니면 쓰러뜨린 쪽의 줄에 더한다
+		local by = self.hurtBy[e.uid]
+		self.hurtBy[e.uid] = nil
+		self.poisonBy[e.uid] = nil
+		local f = self.fight
+		if f ~= nil and f.who.uid == e.uid then
+			f.who.dead = true
+			return
+		elseif f ~= nil and f.hits[1].uid == e.uid then
+			f.hits[1].dead = true
+			return
+		end
+		if by == nil then
+			by = self.source
+		end
+		local dead = { seat = e.seat, uid = e.uid, card = e.card, dead = true }
+		if by == nil then
+			self:Add("fall", dead, {})
+			return
+		end
+		if by.row == nil or by.act == "attack" then
+			-- 턴 끝이나 드롭처럼 조용히 일어난 일은 누가 쓰러졌을 때만 새 줄이 된다
+			by.row = self:Add("kill", { seat = by.seat, uid = by.uid, card = by.card, dead = by.act == "death" }, {})
+			by.act = "kill"
+		end
+		local row = by.row
+		if row.who.uid == e.uid then
+			row.who.dead = true
+			return
+		end
+		for _, h in ipairs(row.hits) do
+			if h.uid == e.uid then
+				h.dead = true
+				row.act = "kill"
+				return
+			end
+		end
+		row.act = "kill"
+		row.hits[#row.hits + 1] = dead
+	end
+
+	-- ---------- 그리기 ----------
+	@ExecSpace("ClientOnly")
+	method void Draw(integer back)
+		-- 새 줄이 맨 위다. back 줄만큼 옛 기록으로 내려가서 보여 준다
+		local U = _CardBattleUI
+		local logs = U.logs
+		if #logs == 0 then
+			self:Reset()
+		end
+		U.logBack = math.max(0, math.min(back, #logs - self.rows))
+		self.shown = {}
+		for i = 1, self.rows do
+			local row, path = logs[#logs - U.logBack - i + 1], "Battle/Log/L" .. i
+			U:Show(path, row ~= nil)
+			if row ~= nil then
+				U:Show(path .. "/Mine", row.seat == 1)
+				U:Show(path .. "/Foe", row.seat == 2)
+				self:Tile(i .. "/A", row.who)
+				local count = #row.hits
+				-- 여럿이 당했으면 쓰러진 하나를 그리고 나머지는 수로 적는다
+				local hit = row.hits[1]
+				for k = count, 1, -1 do
+					if row.hits[k].dead then
+						hit = row.hits[k]
+					end
+				end
+				self:Tile(i .. "/B", hit)
+				U:Show(path .. "/Sword", count > 0 and row.act ~= "play")
+				U:Show(path .. "/Arrow", count > 0 and row.act == "play")
+				U:Show(path .. "/More", count > 1)
+				if count > 1 then
+					U:Text(path .. "/More", "+" .. tostring(count - 1))
+				end
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tile(string key, any side)
+		-- 그림 한 칸. 테두리는 내 편이 파랑, 상대가 빨강이고 쓰러졌으면 어둡게 하고 붉은 X 를 친다
+		local U = _CardBattleUI
+		local path = "Battle/Log/L" .. key
+		U:Show(path, side ~= nil)
+		if side == nil then
+			return
+		end
+		self.shown[key] = side.card
+		U:Show(path .. "/Mine", side.seat == 1)
+		U:Show(path .. "/Foe", side.seat == 2)
+		U:Show(path .. "/Dead", side.dead)
+		local size = U:Ent(path .. "/Sky").UITransformComponent.RectSize.x - 4
+		local pic = U:Ent(path .. "/Art")
+		local art = _CardData:Art()[side.card]
+		U:Show(path .. "/Art", side.card == 0 or art ~= nil)
+		pic.SpriteGUIRendererComponent.FlipX = false
+		if side.card == 0 then
+			-- 캐릭터는 전투 화면에 서 있는 그림을 그대로 줄여 쓴다. 보스나 유저의 그림으로 바뀌어 있어도 따라간다
+			local hero = "Battle/HeroM/Mon"
+			if side.seat == 2 then
+				hero = "Battle/HeroF/Mon"
+			end
+			local from = U:Ent(hero)
+			local box, at = from.UITransformComponent.RectSize, from.UITransformComponent.anchoredPosition
+			local k = size / math.max(box.x, box.y)
+			U:Image(path .. "/Art", from.SpriteGUIRendererComponent.ImageRUID.DataId)
+			pic.SpriteGUIRendererComponent.FlipX = from.SpriteGUIRendererComponent.FlipX
+			pic.UITransformComponent.RectSize = Vector2(box.x * k, box.y * k)
+			U:Place(path .. "/Art", at.x * k, -size / 2 + (at.y + 70) * k)
+		elseif art ~= nil and art.stand == nil then
+			local k = size / math.max(art.iw, art.ih)
+			U:Image(path .. "/Art", art.icon)
+			pic.UITransformComponent.RectSize = Vector2(art.iw * k, art.ih * k)
+			U:Place(path .. "/Art", (art.ix - art.iw / 2) * k, (art.iy - art.ih / 2) * k)
+		elseif art ~= nil then
+			U:Monster(path .. "/Art", art, art, -size / 2, size / math.max(art.vw, art.vh), false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Look(string key)
+		-- 칸에 마우스를 올리면 그 카드를 크게 보여 준다. 캐릭터는 보여 줄 카드가 없다
+		local U, card = _CardBattleUI, self.shown[key]
+		if U.view == nil or U.playing or U.dragKind ~= "" or card == nil or card == 0 then
+			return
+		end
+		U:Detail(card, -430, 120)
+	end
+
+end

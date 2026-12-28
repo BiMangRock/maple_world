@@ -1,0 +1,33 @@
+{
+  "Id": "",
+  "GameId": "",
+  "EntryKey": "codeblock://3a5f91d1-12fb-4e38-b21b-37bb2e9c8f42",
+  "ContentType": "x-mod/codeblock",
+  "Content": "",
+  "Usage": 0,
+  "UsePublish": 1,
+  "UseService": 0,
+  "CoreVersion": "26.11.0.0",
+  "StudioVersion": "",
+  "DynamicLoading": 0,
+  "ContentProto": {
+    "Use": "Json",
+    "Json": {
+      "CoreVersion": {
+        "Major": 0,
+        "Minor": 2
+      },
+      "ScriptVersion": {
+        "Major": 1,
+        "Minor": 1
+      },
+      "Description": "",
+      "Id": "3a5f91d1-12fb-4e38-b21b-37bb2e9c8f42",
+      "Language": 1,
+      "Name": "CardMakerUI",
+      "Type": 5,
+      "Source": 0,
+      "Target": null
+    }
+  }
+}

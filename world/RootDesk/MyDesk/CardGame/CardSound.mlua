@@ -1,0 +1,350 @@
+@Logic
+script CardSound extends Logic
+
+	-- 카드게임의 모든 소리를 낸다: 타격음, 효과음, 배경음악. 어떤 소리를 얼마나 크게 낼지는 CardSoundData 에 있다
+	property boolean mute = false
+
+	-- 최근에 낸 소리 { id, group, at } 목록. 겹치는 소리를 거르는 데 쓴다
+	property table heard = {}
+
+	-- 지금 보여 주는 일 목록과, 그 안에서 쓰러지는 몬스터(uid)
+	property table batch = {}
+
+	property table dying = {}
+
+	-- Strike 가 미리 소리를 맡은 피해. 같은 피해가 화면에 나올 때 두 번 내지 않는다
+	property any struck = nil
+
+	-- 배경음악. track 은 { r, v }, key 는 장소나 보스 이름
+	property any track = nil
+
+	property string key = ""
+
+	property number checkAt = 0
+
+	property integer duckTimer = 0
+
+	property integer nextTimer = 0
+
+	property table loaded = {}
+
+	-- ---------- 소리 하나 ----------
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		-- 처음 때릴 때 늦지 않게 자주 쓰는 소리를 미리 받아 둔다
+		self.heard = {}
+		self.batch = {}
+		self.dying = {}
+		self.loaded = {}
+		for _, id in pairs(_CardSoundData:Kit()) do
+			self:Load(id)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Load(any id)
+		if id ~= nil and self.loaded[id] == nil then
+			self.loaded[id] = true
+			_SoundService:LoadSound(id)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void LoadCard(integer card)
+		-- 카드가 손패나 전장에 보일 때 그 카드의 소리를 미리 받는다
+		local list = _CardData:Sounds().card[card]
+		if list ~= nil then
+			for _, id in pairs(list) do
+				self:Load(id)
+			end
+		end
+		self:Load(_CardSoundData:Body()[card])
+	end
+
+	@ExecSpace("ClientOnly")
+	method void LoadView(table view)
+		-- 지금 보이는 손패와 양쪽 전장의 카드 소리를 미리 받는다. 이미 받은 것은 건너뛴다
+		for seat = 1, 2 do
+			for _, m in ipairs(view.seats[seat].board) do
+				self:LoadCard(m.id)
+			end
+			for _, h in ipairs(view.seats[seat].hand or {}) do
+				self:LoadCard(h.id)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Limit(string group)
+		-- 0.25초 안에 같은 무리에서 낼 수 있는 소리의 수
+		if group == "impact" then
+			return 4
+		elseif group == "hurt" or group == "die" or group == "skill" then
+			return 2
+		elseif group == "swing" then
+			return 1
+		end
+		return 3
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Emit(string id, number volume, string group)
+		-- 지금 소리를 낸다. 같은 소리가 0.1초 안에 또 나거나 무리의 수를 넘으면 건너뛴다
+		if self.mute then
+			return
+		end
+		local now, count, recent = _UtilLogic.ElapsedSeconds, 0, {}
+		for _, h in ipairs(self.heard) do
+			if now - h.at < 0.25 then
+				recent[#recent + 1] = h
+				if h.id == id and now - h.at < 0.1 then
+					return
+				end
+				if h.group == group then
+					count = count + 1
+				end
+			end
+		end
+		self.heard = recent
+		if count >= self:Limit(group) then
+			return
+		end
+		-- 여러 마리가 한꺼번에 맞으면 뒤로 갈수록 작게 낸다
+		recent[#recent + 1] = { id = id, group = group, at = now }
+		_SoundService:PlaySound(id, math.min(1, volume * (1 - 0.18 * count)))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void At(any id, number gain, string group, number after)
+		-- after 초 뒤에 가장 세게 울리도록 소리를 낸다. 소리마다 앞에 비어 있는 시간만큼 먼저 튼다
+		if id == nil then
+			return
+		end
+		local mix = _CardSoundData:Mix()[id]
+		local volume, lead = 0.5, 0
+		if mix ~= nil then
+			volume, lead = mix.v, mix.l
+		end
+		local delay = after - lead
+		if delay <= 0.01 then
+			self:Emit(id, volume * gain, group)
+		else
+			_TimerService:SetTimerOnce(function() self:Emit(id, volume * gain, group) end, delay)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Play(any id)
+		-- 소리 번호로 바로 낸다
+		self:At(id, 1, "etc", 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Say(string name)
+		-- CardSoundData 의 Kit 이름으로 바로 낸다
+		self:Play(_CardSoundData:Kit()[name])
+	end
+
+	-- ---------- 때리고 맞는 소리 ----------
+	@ExecSpace("ClientOnly")
+	method void Batch(table ev)
+		-- 서버에서 온 일 목록을 보여 주기 직전에 부른다. 누가 쓰러지는지 미리 알아 둔다
+		self.batch = ev
+		self.dying = {}
+		self.struck = nil
+		for _, e in ipairs(ev) do
+			if e.t == "death" then
+				self.dying[e.uid] = true
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Weight(number value, boolean dies)
+		-- 피해량에 따른 세기. 1~2 약, 3~5 중, 6 이상 강, 쓰러지면 처치
+		if dies then
+			return "kill"
+		elseif value >= 6 then
+			return "strong"
+		elseif value >= 3 then
+			return "mid"
+		end
+		return "weak"
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Impact(table e, integer victim, integer by, number gain, number after)
+		-- 피해 하나의 소리. 세기에 맞는 타격음에 맞은 몬스터의 목소리를 겹친다. victim 이 0 이면 캐릭터다
+		local kit = _CardSoundData:Kit()
+		if e.t == "shield_break" then
+			self:At(_CardData:Sounds().common.shield_break, 1, "impact", after)
+			return
+		end
+		local uid = e.uid or 0
+		local dies = false
+		if uid > 0 then
+			dies = self.dying[uid] == true
+		else
+			dies = e.hp ~= nil and e.hp <= 0
+		end
+		local weight = self:Weight(e.value, dies)
+		self:At(kit[weight], gain, "impact", after)
+		if uid == 0 then
+			self:At(kit.hero, gain, "hurt", after)
+			self:At(_CardSoundData:Body()[by], gain, "hurt", after)
+		elseif not dies then
+			-- 쓰러지는 몬스터는 Die 가 목소리를 낸다
+			local list = _CardData:Sounds().card[victim]
+			if list ~= nil then
+				self:At(list.hurt, gain, "hurt", after + 0.03)
+			end
+		end
+		if weight == "strong" or weight == "kill" then
+			self:Duck(after)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Strike(table e, integer attacker, integer victim, number contact)
+		-- 몬스터가 뛰어나가는 순간에 부른다. e 는 attack 이벤트, contact 는 부딪힐 때까지 걸리는 초다
+		local list = _CardData:Sounds().card[attacker]
+		local own = nil
+		if list ~= nil then
+			own = list.attack
+		end
+		local mix = _CardSoundData:Mix()[own or ""]
+		-- 공격 소리 가운데 늦게 터지는 것은 박자가 어긋나므로 휘두르는 소리로 대신한다
+		if mix ~= nil and mix.l <= 0.32 then
+			self:At(own, 1, "swing", contact)
+		else
+			self:At(_CardSoundData:Kit().swing, 1, "swing", contact - 0.06)
+		end
+		local seen = false
+		for _, n in ipairs(self.batch) do
+			if n == e then
+				seen = true
+			elseif seen then
+				if n.t == "attack" or n.t == "play" or n.t == "turn" then
+					return
+				end
+				if (n.t == "damage" or n.t == "shield_break") and n.seat == e.target.seat and (n.uid or 0) == e.target.id then
+					self.struck = n
+					self:Impact(n, victim, attacker, 1, contact)
+					return
+				end
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Damage(table e, integer victim, integer by, number after)
+		-- 피해나 보호막 깨짐이 화면에 나올 때 부른다. by 는 때린 카드, after 는 이펙트가 땅에 닿을 때까지 걸리는 초다
+		if self.struck == e then
+			self.struck = nil
+			return
+		end
+		local list = _CardData:Sounds().card[by]
+		local gain = 1
+		if list ~= nil and list.hit ~= nil then
+			-- 스킬에 전용 명중음이 있으면 그 소리가 앞에 나오고 공통 타격음은 뒤를 받친다
+			self:At(list.hit, 1, "skill", after)
+			gain = 0.6
+		elseif by > 0 and victim == by then
+			gain = 0.6
+		end
+		self:Impact(e, victim, by, gain, after)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Die(integer card)
+		-- 몬스터가 쓰러지는 소리
+		local list = _CardData:Sounds().card[card]
+		if list ~= nil and list.die ~= nil then
+			self:At(list.die, 1, "die", 0)
+		else
+			self:At(_CardData:Sounds().common.die, 1, "die", 0)
+		end
+	end
+
+	-- ---------- 배경음악 ----------
+	@ExecSpace("ClientOnly")
+	method void Music(string key)
+		-- 장소나 보스 이름에 맞는 곡을 튼다. 같은 곳이면 이어서 흐르고, 모르는 이름이면 보통 전투 곡이다
+		if self.nextTimer > 0 then
+			_TimerService:ClearTimer(self.nextTimer)
+			self.nextTimer = 0
+		end
+		if self.key == key and self.track ~= nil then
+			return
+		end
+		local list = _CardSoundData:Bgm()[key] or _CardSoundData:Bgm().battle
+		self.key = key
+		self.track = list[_UtilLogic:RandomIntegerRange(1, #list)]
+		self.checkAt = _UtilLogic.ElapsedSeconds + 10
+		_SoundService:PlayBGM(self.track.r, self:Volume())
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Volume()
+		if self.mute or self.track == nil then
+			return 0
+		end
+		return self.track.v
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Finish(string kind)
+		-- 판이 끝났을 때. 곡을 멈추고 "win", "lose", "even" 가운데 하나의 짧은 곡을 낸 뒤 결과 화면 곡으로 넘어간다
+		_SoundService:StopBGM(false)
+		self.track = nil
+		self.key = ""
+		self:Say(kind)
+		if self.nextTimer > 0 then
+			_TimerService:ClearTimer(self.nextTimer)
+		end
+		local after = "lose"
+		if kind == "win" then
+			after = "win"
+		end
+		self.nextTimer = _TimerService:SetTimerOnce(function()
+			self.nextTimer = 0
+			self:Music(after)
+		end, 4.6)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Duck(number after)
+		-- 세게 때리는 순간 배경음악을 잠깐 낮춰 타격음이 또렷하게 들리게 한다
+		if self.track == nil or self.mute then
+			return
+		end
+		if self.duckTimer > 0 then
+			_TimerService:ClearTimer(self.duckTimer)
+		end
+		_SoundService:SetBGMVolume(self:Volume() * 0.45)
+		self.duckTimer = _TimerService:SetTimerOnce(function()
+			self.duckTimer = 0
+			_SoundService:SetBGMVolume(self:Volume())
+		end, after + 0.45)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 곡이 한 번만 돌고 끝났으면 다시 튼다
+		if self.track == nil or _UtilLogic.ElapsedSeconds < self.checkAt then
+			return
+		end
+		self.checkAt = _UtilLogic.ElapsedSeconds + 10
+		if not _SoundService:IsPlayBGM() then
+			_SoundService:PlayBGM(self.track.r, self:Volume())
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void SetMute(boolean on)
+		-- 소리 끄기 버튼과 맞물린다. 효과음과 배경음악이 함께 꺼지고 켜진다
+		self.mute = on
+		_SoundService:SetBGMVolume(self:Volume())
+	end
+
+end

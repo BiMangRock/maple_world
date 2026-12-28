@@ -23,25 +23,31 @@ script CardBattle extends Logic
 
 	@ExecSpace("Server")
 	method void RequestStart(integer deck, integer level)
+		_CardPvp:Leave(senderUserId)
 		-- 새 판을 만든다. 사람은 1번 좌석, AI 는 2번 좌석이다
+		-- deck 은 1~5 가 기본 덱, 101~105 가 자기가 만든 덱이다
+		local user = senderUserId
 		local E, A = _CardCore:Engine(), _CardCore:Ai()
 		local decks = _CardData:Cards().decks
-		if decks[deck] == nil then
+		local mine = _CardDeck:Find(user, deck)
+		if mine.error ~= nil then
+			_CardBattleUI:Deny(mine.error, user)
 			return
 		end
 		local foe = _UtilLogic:RandomIntegerRange(1, #decks)
-		local s = E:NewGame({ decks = { decks[deck].cards, decks[foe].cards }, seed = _UtilLogic:RandomIntegerRange(1, 2000000000) })
+		local s = E:NewGame({ decks = { mine.cards, decks[foe].cards }, seed = _UtilLogic:RandomIntegerRange(1, 2000000000) })
 		E:Mulligan(s, 2, A:MulliganPick(E, s, 2), nil)
 		local name = "normal"
 		if level == 1 then
 			name = "easy"
 		end
-		self.games[senderUserId] = { s = s, level = name, deck = deck, foe = foe, seq = 0 }
-		self:Push(senderUserId, {}, "")
+		self.games[user] = { s = s, level = name, deck = deck, deckName = mine.name, foe = foe, seq = 0 }
+		self:Push(user, {}, "")
 	end
 
 	@ExecSpace("Server")
 	method void RequestMulligan(string picks)
+		if _CardPvp:Mulligan(senderUserId, picks) then return end
 		-- picks 는 바꿀 손패의 자리를 이은 글자다. 예: "13" 이면 첫째와 셋째
 		local g = self.games[senderUserId]
 		if g == nil or g.s.phase ~= "mulligan" or g.s.seats[1].ready then
@@ -61,6 +67,7 @@ script CardBattle extends Logic
 
 	@ExecSpace("Server")
 	method void RequestAct(integer seq, integer index, integer pos)
+		if _CardPvp:Act(senderUserId, seq, index, pos) then return end
 		-- 화면이 받은 할 수 있는 행동 목록에서 index 번째를 한다. pos 는 몬스터를 세울 자리이고 0 이면 맨 끝이다
 		local g = self.games[senderUserId]
 		if g == nil then
@@ -90,6 +97,7 @@ script CardBattle extends Logic
 
 	@ExecSpace("Server")
 	method void RequestLeave()
+		_CardPvp:Leave(senderUserId)
 		-- 판을 그만둔다
 		self.games[senderUserId] = nil
 	end
@@ -101,8 +109,10 @@ script CardBattle extends Logic
 		if g == nil then
 			return
 		end
+		_CardRecord:Game(userId, g)
 		local E = _CardCore:Engine()
 		g.seq = g.seq + 1
+		_CardAdventure:Finish(userId, g)
 		local view = E:ViewFor(g.s, 1)
 		view.seq = g.seq
 		view.deck = g.deck
@@ -133,7 +143,12 @@ script CardBattle extends Logic
 			return
 		end
 		local E, A = _CardCore:Engine(), _CardCore:Ai()
-		local act = A:Decide(E, g.s, 2, g.level, function(n) return _UtilLogic:RandomIntegerRange(1, n) end)
+		local act = nil
+		if g.decide ~= nil then
+			act = g.decide(g.s)
+		else
+			act = A:Decide(E, g.s, 2, g.level, function(n) return _UtilLogic:RandomIntegerRange(1, n) end)
+		end
 		local ok, ev = E:Apply(g.s, 2, act)
 		if not ok then
 			log_error("AI 가 할 수 없는 행동을 골랐어요: " .. tostring(ev))

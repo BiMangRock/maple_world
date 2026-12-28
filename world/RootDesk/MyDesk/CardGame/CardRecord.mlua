@@ -1,0 +1,292 @@
+@Logic
+script CardRecord extends Logic
+
+	-- 전적을 서버에서 세고 저장한다. 덱과 같은 저장소(UserDataStorage, ProfileCode)의 Record 키를 쓴다
+	-- 저장하는 모양: { v = 1, w, l, d, streak, best, fast, talk, decks = { { n = 덱 이름, w, l, d } ... }, modes = { easy = { w, l, d } ... } }
+	-- users[userId] = { data, state = "loading" | "ready" | "failed", wait = 읽기 전에 끝난 판 목록, store, dirty, timer }
+	property table users = {}
+
+	property any leaveHandler = nil
+
+	-- 화면 쪽이 마지막으로 받은 전적. 아직 받지 못했으면 nil
+	property any mine = nil
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		self.users = {}
+		self.leaveHandler = _UserService:ConnectEvent(UserLeaveEvent, function(event) self:Leave(event.UserId) end)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		if self.leaveHandler ~= nil then
+			_UserService:DisconnectEvent(UserLeaveEvent, self.leaveHandler)
+		end
+	end
+
+	-- ---------- 부르는 곳 ----------
+	@ExecSpace("Server")
+	method void Request()
+		-- 화면이 자기 전적을 달라고 한다
+		local userId = senderUserId
+		local u = self.users[userId]
+		if u ~= nil and u.state == "ready" then
+			self:Send(userId)
+		else
+			self:Load(userId)
+		end
+	end
+
+	@ExecSpace("Server")
+	method void SetTalk(boolean on)
+		-- 상대 대사를 켜고 끈 것을 기억한다
+		local u = self.users[senderUserId]
+		if u ~= nil and u.state == "ready" and u.data.talk ~= on then
+			u.data.talk = on
+			self:SaveSoon(senderUserId)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Finish(string userId, table game)
+		-- 끝난 판 하나를 센다. game = { result = "win" | "lose" | "draw", mode = "easy" | "normal" | "adventure" | "pvp", name = 덱 이름, turns = 턴 수 }
+		-- 골드(gold/)가 월드에 있으면 대전 보상도 여기서 준다. 판마다 한 번 불리는 곳이다
+		if _CardGold ~= nil then
+			_CardGold:Finish(userId, game)
+		end
+		local u = self.users[userId]
+		if u == nil or u.state ~= "ready" then
+			-- 아직 읽지 못했으면 읽은 다음에 센다. 읽기 전에 저장하면 예전 전적을 덮어쓴다
+			if u == nil or u.state == "failed" then
+				self:Load(userId)
+				u = self.users[userId]
+			end
+			if u ~= nil then
+				if u.state == "ready" then
+					self:Count(u.data, game)
+					self:SaveSoon(userId)
+					self:Send(userId)
+				else
+					u.wait[#u.wait + 1] = game
+				end
+			end
+			return
+		end
+		self:Count(u.data, game)
+		self:SaveSoon(userId)
+		self:Send(userId)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Game(string userId, table g)
+		-- CardBattle 이 상태를 보낼 때마다 부른다. 끝난 판을 한 번만 센다. 연습 판은 세지 않는다
+		if g.s.phase ~= "over" or g.noted or g.mode == "tutorial" then
+			return
+		end
+		g.noted = true
+		local result, mode, name = "draw", g.level, g.deckName or "내 덱"
+		if g.s.winner == 1 then
+			result = "win"
+		elseif g.s.winner == 2 then
+			result = "lose"
+		end
+		if g.s.boss ~= nil then
+			mode = "adventure"
+			local save = _CardAdventure.saves[userId]
+			if save ~= nil then
+				name = save.name
+			end
+		end
+		self:Finish(userId, { result = result, mode = mode, name = name, turns = g.s.turnNo })
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Pvp(table g, integer winner)
+		-- 유저 대전이 끝날 때 한 번 불린다. 두 사람의 전적을 각각 센다. 끊고 나간 사람은 저장소를 쓸 수 없어 세지 못한다
+		for seat = 1, 2 do
+			local result = "draw"
+			if winner == seat then
+				result = "win"
+			elseif winner ~= 0 then
+				result = "lose"
+			end
+			if self:Store(g.users[seat]) ~= nil then
+				self:Finish(g.users[seat], { result = result, mode = "pvp", name = g.decks[seat], turns = g.s.turnNo })
+			end
+		end
+	end
+
+	-- ---------- 세기 ----------
+	@ExecSpace("ServerOnly")
+	method void Add(table row, string result)
+		if result == "win" then
+			row.w = row.w + 1
+		elseif result == "lose" then
+			row.l = row.l + 1
+		else
+			row.d = row.d + 1
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Count(table data, table game)
+		self:Add(data, game.result)
+		if game.result == "win" then
+			data.streak = data.streak + 1
+			data.best = math.max(data.best, data.streak)
+			if data.fast == 0 or game.turns < data.fast then
+				data.fast = game.turns
+			end
+		elseif game.result == "lose" then
+			data.streak = 0
+		end
+		if data.modes[game.mode] == nil then
+			data.modes[game.mode] = { w = 0, l = 0, d = 0 }
+		end
+		self:Add(data.modes[game.mode], game.result)
+		-- 방금 쓴 덱을 맨 앞에 둔다. 스무 개가 넘으면 오래 안 쓴 덱부터 지운다
+		local row = nil
+		for i, r in ipairs(data.decks) do
+			if r.n == game.name then
+				row = table.remove(data.decks, i)
+				break
+			end
+		end
+		if row == nil then
+			row = { n = game.name, w = 0, l = 0, d = 0 }
+		end
+		self:Add(row, game.result)
+		table.insert(data.decks, 1, row)
+		while #data.decks > 20 do
+			table.remove(data.decks)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method table Clean(any raw)
+		-- 저장된 값에 빠진 것을 채우고, 소수가 된 수를 정수로 되돌린다
+		local function int(v)
+			return math.floor(tonumber(v) or 0)
+		end
+		raw = raw or {}
+		local data = { v = 1, w = int(raw.w), l = int(raw.l), d = int(raw.d), streak = int(raw.streak), best = int(raw.best), fast = int(raw.fast), talk = raw.talk ~= false, decks = {}, modes = {} }
+		for _, r in ipairs(raw.decks or {}) do
+			data.decks[#data.decks + 1] = { n = r.n or "", w = int(r.w), l = int(r.l), d = int(r.d) }
+		end
+		for k, r in pairs(raw.modes or {}) do
+			if type(k) == "string" then
+				data.modes[k] = { w = int(r.w), l = int(r.l), d = int(r.d) }
+			end
+		end
+		return data
+	end
+
+	-- ---------- 읽고 쓰기 ----------
+	@ExecSpace("ServerOnly")
+	method any Store(string userId)
+		local player = _UserService:GetUserEntityByUserId(userId)
+		if player == nil or player.PlayerComponent == nil then
+			return nil
+		end
+		return _DataStorageService:GetUserDataStorage(player.PlayerComponent.ProfileCode)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Load(string userId)
+		local u = self.users[userId]
+		if u ~= nil and u.state == "loading" then
+			return
+		end
+		local wait = {}
+		if u ~= nil then
+			wait = u.wait
+		end
+		u = { state = "loading", wait = wait, dirty = false, timer = 0, store = self:Store(userId) }
+		self.users[userId] = u
+		if u.store == nil then
+			u.state = "failed"
+			return
+		end
+		-- 읽는 동안 판의 진행이 멈추지 않게 따로 돌린다
+		_TimerService:SetTimerOnce(function()
+			local code, value = u.store:GetAndWait("Record")
+			if self.users[userId] ~= u then
+				return
+			end
+			-- 1000002 는 처음 온 사람이라 저장된 것이 없다는 뜻이다
+			if code ~= 0 and code ~= 1000002 then
+				log_warning("전적을 읽지 못했어요: " .. tostring(code))
+				u.state = "failed"
+				return
+			end
+			local raw = nil
+			if code == 0 and value ~= nil and value ~= "" then
+				raw = _HttpService:JSONDecode(value)
+			end
+			u.data = self:Clean(raw)
+			u.state = "ready"
+			for _, game in ipairs(u.wait) do
+				self:Count(u.data, game)
+			end
+			if #u.wait > 0 then
+				u.wait = {}
+				self:SaveSoon(userId)
+			end
+			self:Send(userId)
+		end, 0)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SaveSoon(string userId)
+		-- 잇따라 바뀌어도 3초에 한 번만 저장한다
+		local u = self.users[userId]
+		u.dirty = true
+		if u.timer > 0 then
+			return
+		end
+		u.timer = _TimerService:SetTimerOnce(function()
+			u.timer = 0
+			if self.users[userId] ~= u or not u.dirty then
+				return
+			end
+			u.dirty = false
+			local code = u.store:SetAndWait("Record", _CardCore:Json(u.data))
+			if code ~= 0 then
+				-- 다음 판이 끝나거나 나갈 때 다시 저장한다
+				log_warning("전적을 저장하지 못했어요: " .. tostring(code))
+				u.dirty = true
+			end
+		end, 3)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Leave(string userId)
+		-- 나갈 때 아직 저장하지 않은 것을 저장한다
+		local u = self.users[userId]
+		self.users[userId] = nil
+		if u == nil then
+			return
+		end
+		if u.timer > 0 then
+			_TimerService:ClearTimer(u.timer)
+		end
+		if u.state == "ready" and u.dirty then
+			local code = u.store:SetAndWait("Record", _CardCore:Json(u.data))
+			if code ~= 0 then
+				log_warning("나갈 때 전적을 저장하지 못했어요: " .. tostring(code))
+			end
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Send(string userId)
+		self:Receive(self.users[userId].data, userId)
+	end
+
+	@ExecSpace("Client")
+	method void Receive(table data)
+		self.mine = data
+		_CardFun:OnRecord()
+	end
+
+end

@@ -16,117 +16,118 @@ script CardData extends Logic
 
 	method table BuildCards()
 		-- 원본: game/cards.json
-		local D = { rarity = { normal={ name="노멀", copies=2, color="#8C7A66" }, rare={ name="레어", copies=2, color="#2F7BD8" }, epic={ name="에픽", copies=2, color="#8E44C9" }, unique={ name="유니크", copies=2, color="#E0901A" }, legendary={ name="레전드리", copies=1, color="#3FA535" } }, keyword = { taunt="길막기", rush="신속", charge="기습", shield="보호막", stealth="은신", double="더블 어택", drain="흡수", revive="부활" }, cards = {} }
+		local D = { rarity = { normal={ name="브론즈", copies=2, color="#C07A45", dark="#5B3418", lite="#F0BC90", badge="41ca2863118d4106990ddb4f2d472b0e" }, rare={ name="실버", copies=2, color="#AEB9CC", dark="#4A556B", lite="#E6ECF6", badge="41ca2863118d4106990ddb4f2d472b0e" }, epic={ name="골드", copies=2, color="#F2B01E", dark="#8F5A06", lite="#FFE07A", badge="6c9ffb00a10c4bf3a96f6b60feebacf1" }, unique={ name="다이아", copies=2, color="#3CC4EE", dark="#0E5F86", lite="#A5EBFF", badge="612b3c925e2d4926bc6e74119dfa8557" }, legendary={ name="레드", copies=1, color="#EE3347", dark="#8A0F1E", lite="#FFA0A8", badge="95da52256ddb45fb8411f6ceb200d600" } }, keyword = { taunt="길막기", rush="신속", charge="기습", shield="보호막", stealth="은신", double="더블 어택", drain="흡수", revive="부활" }, cards = {} }
 		local c = D.cards
+		D.jobs = { "전사", "마법사", "궁수", "도적", "해적" }
 		c[#c + 1] = { id=1, name="달팽이", type="monster", rarity="normal", cost=1, atk=1, hp=2, text="능력 없음" }
-		c[#c + 1] = { id=2, name="파란 달팽이", type="monster", rarity="normal", cost=1, atk=1, hp=1, effects={ { on="enter", op="draw", value=1 } }, text="등장: 카드 1장 뽑기" }
-		c[#c + 1] = { id=3, name="빨간 달팽이", type="monster", rarity="normal", cost=1, atk=1, hp=1, kw={ "shield" }, text="보호막" }
-		c[#c + 1] = { id=4, name="스텀프", type="monster", rarity="normal", cost=1, atk=1, hp=3, tribes={ "골렘" }, kw={ "taunt" }, text="길막기" }
-		c[#c + 1] = { id=5, name="스포아", type="monster", rarity="normal", cost=1, atk=1, hp=1, tribes={ "버섯" }, effects={ { on="death", op="buff", value=1, target="kin_random" } }, text="드롭: 내 버섯 하나에 공격력 +1, HP +1" }
-		c[#c + 1] = { id=6, name="슬라임", type="monster", rarity="normal", cost=2, atk=2, hp=2, tribes={ "슬라임" }, effects={ { on="death", op="summon", value=1, card=102 } }, text="드롭: 작은 슬라임을 하나 소환" }
-		c[#c + 1] = { id=7, name="초록버섯", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="heal", value=3, target="any" } }, text="등장: 대상 하나의 HP를 3 회복" }
-		c[#c + 1] = { id=8, name="돼지", type="monster", rarity="normal", cost=2, atk=2, hp=1, effects={ { on="enter", op="buff", value=1, target="ally_monster" } }, text="등장: 내 다른 몬스터 하나에 공격력 +1, HP +1" }
-		c[#c + 1] = { id=9, name="다크 스텀프", type="monster", rarity="normal", cost=2, atk=1, hp=4, tribes={ "골렘" }, kw={ "taunt" }, text="길막기" }
-		c[#c + 1] = { id=10, name="뿔버섯", type="monster", rarity="normal", cost=2, atk=2, hp=2, tribes={ "버섯" }, effects={ { on="enter", op="damage", value=1, target="any" } }, text="등장: 대상 하나에 피해 1" }
-		c[#c + 1] = { id=11, name="와일드보어", type="monster", rarity="normal", cost=2, atk=2, hp=2, kw={ "rush" }, text="신속" }
-		c[#c + 1] = { id=12, name="주황버섯", type="monster", rarity="normal", cost=3, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="summon", value=1, card=101 } }, text="등장: 아기 주황버섯(1/1)을 하나 소환" }
-		c[#c + 1] = { id=13, name="파이어보어", type="monster", rarity="normal", cost=3, atk=3, hp=2, effects={ { on="enter", op="damage", value=2, target="any" } }, text="등장: 대상 하나에 피해 2" }
-		c[#c + 1] = { id=14, name="리본돼지", type="monster", rarity="normal", cost=3, atk=2, hp=3, effects={ { on="enter", op="buff", value=1, target="ally_monster" } }, text="등장: 내 다른 몬스터 하나에 공격력 +1, HP +1" }
-		c[#c + 1] = { id=15, name="아이언호그", type="monster", rarity="normal", cost=3, atk=2, hp=3, kw={ "shield" }, text="보호막" }
-		c[#c + 1] = { id=16, name="엑스텀프", type="monster", rarity="normal", cost=3, atk=2, hp=4, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="buff", target="self", atk=1, hp=0 } }, text="길막기. 피해를 받을 때마다 공격력 +1 (박힌 도끼가 아파서 화냄)" }
-		c[#c + 1] = { id=17, name="옥토퍼스", type="monster", rarity="normal", cost=3, atk=2, hp=3, effects={ { on="enter", op="heal", value=4, target="any" } }, text="등장: 대상 하나의 HP를 4 회복" }
+		c[#c + 1] = { id=2, name="파란 달팽이", type="monster", rarity="normal", cost=1, atk=1, hp=1, effects={ { on="enter", op="draw", value=1 } }, text="<color=#FFD65C><b>등장</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=3, name="빨간 달팽이", type="monster", rarity="normal", cost=1, atk=1, hp=1, kw={ "shield" }, text="<color=#FFD65C><b>보호막</b></color>" }
+		c[#c + 1] = { id=4, name="스텀프", type="monster", rarity="normal", cost=1, atk=1, hp=3, tribes={ "골렘" }, kw={ "taunt" }, text="<color=#FFD65C><b>길막기</b></color>" }
+		c[#c + 1] = { id=5, name="스포아", type="monster", rarity="normal", cost=1, atk=1, hp=1, tribes={ "버섯" }, effects={ { on="death", op="buff", value=1, target="kin_random" } }, text="<color=#FFD65C><b>드롭</b></color>: 내 버섯 하나에 공격력 +1, HP +1" }
+		c[#c + 1] = { id=6, name="슬라임", type="monster", rarity="normal", cost=2, atk=2, hp=2, tribes={ "슬라임" }, effects={ { on="death", op="summon", value=1, card=102 } }, text="<color=#FFD65C><b>드롭</b></color>: 작은 슬라임을 하나 소환" }
+		c[#c + 1] = { id=7, name="초록버섯", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="heal", value=3, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나의 HP를 3 회복" }
+		c[#c + 1] = { id=8, name="돼지", type="monster", rarity="normal", cost=2, atk=2, hp=1, effects={ { on="enter", op="buff", value=1, target="ally_monster" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 몬스터 하나에 공격력 +1, HP +1" }
+		c[#c + 1] = { id=9, name="다크 스텀프", type="monster", rarity="normal", cost=2, atk=1, hp=4, tribes={ "골렘" }, kw={ "taunt" }, text="<color=#FFD65C><b>길막기</b></color>" }
+		c[#c + 1] = { id=10, name="뿔버섯", type="monster", rarity="normal", cost=2, atk=2, hp=2, tribes={ "버섯" }, effects={ { on="enter", op="damage", value=1, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나에 피해 1" }
+		c[#c + 1] = { id=11, name="와일드보어", type="monster", rarity="normal", cost=2, atk=2, hp=2, kw={ "rush" }, text="<color=#FFD65C><b>신속</b></color>" }
+		c[#c + 1] = { id=12, name="주황버섯", type="monster", rarity="normal", cost=3, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="summon", value=1, card=101 } }, text="<color=#FFD65C><b>등장</b></color>: 아기 주황버섯(1/1)을 하나 소환" }
+		c[#c + 1] = { id=13, name="파이어보어", type="monster", rarity="normal", cost=3, atk=3, hp=2, effects={ { on="enter", op="damage", value=2, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나에 피해 2" }
+		c[#c + 1] = { id=14, name="리본돼지", type="monster", rarity="normal", cost=3, atk=2, hp=3, effects={ { on="enter", op="buff", value=1, target="ally_monster" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 몬스터 하나에 공격력 +1, HP +1" }
+		c[#c + 1] = { id=15, name="아이언호그", type="monster", rarity="normal", cost=3, atk=2, hp=3, kw={ "shield" }, text="<color=#FFD65C><b>보호막</b></color>" }
+		c[#c + 1] = { id=16, name="엑스텀프", type="monster", rarity="normal", cost=3, atk=2, hp=4, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="buff", target="self", atk=1, hp=0 } }, text="<color=#FFD65C><b>길막기</b></color>. 피해를 받을 때마다 공격력 +1 (박힌 도끼가 아파서 화냄)" }
+		c[#c + 1] = { id=17, name="옥토퍼스", type="monster", rarity="normal", cost=3, atk=2, hp=3, effects={ { on="enter", op="heal", value=4, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나의 HP를 4 회복" }
 		c[#c + 1] = { id=18, name="이블아이", type="monster", rarity="normal", cost=4, atk=4, hp=5, text="능력 없음" }
-		c[#c + 1] = { id=19, name="커즈아이", type="monster", rarity="rare", cost=4, atk=3, hp=3, effects={ { on="enter", op="draw", value=1 } }, text="등장: 카드 1장 뽑기" }
-		c[#c + 1] = { id=20, name="스톤골렘", type="monster", rarity="normal", cost=4, atk=3, hp=5, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="turn_end", op="heal", value=9, target="self" } }, text="길막기. 턴 끝: 자신의 HP를 모두 회복" }
-		c[#c + 1] = { id=21, name="콜드아이", type="monster", rarity="normal", cost=4, atk=3, hp=4, effects={ { on="enter", op="freeze", target="enemy_monster" } }, text="등장: 적 몬스터 하나를 빙결" }
-		c[#c + 1] = { id=22, name="좀비버섯", type="monster", rarity="epic", cost=4, atk=3, hp=2, tribes={ "버섯", "언데드" }, kw={ "rush", "revive" }, text="신속, 부활" }
+		c[#c + 1] = { id=19, name="커즈아이", type="monster", rarity="rare", cost=4, atk=3, hp=3, effects={ { on="enter", op="draw", value=1 } }, text="<color=#FFD65C><b>등장</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=20, name="스톤골렘", type="monster", rarity="normal", cost=4, atk=3, hp=5, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="turn_end", op="heal", value=9, target="self" } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>턴 끝</b></color>: 자신의 HP를 모두 회복" }
+		c[#c + 1] = { id=21, name="콜드아이", type="monster", rarity="normal", cost=4, atk=3, hp=4, effects={ { on="enter", op="freeze", target="enemy_monster" } }, text="<color=#FFD65C><b>등장</b></color>: 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
+		c[#c + 1] = { id=22, name="좀비버섯", type="monster", rarity="epic", cost=4, atk=3, hp=2, tribes={ "버섯", "언데드" }, kw={ "rush", "revive" }, text="<color=#FFD65C><b>신속</b></color>, <color=#FFD65C><b>부활</b></color>" }
 		c[#c + 1] = { id=23, name="드레이크", type="monster", rarity="normal", cost=5, atk=5, hp=6, text="능력 없음" }
-		c[#c + 1] = { id=24, name="레드 드레이크", type="monster", rarity="rare", cost=5, atk=4, hp=4, effects={ { on="enter", op="damage", value=3, target="any" } }, text="등장: 대상 하나에 피해 3" }
-		c[#c + 1] = { id=25, name="크로노스", type="monster", rarity="rare", cost=5, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="mp", value=3 } }, text="등장: 이번 턴에 MP +3" }
+		c[#c + 1] = { id=24, name="레드 드레이크", type="monster", rarity="rare", cost=5, atk=4, hp=4, effects={ { on="enter", op="damage", value=3, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나에 피해 3" }
+		c[#c + 1] = { id=25, name="크로노스", type="monster", rarity="rare", cost=5, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="mp", value=3 } }, text="<color=#FFD65C><b>등장</b></color>: 이번 턴에 MP +3" }
 		c[#c + 1] = { id=26, name="예티", type="monster", rarity="normal", cost=6, atk=6, hp=7, text="능력 없음" }
-		c[#c + 1] = { id=27, name="타우로마시스", type="monster", rarity="rare", cost=6, atk=5, hp=5, effects={ { on="enter", op="damage", value=4, target="any" } }, text="등장: 대상 하나에 피해 4" }
-		c[#c + 1] = { id=28, name="타우로스피어", type="monster", rarity="epic", cost=6, atk=4, hp=5, effects={ { on="enter", op="damage", value=2, target="all_enemies" } }, text="등장: 적 몬스터 모두에 피해 2" }
-		c[#c + 1] = { id=29, name="주니어 발록", type="monster", rarity="legendary", cost=7, atk=7, hp=6, kw={ "charge" }, effects={ { on="enter", op="damage", value=4, target="my_hero" }, { on="kill", op="again" } }, text="기습. 등장: 내 캐릭터가 피해 4를 받음. 공격으로 몬스터를 쓰러뜨리면 한 번 더 공격" }
-		c[#c + 1] = { id=30, name="머쉬맘", type="monster", rarity="legendary", cost=10, atk=6, hp=6, tribes={ "버섯" }, kw={ "taunt" }, effects={ { on="enter", op="raise", value=7, tribe="버섯", full=true }, { on="enter", op="buff", value=1, target="all_allies", per="kin" } }, text="길막기. 등장: 이번 판에 쓰러진 내 버섯을 모두 되살리고, 내 버섯 수만큼 내 몬스터 모두에 +1/+1", more="길막기. 등장: 이번 판에 쓰러진 내 버섯을 전장이 찰 때까지 되살린 뒤, 내 전장의 버섯 수만큼 내 몬스터 모두에 공격력 +1, HP +1" }
-		c[#c + 1] = { id=31, name="헤이스트", type="skill", rarity="rare", cost=3, job="도적", effects={ { on="use", op="haste", target="all_allies" }, { on="use", op="draw", value=1 } }, text="이번 턴 내 몬스터 모두에 신속. 카드 1장 뽑기" }
+		c[#c + 1] = { id=27, name="타우로마시스", type="monster", rarity="rare", cost=6, atk=5, hp=5, effects={ { on="enter", op="damage", value=4, target="any" } }, text="<color=#FFD65C><b>등장</b></color>: 대상 하나에 피해 4" }
+		c[#c + 1] = { id=28, name="타우로스피어", type="monster", rarity="epic", cost=6, atk=4, hp=5, effects={ { on="enter", op="damage", value=2, target="all_enemies" } }, text="<color=#FFD65C><b>등장</b></color>: 적 몬스터 모두에 피해 2" }
+		c[#c + 1] = { id=29, name="주니어 발록", type="monster", rarity="legendary", cost=7, atk=7, hp=6, kw={ "charge" }, effects={ { on="enter", op="damage", value=4, target="my_hero" }, { on="kill", op="again" } }, text="<color=#FFD65C><b>기습</b></color>. <color=#FFD65C><b>등장</b></color>: 내 캐릭터가 피해 4를 받음. 공격으로 몬스터를 쓰러뜨리면 한 번 더 공격" }
+		c[#c + 1] = { id=30, name="머쉬맘", type="monster", rarity="legendary", cost=10, atk=6, hp=6, tribes={ "버섯" }, kw={ "taunt" }, effects={ { on="enter", op="raise", value=7, tribe="버섯", full=true }, { on="enter", op="buff", value=1, target="all_allies", per="kin" } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>등장</b></color>: 이번 판에 쓰러진 내 버섯을 모두 되살리고, 내 버섯 수만큼 내 몬스터 모두에 +1/+1", more="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>등장</b></color>: 이번 판에 쓰러진 내 버섯을 전장이 찰 때까지 되살린 뒤, 내 전장의 버섯 수만큼 내 몬스터 모두에 공격력 +1, HP +1" }
+		c[#c + 1] = { id=31, name="헤이스트", type="skill", rarity="rare", cost=3, job="도적", effects={ { on="use", op="haste", target="all_allies" }, { on="use", op="draw", value=1 } }, text="이번 턴 내 몬스터 모두에 <color=#FFD65C><b>신속</b></color>. 카드 1장 뽑기" }
 		c[#c + 1] = { id=32, name="힐", type="skill", rarity="normal", cost=1, job="마법사", effects={ { on="use", op="holyheal", value=5, target="any", tribe="언데드", hurt=3 } }, text="대상 하나의 HP를 5 회복. 언데드에게는 대신 피해 3" }
 		c[#c + 1] = { id=33, name="디스펠", type="skill", rarity="normal", cost=1, job="마법사", effects={ { on="use", op="silence", target="enemy_monster" } }, text="적 몬스터 하나의 능력과 상태를 모두 없앰" }
-		c[#c + 1] = { id=34, name="매직 가드", type="skill", rarity="normal", cost=2, job="마법사", effects={ { on="use", op="keyword", target="ally_monster", kw="shield" } }, text="내 몬스터 하나에 보호막" }
+		c[#c + 1] = { id=34, name="매직 가드", type="skill", rarity="normal", cost=2, job="마법사", effects={ { on="use", op="keyword", target="ally_monster", kw="shield" } }, text="내 몬스터 하나에 <color=#FFD65C><b>보호막</b></color>" }
 		c[#c + 1] = { id=35, name="플레임 오브", type="skill", rarity="normal", cost=2, job="마법사", effects={ { on="use", op="damage", value=3, target="any" } }, text="대상 하나에 피해 3" }
-		c[#c + 1] = { id=36, name="콜드 빔", type="skill", rarity="normal", cost=2, job="마법사", effects={ { on="use", op="damage", value=1, target="enemy_monster" }, { on="use", op="freeze", target="enemy_monster" } }, text="적 몬스터 하나에 피해 1, 빙결" }
+		c[#c + 1] = { id=36, name="콜드 빔", type="skill", rarity="normal", cost=2, job="마법사", effects={ { on="use", op="damage", value=1, target="enemy_monster" }, { on="use", op="freeze", target="enemy_monster" } }, text="적 몬스터 하나에 피해 1, <color=#FFD65C><b>빙결</b></color>" }
 		c[#c + 1] = { id=37, name="홀리 심볼", type="skill", rarity="normal", cost=3, job="마법사", effects={ { on="use", op="draw", value=2 } }, text="카드 2장 뽑기" }
-		c[#c + 1] = { id=38, name="암살", type="skill", rarity="epic", cost=3, job="도적", effects={ { on="use", op="destroy", target="enemy_monster", minAtk=5 } }, text="공격력 5 이상인 적 몬스터 하나를 쓰러뜨림. 보호막 무시" }
+		c[#c + 1] = { id=38, name="암살", type="skill", rarity="epic", cost=3, job="도적", effects={ { on="use", op="destroy", target="enemy_monster", minAtk=5 } }, text="공격력 5 이상인 적 몬스터 하나를 쓰러뜨림. <color=#FFD65C><b>보호막</b></color> 무시" }
 		c[#c + 1] = { id=39, name="썬더 볼트", type="skill", rarity="normal", cost=4, job="마법사", effects={ { on="use", op="damage", value=2, target="all_enemies" } }, text="적 몬스터 모두에 피해 2" }
 		c[#c + 1] = { id=40, name="파워 스트라이크", type="skill", rarity="normal", cost=4, job="전사", effects={ { on="use", op="damage", value=6, target="any" } }, text="대상 하나에 피해 6" }
-		c[#c + 1] = { id=41, name="우는 파란버섯", type="monster", rarity="rare", cost=2, atk=2, hp=1, tribes={ "버섯" }, effects={ { on="death", op="draw", value=1 } }, text="드롭: 카드 1장 뽑기" }
-		c[#c + 1] = { id=42, name="파란버섯", type="monster", rarity="normal", cost=3, atk=3, hp=4, tribes={ "버섯" }, effects={ { on="enter", op="keyword", target="self", kw="shield", need="party" } }, text="파티: 보호막을 얻음" }
-		c[#c + 1] = { id=43, name="짜증내는 좀비버섯", type="monster", rarity="rare", cost=3, atk=3, hp=2, tribes={ "버섯", "언데드" }, kw={ "rush", "drain" }, text="신속, 흡수" }
-		c[#c + 1] = { id=44, name="분노한 뿔버섯", type="monster", rarity="unique", cost=4, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="damage", value=1, target="enemy_any", per="kin" } }, text="등장: 적 하나에 내 전장의 버섯 수만큼 피해 (자신 포함)" }
-		c[#c + 1] = { id=45, name="블루머쉬맘", type="monster", rarity="legendary", cost=7, atk=5, hp=6, tribes={ "버섯" }, effects={ { on="enter", op="keyword", target="kin_allies", kw="shield" }, { on="enter", op="keyword", target="self", kw="shield" }, { on="kin_shield", op="summon", value=1, card=101 } }, text="등장: 내 버섯 모두에 보호막. 내 버섯의 보호막이 깨질 때마다 아기 주황버섯을 하나 소환" }
-		c[#c + 1] = { id=46, name="버블링", type="monster", rarity="normal", cost=1, atk=1, hp=2, tribes={ "슬라임" }, effects={ { on="death", op="summon", value=1, card=102 } }, text="드롭: 작은 슬라임(1/1)을 하나 소환" }
-		c[#c + 1] = { id=47, name="큐브슬라임", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "슬라임" }, kw={ "taunt" }, text="길막기" }
-		c[#c + 1] = { id=48, name="골드 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="death", op="draw", value=1 } }, text="드롭: 카드 1장 뽑기" }
-		c[#c + 1] = { id=49, name="폭탄 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="death", op="damage", value=2, target="random_enemy" } }, text="드롭: 무작위 적 몬스터 하나에 피해 2" }
-		c[#c + 1] = { id=50, name="헤일로 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="enter", op="keyword", target="ally_monster", kw="shield" } }, text="등장: 내 다른 몬스터 하나에 보호막" }
-		c[#c + 1] = { id=51, name="레드 슬라임", type="monster", rarity="epic", cost=4, atk=4, hp=4, tribes={ "슬라임" }, effects={ { on="enter", op="buff", value=1, target="kin_allies" } }, text="등장: 내 다른 슬라임 모두에 공격력 +1, HP +1" }
-		c[#c + 1] = { id=52, name="블랙 크레센도 슬라임", type="monster", rarity="unique", cost=5, atk=4, hp=4, tribes={ "슬라임" }, effects={ { on="death", op="split" } }, text="드롭: 절반 크기의 둘로 갈라짐. 1/1이 될 때까지 계속 갈라짐" }
-		c[#c + 1] = { id=53, name="킹슬라임", type="monster", rarity="legendary", cost=7, atk=4, hp=4, tribes={ "슬라임" }, kw={ "taunt" }, effects={ { on="enter", op="merge" }, { on="enter", op="devour" }, { on="death", op="spit" } }, text="길막기. 등장: 내 다른 슬라임 모두와 가장 약한 적을 삼켜 그 능력치를 얻음. 드롭: 삼킨 슬라임을 뱉음", more="길막기. 등장: 내 다른 슬라임 모두와 가장 약한 적 몬스터 하나를 삼켜 그 공격력과 HP를 얻음. 드롭: 삼켰던 내 슬라임을 모두 뱉어 냄" }
-		c[#c + 1] = { id=54, name="가디언 엔젤 슬라임", type="monster", rarity="legendary", cost=8, atk=4, hp=7, tribes={ "슬라임" }, effects={ { on="enter", op="fill", card=102 }, { on="turn_end", op="keyword", target="kin_allies", kw="shield" }, { on="turn_end", op="keyword", target="self", kw="shield" } }, text="등장: 내 전장의 빈칸을 작은 슬라임으로 채움. 턴 끝: 내 슬라임 모두에 보호막" }
-		c[#c + 1] = { id=55, name="주니어 레이스", type="monster", rarity="normal", cost=1, atk=2, hp=1, tribes={ "언데드" }, effects={ { on="death", op="damage", value=1, target="random_enemy" } }, text="드롭: 무작위 적 몬스터 하나에 피해 1" }
-		c[#c + 1] = { id=56, name="좀비루팡", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "언데드" }, effects={ { on="death", op="damage", value=2, target="enemy_hero" } }, text="드롭: 상대 캐릭터에 피해 2" }
-		c[#c + 1] = { id=57, name="스켈독", type="monster", rarity="normal", cost=2, atk=3, hp=1, tribes={ "언데드" }, kw={ "revive" }, text="부활" }
-		c[#c + 1] = { id=58, name="머미독", type="monster", rarity="rare", cost=3, atk=3, hp=4, tribes={ "언데드" }, kw={ "drain" }, text="흡수" }
-		c[#c + 1] = { id=59, name="레이스", type="monster", rarity="rare", cost=3, atk=4, hp=2, tribes={ "언데드" }, kw={ "stealth" }, effects={ { on="death", op="draw", value=1 } }, text="은신. 드롭: 카드 1장 뽑기" }
-		c[#c + 1] = { id=60, name="스켈레톤 사병", type="monster", rarity="normal", cost=3, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="buff", value=1, target="self", need="party" } }, text="파티: 공격력 +1, HP +1" }
-		c[#c + 1] = { id=61, name="스켈레톤 장교", type="monster", rarity="rare", cost=4, atk=4, hp=3, tribes={ "언데드" }, effects={ { on="enter", op="damage", value=3, target="enemy_monster", need="party" } }, text="파티: 적 몬스터 하나에 피해 3" }
-		c[#c + 1] = { id=62, name="소울 테니", type="monster", rarity="epic", cost=4, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="raise", value=1, tribe="언데드", echo=true } }, text="등장: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살리고, 그 드롭을 바로 발동" }
-		c[#c + 1] = { id=63, name="스켈레톤 지휘관", type="monster", rarity="unique", cost=5, atk=4, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="buff", target="kin_allies", atk=2, hp=0 }, { on="enter", op="haste", target="kin_allies" } }, text="등장: 내 다른 언데드 모두에 공격력 +2, 이번 턴 신속" }
-		c[#c + 1] = { id=64, name="좀비머쉬맘", type="monster", rarity="legendary", cost=7, atk=5, hp=5, tribes={ "버섯", "언데드" }, effects={ { on="enter", op="infect", target="all_enemies", card=22 } }, text="등장: 적 몬스터를 모두 감염시킴. 감염된 몬스터가 쓰러지면 내 전장에 좀비버섯으로 일어남" }
-		c[#c + 1] = { id=65, name="리치", type="monster", rarity="legendary", cost=7, atk=4, hp=7, tribes={ "언데드" }, effects={ { on="turn_end", op="raise", value=1, tribe="언데드" } }, text="내 언데드의 드롭이 두 번 발동. 턴 끝: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살림", aura="double_death" }
-		c[#c + 1] = { id=66, name="스톤마스크", type="monster", rarity="normal", cost=2, atk=1, hp=3, tribes={ "골렘" }, effects={ { on="enter", op="buff", target="self", need="party", atk=2, hp=0 } }, text="파티: 공격력 +2" }
-		c[#c + 1] = { id=67, name="스톤볼", type="monster", rarity="rare", cost=3, atk=1, hp=4, tribes={ "골렘" }, effects={ { on="turn_end", op="buff", target="self", atk=1, hp=0 } }, text="턴 끝: 공격력 +1 (구를수록 세짐)" }
-		c[#c + 1] = { id=68, name="블록골렘", type="monster", rarity="rare", cost=4, atk=3, hp=3, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="death", op="summon", value=2, card=103 } }, text="길막기. 드롭: 블록(1/1)을 둘 소환" }
-		c[#c + 1] = { id=69, name="아이스 골렘", type="monster", rarity="rare", cost=5, atk=4, hp=5, tribes={ "골렘" }, effects={ { on="enter", op="freeze", target="enemy_monster" } }, text="등장: 적 몬스터 하나를 빙결" }
-		c[#c + 1] = { id=70, name="다크 스톤골렘", type="monster", rarity="epic", cost=6, atk=4, hp=6, tribes={ "골렘" }, kw={ "taunt", "drain" }, text="길막기, 흡수" }
-		c[#c + 1] = { id=71, name="믹스골렘", type="monster", rarity="unique", cost=6, atk=5, hp=5, tribes={ "골렘" }, effects={ { on="enter", op="mix", target="ally_monster" } }, text="등장: 내 다른 몬스터 하나를 골라 그 공격력, HP, 키워드를 자신에게 더함" }
-		c[#c + 1] = { id=72, name="스텀피", type="monster", rarity="legendary", cost=5, atk=4, hp=6, tribes={ "골렘" }, effects={ { on="enter", op="rage", target="taunt_allies" } }, text="등장: 길막기가 있는 내 다른 몬스터 모두의 공격력을 그 HP만큼 올림" }
-		c[#c + 1] = { id=73, name="킹 블록골렘", type="monster", rarity="legendary", cost=8, atk=5, hp=7, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="summon", value=1, card=103 }, { on="death", op="summon", value=2, card=68 } }, text="길막기. 피해를 받을 때마다 블록(1/1)이 하나 떨어져 나옴. 드롭: 블록골렘을 둘 소환" }
-		c[#c + 1] = { id=74, name="주니어 네키", type="monster", rarity="normal", cost=1, atk=2, hp=1, kw={ "stealth" }, text="은신" }
-		c[#c + 1] = { id=75, name="루팡", type="monster", rarity="rare", cost=3, atk=3, hp=2, effects={ { on="enter", op="steal" } }, text="등장: 상대 손패에서 무작위 카드 1장을 복사해 옴" }
-		c[#c + 1] = { id=76, name="월묘", type="monster", rarity="rare", cost=3, atk=2, hp=4, effects={ { on="turn_end", op="heal", value=2, target="my_hero" } }, text="턴 끝: 내 캐릭터 HP를 2 회복 (떡방아)" }
-		c[#c + 1] = { id=77, name="샤크", type="monster", rarity="epic", cost=5, atk=3, hp=5, kw={ "double" }, text="더블 어택" }
-		c[#c + 1] = { id=78, name="레드 와이번", type="monster", rarity="unique", cost=6, atk=4, hp=4, kw={ "charge" }, text="기습" }
-		c[#c + 1] = { id=79, name="마노", type="monster", rarity="legendary", cost=5, atk=2, hp=5, effects={ { on="enter", op="summon", value=1, card=3 }, { on="enter", op="summon", value=1, card=2 }, { on="enter", op="summon", value=1, card=1 }, { on="turn_end", op="damage", value=1, target="random_enemy_any", times={ 1, 2, 3 } } }, text="등장: 달팽이 세 종류를 하나씩 소환. 턴 끝: 내 달팽이마다 무작위 적에게 피해 1", more="등장: 달팽이, 파란 달팽이, 빨간 달팽이를 하나씩 소환. 턴 끝: 내 달팽이마다 껍질을 던져 무작위 적에게 피해 1" }
-		c[#c + 1] = { id=80, name="파풀라투스", type="monster", rarity="legendary", cost=9, atk=6, hp=7, effects={ { on="enter", op="freeze", target="all_enemies" }, { on="enter", op="slow", value=1 } }, text="등장: 시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 1장만 낼 수 있음" }
-		c[#c + 1] = { id=81, name="핑크빈", type="monster", rarity="legendary", cost=9, atk=6, hp=6, effects={ { on="enter", op="transform", target="all_enemies", card=1 } }, text="등장: 적 몬스터를 모두 달팽이(1/2)로 바꿈" }
-		c[#c + 1] = { id=82, name="혼테일", type="monster", rarity="legendary", cost=10, atk=6, hp=8, effects={ { on="enter", op="summon", value=1, card=107 }, { on="enter", op="summon", value=1, card=108 }, { on="turn_end", op="damage", value=2, target="all_enemies" } }, text="등장: 머리 둘(2/4)을 소환. 턴 끝: 적 몬스터 모두에 피해 2. 머리들도 턴 끝마다 공격", more="등장: 왼쪽 머리와 오른쪽 머리(2/4)를 소환. 턴 끝: 본체는 적 몬스터 모두에 피해 2, 왼쪽 머리는 상대 캐릭터에 피해 2, 오른쪽 머리는 무작위 적 몬스터 하나를 빙결" }
-		c[#c + 1] = { id=83, name="자쿰", type="monster", rarity="legendary", cost=10, atk=8, hp=8, effects={ { on="enter", op="summon", value=4, card=104 }, { on="guard_death", op="damage", value=2, target="enemy_hero" } }, text="등장: 자쿰의 팔을 넷 소환. 팔이 있는 동안 무적. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2", guard=104, more="등장: 자쿰의 팔(1/3, 길막기)을 넷 소환. 팔이 하나라도 있으면 자쿰은 피해를 받지 않음. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2" }
+		c[#c + 1] = { id=41, name="우는 파란버섯", type="monster", rarity="rare", cost=2, atk=2, hp=1, tribes={ "버섯" }, effects={ { on="death", op="draw", value=1 } }, text="<color=#FFD65C><b>드롭</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=42, name="파란버섯", type="monster", rarity="normal", cost=3, atk=3, hp=4, tribes={ "버섯" }, effects={ { on="enter", op="keyword", target="self", kw="shield", need="party" } }, text="<color=#FFD65C><b>파티</b></color>: <color=#FFD65C><b>보호막</b></color>을 얻음" }
+		c[#c + 1] = { id=43, name="짜증내는 좀비버섯", type="monster", rarity="rare", cost=3, atk=3, hp=2, tribes={ "버섯", "언데드" }, kw={ "rush", "drain" }, text="<color=#FFD65C><b>신속</b></color>, <color=#FFD65C><b>흡수</b></color>" }
+		c[#c + 1] = { id=44, name="분노한 뿔버섯", type="monster", rarity="unique", cost=4, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="damage", value=1, target="enemy_any", per="kin" } }, text="<color=#FFD65C><b>등장</b></color>: 적 하나에 내 전장의 버섯 수만큼 피해 (자신 포함)" }
+		c[#c + 1] = { id=45, name="블루머쉬맘", type="monster", rarity="legendary", cost=7, atk=5, hp=6, tribes={ "버섯" }, effects={ { on="enter", op="keyword", target="kin_allies", kw="shield" }, { on="enter", op="keyword", target="self", kw="shield" }, { on="kin_shield", op="summon", value=1, card=101 } }, text="<color=#FFD65C><b>등장</b></color>: 내 버섯 모두에 <color=#FFD65C><b>보호막</b></color>. 내 버섯의 <color=#FFD65C><b>보호막</b></color>이 깨질 때마다 아기 주황버섯을 하나 소환" }
+		c[#c + 1] = { id=46, name="버블링", type="monster", rarity="normal", cost=1, atk=1, hp=2, tribes={ "슬라임" }, effects={ { on="death", op="summon", value=1, card=102 } }, text="<color=#FFD65C><b>드롭</b></color>: 작은 슬라임(1/1)을 하나 소환" }
+		c[#c + 1] = { id=47, name="큐브슬라임", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "슬라임" }, kw={ "taunt" }, text="<color=#FFD65C><b>길막기</b></color>" }
+		c[#c + 1] = { id=48, name="골드 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="death", op="draw", value=1 } }, text="<color=#FFD65C><b>드롭</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=49, name="폭탄 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="death", op="damage", value=2, target="random_enemy" } }, text="<color=#FFD65C><b>드롭</b></color>: 무작위 적 몬스터 하나에 피해 2" }
+		c[#c + 1] = { id=50, name="헤일로 슬라임", type="monster", rarity="rare", cost=3, atk=3, hp=3, tribes={ "슬라임" }, effects={ { on="enter", op="keyword", target="ally_monster", kw="shield" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 몬스터 하나에 <color=#FFD65C><b>보호막</b></color>" }
+		c[#c + 1] = { id=51, name="레드 슬라임", type="monster", rarity="epic", cost=4, atk=4, hp=4, tribes={ "슬라임" }, effects={ { on="enter", op="buff", value=1, target="kin_allies" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 슬라임 모두에 공격력 +1, HP +1" }
+		c[#c + 1] = { id=52, name="블랙 크레센도 슬라임", type="monster", rarity="unique", cost=5, atk=4, hp=4, tribes={ "슬라임" }, effects={ { on="death", op="split" } }, text="<color=#FFD65C><b>드롭</b></color>: 절반 크기의 둘로 갈라짐. 1/1이 될 때까지 계속 갈라짐" }
+		c[#c + 1] = { id=53, name="킹슬라임", type="monster", rarity="legendary", cost=7, atk=4, hp=4, tribes={ "슬라임" }, kw={ "taunt" }, effects={ { on="enter", op="merge" }, { on="enter", op="devour" }, { on="death", op="spit" } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>등장</b></color>: 내 다른 슬라임 모두와 가장 약한 적을 삼켜 그 능력치를 얻음. <color=#FFD65C><b>드롭</b></color>: 삼킨 슬라임을 뱉음", more="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>등장</b></color>: 내 다른 슬라임 모두와 가장 약한 적 몬스터 하나를 삼켜 그 공격력과 HP를 얻음. <color=#FFD65C><b>드롭</b></color>: 삼켰던 내 슬라임을 모두 뱉어 냄" }
+		c[#c + 1] = { id=54, name="가디언 엔젤 슬라임", type="monster", rarity="legendary", cost=8, atk=4, hp=7, tribes={ "슬라임" }, effects={ { on="enter", op="fill", card=102 }, { on="turn_end", op="keyword", target="kin_allies", kw="shield" }, { on="turn_end", op="keyword", target="self", kw="shield" } }, text="<color=#FFD65C><b>등장</b></color>: 내 전장의 빈칸을 작은 슬라임으로 채움. <color=#FFD65C><b>턴 끝</b></color>: 내 슬라임 모두에 <color=#FFD65C><b>보호막</b></color>" }
+		c[#c + 1] = { id=55, name="주니어 레이스", type="monster", rarity="normal", cost=1, atk=2, hp=1, tribes={ "언데드" }, effects={ { on="death", op="damage", value=1, target="random_enemy" } }, text="<color=#FFD65C><b>드롭</b></color>: 무작위 적 몬스터 하나에 피해 1" }
+		c[#c + 1] = { id=56, name="좀비루팡", type="monster", rarity="normal", cost=2, atk=2, hp=3, tribes={ "언데드" }, effects={ { on="death", op="damage", value=2, target="enemy_hero" } }, text="<color=#FFD65C><b>드롭</b></color>: 상대 캐릭터에 피해 2" }
+		c[#c + 1] = { id=57, name="스켈독", type="monster", rarity="normal", cost=2, atk=3, hp=1, tribes={ "언데드" }, kw={ "revive" }, text="<color=#FFD65C><b>부활</b></color>" }
+		c[#c + 1] = { id=58, name="머미독", type="monster", rarity="rare", cost=3, atk=3, hp=4, tribes={ "언데드" }, kw={ "drain" }, text="<color=#FFD65C><b>흡수</b></color>" }
+		c[#c + 1] = { id=59, name="레이스", type="monster", rarity="rare", cost=3, atk=4, hp=2, tribes={ "언데드" }, kw={ "stealth" }, effects={ { on="death", op="draw", value=1 } }, text="<color=#FFD65C><b>은신</b></color>. <color=#FFD65C><b>드롭</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=60, name="스켈레톤 사병", type="monster", rarity="normal", cost=3, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="buff", value=1, target="self", need="party" } }, text="<color=#FFD65C><b>파티</b></color>: 공격력 +1, HP +1" }
+		c[#c + 1] = { id=61, name="스켈레톤 장교", type="monster", rarity="rare", cost=4, atk=4, hp=3, tribes={ "언데드" }, effects={ { on="enter", op="damage", value=3, target="enemy_monster", need="party" } }, text="<color=#FFD65C><b>파티</b></color>: 적 몬스터 하나에 피해 3" }
+		c[#c + 1] = { id=62, name="소울 테니", type="monster", rarity="epic", cost=4, atk=3, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="raise", value=1, tribe="언데드", echo=true } }, text="<color=#FFD65C><b>등장</b></color>: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살리고, 그 <color=#FFD65C><b>드롭</b></color>을 바로 발동" }
+		c[#c + 1] = { id=63, name="스켈레톤 지휘관", type="monster", rarity="unique", cost=5, atk=4, hp=4, tribes={ "언데드" }, effects={ { on="enter", op="buff", target="kin_allies", atk=2, hp=0 }, { on="enter", op="haste", target="kin_allies" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 언데드 모두에 공격력 +2, 이번 턴 <color=#FFD65C><b>신속</b></color>" }
+		c[#c + 1] = { id=64, name="좀비머쉬맘", type="monster", rarity="legendary", cost=7, atk=5, hp=5, tribes={ "버섯", "언데드" }, effects={ { on="enter", op="infect", target="all_enemies", card=22 } }, text="<color=#FFD65C><b>등장</b></color>: 적 몬스터를 모두 <color=#FFD65C><b>감염</b></color>시킴. <color=#FFD65C><b>감염</b></color>된 몬스터가 쓰러지면 내 전장에 좀비버섯으로 일어남" }
+		c[#c + 1] = { id=65, name="리치", type="monster", rarity="legendary", cost=7, atk=4, hp=7, tribes={ "언데드" }, effects={ { on="turn_end", op="raise", value=1, tribe="언데드" } }, text="내 언데드의 <color=#FFD65C><b>드롭</b></color>이 두 번 발동. <color=#FFD65C><b>턴 끝</b></color>: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살림", aura="double_death" }
+		c[#c + 1] = { id=66, name="스톤마스크", type="monster", rarity="normal", cost=2, atk=1, hp=3, tribes={ "골렘" }, effects={ { on="enter", op="buff", target="self", need="party", atk=2, hp=0 } }, text="<color=#FFD65C><b>파티</b></color>: 공격력 +2" }
+		c[#c + 1] = { id=67, name="스톤볼", type="monster", rarity="rare", cost=3, atk=1, hp=4, tribes={ "골렘" }, effects={ { on="turn_end", op="buff", target="self", atk=1, hp=0 } }, text="<color=#FFD65C><b>턴 끝</b></color>: 공격력 +1 (구를수록 세짐)" }
+		c[#c + 1] = { id=68, name="블록골렘", type="monster", rarity="rare", cost=4, atk=3, hp=3, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="death", op="summon", value=2, card=103 } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>드롭</b></color>: 블록(1/1)을 둘 소환" }
+		c[#c + 1] = { id=69, name="아이스 골렘", type="monster", rarity="rare", cost=5, atk=4, hp=5, tribes={ "골렘" }, effects={ { on="enter", op="freeze", target="enemy_monster" } }, text="<color=#FFD65C><b>등장</b></color>: 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
+		c[#c + 1] = { id=70, name="다크 스톤골렘", type="monster", rarity="epic", cost=6, atk=4, hp=6, tribes={ "골렘" }, kw={ "taunt", "drain" }, text="<color=#FFD65C><b>길막기</b></color>, <color=#FFD65C><b>흡수</b></color>" }
+		c[#c + 1] = { id=71, name="믹스골렘", type="monster", rarity="unique", cost=6, atk=5, hp=5, tribes={ "골렘" }, effects={ { on="enter", op="mix", target="ally_monster" } }, text="<color=#FFD65C><b>등장</b></color>: 내 다른 몬스터 하나를 골라 그 공격력, HP, 키워드를 자신에게 더함" }
+		c[#c + 1] = { id=72, name="스텀피", type="monster", rarity="legendary", cost=5, atk=4, hp=6, tribes={ "골렘" }, effects={ { on="enter", op="rage", target="taunt_allies" } }, text="<color=#FFD65C><b>등장</b></color>: <color=#FFD65C><b>길막기</b></color>가 있는 내 다른 몬스터 모두의 공격력을 그 HP만큼 올림" }
+		c[#c + 1] = { id=73, name="킹 블록골렘", type="monster", rarity="legendary", cost=8, atk=5, hp=7, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="summon", value=1, card=103 }, { on="death", op="summon", value=2, card=68 } }, text="<color=#FFD65C><b>길막기</b></color>. 피해를 받을 때마다 블록(1/1)이 하나 떨어져 나옴. <color=#FFD65C><b>드롭</b></color>: 블록골렘을 둘 소환" }
+		c[#c + 1] = { id=74, name="주니어 네키", type="monster", rarity="normal", cost=1, atk=2, hp=1, kw={ "stealth" }, text="<color=#FFD65C><b>은신</b></color>" }
+		c[#c + 1] = { id=75, name="루팡", type="monster", rarity="rare", cost=3, atk=3, hp=2, effects={ { on="enter", op="steal" } }, text="<color=#FFD65C><b>등장</b></color>: 상대 손패에서 무작위 카드 1장을 복사해 옴" }
+		c[#c + 1] = { id=76, name="월묘", type="monster", rarity="rare", cost=3, atk=2, hp=4, effects={ { on="turn_end", op="heal", value=2, target="my_hero" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 내 캐릭터 HP를 2 회복 (떡방아)" }
+		c[#c + 1] = { id=77, name="샤크", type="monster", rarity="epic", cost=5, atk=3, hp=5, kw={ "double" }, text="<color=#FFD65C><b>더블 어택</b></color>" }
+		c[#c + 1] = { id=78, name="레드 와이번", type="monster", rarity="unique", cost=6, atk=4, hp=4, kw={ "charge" }, text="<color=#FFD65C><b>기습</b></color>" }
+		c[#c + 1] = { id=79, name="마노", type="monster", rarity="legendary", cost=5, atk=2, hp=5, effects={ { on="enter", op="summon", value=1, card=3 }, { on="enter", op="summon", value=1, card=2 }, { on="enter", op="summon", value=1, card=1 }, { on="turn_end", op="damage", value=1, target="random_enemy_any", times={ 1, 2, 3 } } }, text="<color=#FFD65C><b>등장</b></color>: 달팽이 세 종류를 하나씩 소환. <color=#FFD65C><b>턴 끝</b></color>: 내 달팽이마다 무작위 적에게 피해 1", more="<color=#FFD65C><b>등장</b></color>: 달팽이, 파란 달팽이, 빨간 달팽이를 하나씩 소환. <color=#FFD65C><b>턴 끝</b></color>: 내 달팽이마다 껍질을 던져 무작위 적에게 피해 1" }
+		c[#c + 1] = { id=80, name="파풀라투스", type="monster", rarity="legendary", cost=9, atk=6, hp=7, effects={ { on="enter", op="freeze", target="all_enemies" }, { on="enter", op="slow", value=1 } }, text="<color=#FFD65C><b>등장</b></color>: 시간을 멈춤. 적 몬스터를 모두 <color=#FFD65C><b>빙결</b></color>시키고, 상대는 다음 턴에 카드를 1장만 낼 수 있음" }
+		c[#c + 1] = { id=81, name="핑크빈", type="monster", rarity="legendary", cost=9, atk=6, hp=6, effects={ { on="enter", op="transform", target="all_enemies", card=1 } }, text="<color=#FFD65C><b>등장</b></color>: 적 몬스터를 모두 달팽이(1/2)로 바꿈" }
+		c[#c + 1] = { id=82, name="혼테일", type="monster", rarity="legendary", cost=10, atk=6, hp=8, effects={ { on="enter", op="summon", value=1, card=107 }, { on="enter", op="summon", value=1, card=108 }, { on="turn_end", op="damage", value=2, target="all_enemies" } }, text="<color=#FFD65C><b>등장</b></color>: 머리 둘(2/4)을 소환. <color=#FFD65C><b>턴 끝</b></color>: 적 몬스터 모두에 피해 2. 머리들도 턴 끝마다 공격", more="<color=#FFD65C><b>등장</b></color>: 왼쪽 머리와 오른쪽 머리(2/4)를 소환. <color=#FFD65C><b>턴 끝</b></color>: 본체는 적 몬스터 모두에 피해 2, 왼쪽 머리는 상대 캐릭터에 피해 2, 오른쪽 머리는 무작위 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
+		c[#c + 1] = { id=83, name="자쿰", type="monster", rarity="legendary", cost=10, atk=8, hp=8, effects={ { on="enter", op="summon", value=4, card=104 }, { on="guard_death", op="damage", value=2, target="enemy_hero" } }, text="<color=#FFD65C><b>등장</b></color>: 자쿰의 팔을 넷 소환. 팔이 있는 동안 <color=#FFD65C><b>무적</b></color>. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2", guard=104, more="<color=#FFD65C><b>등장</b></color>: 자쿰의 팔(1/3, <color=#FFD65C><b>길막기</b></color>)을 넷 소환. 팔이 하나라도 있으면 자쿰은 피해를 받지 않음. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2" }
 		c[#c + 1] = { id=84, name="하이퍼 바디", type="skill", rarity="rare", cost=3, job="전사", effects={ { on="use", op="buff", target="all_allies", atk=0, hp=3 } }, text="내 몬스터 모두에 HP +3" }
-		c[#c + 1] = { id=85, name="메이플 용사", type="skill", rarity="epic", cost=4, job="전사", effects={ { on="use", op="buff", value=1, target="all_allies" }, { on="use", op="draw", value=1 } }, text="내 몬스터 모두에 공격력 +1, HP +1. 카드 1장 뽑기" }
+		c[#c + 1] = { id=85, name="메이플 용사", type="skill", rarity="epic", cost=4, effects={ { on="use", op="buff", value=1, target="all_allies" }, { on="use", op="draw", value=1 } }, text="내 몬스터 모두에 공격력 +1, HP +1. 카드 1장 뽑기" }
 		c[#c + 1] = { id=86, name="드래곤 로어", type="skill", rarity="epic", cost=5, job="전사", effects={ { on="use", op="damage", value=4, target="all_enemies" }, { on="use", op="damage", value=4, target="my_hero" } }, text="적 몬스터 모두에 피해 4. 내 캐릭터도 피해 4를 받음" }
 		c[#c + 1] = { id=87, name="미스틱 도어", type="skill", rarity="rare", cost=1, job="마법사", effects={ { on="use", op="bounce", value=2, target="ally_monster" } }, text="내 몬스터 하나를 손패로 되돌리고, 그 카드의 MP를 2 줄임" }
 		c[#c + 1] = { id=88, name="리저렉션", type="skill", rarity="legendary", cost=9, job="마법사", effects={ { on="use", op="raise", value=3, full=true, best=true } }, text="이번 판에 쓰러진 내 몬스터 중 MP가 가장 높은 셋을 온전한 HP로 되살림" }
-		c[#c + 1] = { id=89, name="블리자드", type="skill", rarity="epic", cost=6, job="마법사", effects={ { on="use", op="shatter", value=3, target="all_enemies" } }, text="적 몬스터 모두에 피해 3, 빙결. 이미 빙결된 몬스터는 산산조각 나 쓰러짐" }
+		c[#c + 1] = { id=89, name="블리자드", type="skill", rarity="epic", cost=6, job="마법사", effects={ { on="use", op="shatter", value=3, target="all_enemies" } }, text="적 몬스터 모두에 피해 3, <color=#FFD65C><b>빙결</b></color>. 이미 <color=#FFD65C><b>빙결</b></color>된 몬스터는 산산조각 나 쓰러짐" }
 		c[#c + 1] = { id=90, name="제네시스", type="skill", rarity="legendary", cost=10, job="마법사", effects={ { on="use", op="destroy", target="all_enemies" }, { on="use", op="heal", value=10, target="my_hero" }, { on="use", op="recycle", value=1 } }, text="적 몬스터를 모두 쓰러뜨리고 내 캐릭터 HP를 10 회복. 이 카드를 MP를 1 줄여 덱에 다시 섞음" }
-		c[#c + 1] = { id=91, name="더블 샷", type="skill", rarity="normal", cost=3, job="궁수", effects={ { on="use", op="damage", value=2, target="any" }, { on="use", op="damage", value=2, target="any" } }, text="대상 하나에 피해 2를 두 번 (첫 발은 보호막을 벗김)" }
+		c[#c + 1] = { id=91, name="더블 샷", type="skill", rarity="normal", cost=3, job="궁수", effects={ { on="use", op="damage", value=2, target="any" }, { on="use", op="damage", value=2, target="any" } }, text="대상 하나에 피해 2를 두 번 (첫 발은 <color=#FFD65C><b>보호막</b></color>을 벗김)" }
 		c[#c + 1] = { id=92, name="애로우 레인", type="skill", rarity="rare", cost=2, job="궁수", effects={ { on="use", op="damage", value=1, target="all_enemies" } }, text="적 몬스터 모두에 피해 1" }
 		c[#c + 1] = { id=93, name="샤프 아이즈", type="skill", rarity="epic", cost=3, job="궁수", effects={ { on="use", op="tempbuff", value=2, target="all_allies" } }, text="이번 턴 내 몬스터 모두에 공격력 +2" }
 		c[#c + 1] = { id=94, name="스나이핑", type="skill", rarity="epic", cost=5, job="궁수", effects={ { on="use", op="destroy", target="enemy_monster" } }, text="적 몬스터 하나를 쓰러뜨림" }
-		c[#c + 1] = { id=95, name="다크 사이트", type="skill", rarity="normal", cost=1, job="도적", effects={ { on="use", op="keyword", target="ally_monster", kw="stealth" } }, text="내 몬스터 하나에 은신" }
+		c[#c + 1] = { id=95, name="다크 사이트", type="skill", rarity="normal", cost=1, job="도적", effects={ { on="use", op="keyword", target="ally_monster", kw="stealth" } }, text="내 몬스터 하나에 <color=#FFD65C><b>은신</b></color>" }
 		c[#c + 1] = { id=96, name="럭키 세븐", type="skill", rarity="rare", cost=2, job="도적", effects={ { on="use", op="damage", value=1, target="enemy_any", max=7, back=7, card=96 } }, text="적 하나에 1~7 중 무작위 피해. 7이 나오면 이 카드가 손패로 돌아옴" }
 		c[#c + 1] = { id=97, name="드레인", type="skill", rarity="rare", cost=3, job="도적", effects={ { on="use", op="damage", value=3, target="enemy_any" }, { on="use", op="heal", value=3, target="my_hero" } }, text="적 하나에 피해 3. 내 캐릭터 HP 3 회복" }
 		c[#c + 1] = { id=100, name="마나 엘릭서", type="skill", rarity="normal", token=true, cost=0, effects={ { on="use", op="mp", value=1 } }, text="이번 턴에 MP +1" }
 		c[#c + 1] = { id=101, name="아기 주황버섯", type="monster", rarity="normal", cost=1, token=true, atk=1, hp=1, tribes={ "버섯" }, text="능력 없음" }
 		c[#c + 1] = { id=102, name="작은 슬라임", type="monster", rarity="normal", cost=1, token=true, atk=1, hp=1, tribes={ "슬라임" }, text="능력 없음" }
 		c[#c + 1] = { id=103, name="블록", type="monster", rarity="normal", cost=1, token=true, atk=1, hp=1, tribes={ "골렘" }, text="능력 없음" }
-		c[#c + 1] = { id=104, name="자쿰의 팔", type="monster", rarity="normal", cost=1, token=true, atk=1, hp=3, kw={ "taunt" }, text="길막기" }
-		c[#c + 1] = { id=107, name="혼테일 왼쪽 머리", type="monster", rarity="legendary", token=true, cost=4, atk=2, hp=4, effects={ { on="turn_end", op="damage", value=2, target="enemy_hero" } }, text="턴 끝: 상대 캐릭터에 피해 2" }
-		c[#c + 1] = { id=108, name="혼테일 오른쪽 머리", type="monster", rarity="legendary", token=true, cost=4, atk=2, hp=4, effects={ { on="turn_end", op="freeze", target="random_enemy" } }, text="턴 끝: 무작위 적 몬스터 하나를 빙결" }
-		c[#c + 1] = { id=109, name="악몽의 골렘", type="monster", rarity="legendary", token=true, cost=3, atk=3, hp=3, kw={ "taunt" }, text="길막기" }
-		c[#c + 1] = { id=98, name="스우", type="monster", rarity="legendary", cost=9, atk=6, hp=8, effects={ { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" } }, text="턴 끝: 천장에서 잔해 넷이 떨어져, 하나마다 무작위 적에게 피해 2" }
-		c[#c + 1] = { id=99, name="루시드", type="monster", rarity="legendary", cost=8, atk=4, hp=7, effects={ { on="enter", op="freeze", target="random_enemy" }, { on="turn_end", op="summon", value=1, card=109 } }, text="등장: 무작위 적 몬스터 하나를 꿈에 가둬 빙결. 턴 끝: 악몽의 골렘(3/3, 길막기)을 하나 소환" }
-		c[#c + 1] = { id=125, name="바하뮤트의 화신", type="monster", rarity="unique", token=true, cost=7, atk=6, hp=6, effects={ { on="turn_end", op="damage", value=3, target="random_enemy_any" } }, text="턴 끝: 무작위 적에게 피해 3" }
-		c[#c + 1] = { id=126, name="불사조", type="monster", rarity="epic", token=true, cost=4, atk=3, hp=3, kw={ "revive" }, effects={ { on="turn_end", op="damage", value=1, target="all_enemies" } }, text="부활. 턴 끝: 적 몬스터 모두에 피해 1" }
+		c[#c + 1] = { id=104, name="자쿰의 팔", type="monster", rarity="normal", cost=1, token=true, atk=1, hp=3, kw={ "taunt" }, text="<color=#FFD65C><b>길막기</b></color>" }
+		c[#c + 1] = { id=107, name="혼테일 왼쪽 머리", type="monster", rarity="legendary", token=true, cost=4, atk=2, hp=4, effects={ { on="turn_end", op="damage", value=2, target="enemy_hero" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 상대 캐릭터에 피해 2" }
+		c[#c + 1] = { id=108, name="혼테일 오른쪽 머리", type="monster", rarity="legendary", token=true, cost=4, atk=2, hp=4, effects={ { on="turn_end", op="freeze", target="random_enemy" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 무작위 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
+		c[#c + 1] = { id=109, name="악몽의 골렘", type="monster", rarity="legendary", token=true, cost=3, atk=3, hp=3, kw={ "taunt" }, text="<color=#FFD65C><b>길막기</b></color>" }
+		c[#c + 1] = { id=98, name="스우", type="monster", rarity="legendary", cost=9, atk=6, hp=8, effects={ { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" }, { on="turn_end", op="damage", value=2, target="random_enemy_any" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 천장에서 잔해 넷이 떨어져, 하나마다 무작위 적에게 피해 2" }
+		c[#c + 1] = { id=99, name="루시드", type="monster", rarity="legendary", cost=8, atk=4, hp=7, effects={ { on="enter", op="freeze", target="random_enemy" }, { on="turn_end", op="summon", value=1, card=109 } }, text="<color=#FFD65C><b>등장</b></color>: 무작위 적 몬스터 하나를 꿈에 가둬 <color=#FFD65C><b>빙결</b></color>. <color=#FFD65C><b>턴 끝</b></color>: 악몽의 골렘(3/3, <color=#FFD65C><b>길막기</b></color>)을 하나 소환" }
+		c[#c + 1] = { id=125, name="바하뮤트의 화신", type="monster", rarity="unique", token=true, cost=7, atk=6, hp=6, effects={ { on="turn_end", op="damage", value=3, target="random_enemy_any" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 무작위 적에게 피해 3" }
+		c[#c + 1] = { id=126, name="불사조", type="monster", rarity="epic", token=true, cost=4, atk=3, hp=3, kw={ "revive" }, effects={ { on="turn_end", op="damage", value=1, target="all_enemies" } }, text="<color=#FFD65C><b>부활</b></color>. <color=#FFD65C><b>턴 끝</b></color>: 적 몬스터 모두에 피해 1" }
 		c[#c + 1] = { id=110, name="메테오", type="skill", rarity="legendary", job="마법사", cost=10, effects={ { on="use", op="storm", value=2, count=8 } }, text="운석 8개를 떨어뜨려, 하나마다 무작위 적에게 피해 2" }
 		c[#c + 1] = { id=111, name="인피니티", type="skill", rarity="legendary", job="마법사", cost=5, effects={ { on="use", op="infinity", value=2 } }, text="다음 내 턴이 끝날 때까지 내 모든 스킬의 MP가 0" }
 		c[#c + 1] = { id=112, name="생츄어리", type="skill", rarity="legendary", job="전사", cost=8, effects={ { on="use", op="hp_one", target="all_enemies" }, { on="use", op="damage", value=5, target="enemy_hero" } }, text="적 몬스터 모두의 HP를 1로 만들고, 상대 캐릭터에 피해 5" }
@@ -136,44 +137,59 @@ script CardData extends Logic
 		c[#c + 1] = { id=116, name="폭풍의 시", type="skill", rarity="legendary", job="궁수", cost=7, effects={ { on="use", op="storm", value=1, count=10, extra=2 } }, text="화살 10발을 쏴, 한 발마다 무작위 적에게 피해 1. 몬스터를 쓰러뜨릴 때마다 2발 더" }
 		c[#c + 1] = { id=117, name="스틸", type="skill", rarity="unique", job="도적", cost=8, effects={ { on="use", op="control", target="enemy_monster" } }, text="적 몬스터 하나를 훔쳐 내 편으로 만듦" }
 		c[#c + 1] = { id=118, name="바하뮤트", type="skill", rarity="unique", job="마법사", cost=7, effects={ { on="use", op="summon", value=1, card=125 } }, text="바하뮤트의 화신(6/6)을 소환. 화신은 턴 끝마다 무작위 적에게 피해 3" }
-		c[#c + 1] = { id=119, name="연막탄", type="skill", rarity="epic", job="도적", cost=3, effects={ { on="use", op="keyword", target="all_allies", kw="stealth" }, { on="use", op="draw", value=1 } }, text="내 몬스터 모두에 은신. 카드 1장 뽑기" }
-		c[#c + 1] = { id=120, name="럭키 다이스", type="skill", rarity="unique", job="도적", cost=4, effects={ { on="use", op="dice" } }, text="주사위 눈에 따라 꽝, 카드 2장, HP 8 회복, 적 모두 피해 3, 내 몬스터 모두 +2/+2. 6이면 전부!", more="주사위를 굴림. 1 꽝, 2 카드 2장 뽑기, 3 내 캐릭터 HP 8 회복, 4 적 몬스터 모두에 피해 3, 5 내 몬스터 모두에 공격력 +2, HP +2, 6 앞의 네 가지 모두" }
-		c[#c + 1] = { id=121, name="포이즌 미스트", type="skill", rarity="epic", job="마법사", cost=3, effects={ { on="use", op="poison", value=2, target="all_enemies" } }, text="적 몬스터 모두를 중독시킴. 중독된 몬스터는 주인의 턴이 끝날 때마다 피해 2" }
-		c[#c + 1] = { id=122, name="피닉스", type="skill", rarity="epic", job="궁수", cost=5, effects={ { on="use", op="summon", value=1, card=126 } }, text="불사조(3/3, 부활)를 소환. 불사조는 턴 끝마다 적 몬스터 모두에 피해 1" }
+		c[#c + 1] = { id=119, name="연막탄", type="skill", rarity="epic", job="도적", cost=3, effects={ { on="use", op="keyword", target="all_allies", kw="stealth" }, { on="use", op="draw", value=1 } }, text="내 몬스터 모두에 <color=#FFD65C><b>은신</b></color>. 카드 1장 뽑기" }
+		c[#c + 1] = { id=120, name="럭키 다이스", type="skill", rarity="unique", job="해적", cost=4, effects={ { on="use", op="dice" } }, text="주사위 눈에 따라 꽝, 카드 2장, HP 8 회복, 적 모두 피해 3, 내 몬스터 모두 +2/+2. 6이면 전부!", more="주사위를 굴림. 1 꽝, 2 카드 2장 뽑기, 3 내 캐릭터 HP 8 회복, 4 적 몬스터 모두에 피해 3, 5 내 몬스터 모두에 공격력 +2, HP +2, 6 앞의 네 가지 모두" }
+		c[#c + 1] = { id=121, name="포이즌 미스트", type="skill", rarity="epic", job="마법사", cost=3, effects={ { on="use", op="poison", value=2, target="all_enemies" } }, text="적 몬스터 모두를 <color=#FFD65C><b>중독</b></color>시킴. <color=#FFD65C><b>중독</b></color>된 몬스터는 주인의 턴이 끝날 때마다 피해 2" }
+		c[#c + 1] = { id=122, name="피닉스", type="skill", rarity="epic", job="궁수", cost=5, effects={ { on="use", op="summon", value=1, card=126 } }, text="불사조(3/3, <color=#FFD65C><b>부활</b></color>)를 소환. 불사조는 턴 끝마다 적 몬스터 모두에 피해 1" }
 		c[#c + 1] = { id=123, name="검은 마법사의 창세", type="skill", rarity="legendary", job="마법사", cost=10, effects={ { on="use", op="destroy", target="all_enemies" }, { on="use", op="destroy", target="all_allies" }, { on="use", op="burn", value=3 }, { on="use", op="damage", value=5, target="enemy_hero" } }, text="모든 몬스터를 쓰러뜨림. 상대의 가장 비싼 카드 3장을 없애고, 상대 캐릭터에 피해 5", more="모든 몬스터를 쓰러뜨림. 상대 손패와 덱에서 MP가 가장 높은 카드 3장을 없애고, 상대 캐릭터에 피해 5" }
-		c[#c + 1] = { id=124, name="타임 홀딩", type="skill", rarity="legendary", job="마법사", cost=8, effects={ { on="use", op="freeze", target="all_enemies" }, { on="use", op="slow", value=0 } }, text="시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 낼 수 없음" }
-		c[#c + 1] = { id=127, name="타임 리와인드", type="skill", rarity="legendary", job="마법사", cost=9, effects={ { on="use", op="rewind", value=5 } }, text="이번 판에 내가 쓴 서로 다른 스킬을 최근 것부터 5장까지 다시 씀 (대상은 무작위)" }
-		c[#c + 1] = { id=128, name="메이플월드 여신의 축복", type="skill", rarity="legendary", job="전사", cost=8, effects={ { on="use", op="bless", value=2 } }, text="이번 판 내내 내 몬스터 모두 +2/+2. 앞으로 나올 몬스터도 포함", more="이번 판이 끝날 때까지, 지금 있는 몬스터도 앞으로 나올 몬스터도 내 몬스터는 모두 공격력 +2, HP +2" }
+		c[#c + 1] = { id=124, name="타임 홀딩", type="skill", rarity="legendary", job="전사", cost=8, effects={ { on="use", op="freeze", target="all_enemies" }, { on="use", op="slow", value=0 } }, text="시간을 멈춤. 적 몬스터를 모두 <color=#FFD65C><b>빙결</b></color>시키고, 상대는 다음 턴에 카드를 낼 수 없음" }
+		c[#c + 1] = { id=127, name="타임 리와인드", type="skill", rarity="legendary", job="전사", cost=9, effects={ { on="use", op="rewind", value=5 } }, text="이번 판에 내가 쓴 서로 다른 스킬을 최근 것부터 5장까지 다시 씀 (대상은 무작위)" }
+		c[#c + 1] = { id=128, name="메이플월드 여신의 축복", type="skill", rarity="legendary", cost=8, effects={ { on="use", op="bless", value=2 } }, text="이번 판 내내 내 몬스터 모두 +2/+2. 앞으로 나올 몬스터도 포함", more="이번 판이 끝날 때까지, 지금 있는 몬스터도 앞으로 나올 몬스터도 내 몬스터는 모두 공격력 +2, HP +2" }
 		c[#c + 1] = { id=129, name="메기도 플레임", type="skill", rarity="unique", job="마법사", cost=6, effects={ { on="use", op="chain", value=5, target="enemy_monster" } }, text="적 몬스터 하나에 피해 5. 쓰러지면 불길이 다음 적 몬스터로 옮겨붙고, 다 태우면 상대 캐릭터까지 태움" }
 		c[#c + 1] = { id=130, name="오버로드 마나", type="skill", rarity="unique", job="마법사", cost=6, effects={ { on="use", op="gift", kind="skill", cut=3 } }, text="손패를 무작위 스킬로 가득 채움. 그 스킬들은 MP가 3 줄어듦" }
 		c[#c + 1] = { id=131, name="무릉도장 수련", type="skill", rarity="unique", set="event", cost=1, effects={ { on="use", op="train", value=3, target="ally_monster", mul=3 } }, text="내 몬스터 하나가 수련을 떠남. 내 턴이 세 번 지나면 공격력과 HP가 3배가 되어 돌아옴" }
-		c[#c + 1] = { id=132, name="아무것도 안 했는데", type="monster", rarity="legendary", set="event", cost=5, atk=1, hp=4, effects={ { on="turn_end", op="nap" } }, text="턴 끝: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배", more="턴 끝: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배. \"아무것도 안 했는데 벌써 8/32이야..\"" }
-		c[#c + 1] = { id=133, name="미라클 큐브", type="skill", rarity="epic", set="event", cost=3, effects={ { on="use", op="cube", value=3, target="ally_monster" } }, text="내 몬스터 하나에 잠재능력 세 줄 (서로 다른 무작위 키워드 셋)", more="내 몬스터 하나에 잠재능력 세 줄. 길막기, 기습, 보호막, 은신, 더블 어택, 흡수, 부활 중 서로 다른 셋" }
+		c[#c + 1] = { id=132, name="아무것도 안 했는데", type="monster", rarity="legendary", set="event", cost=5, atk=1, hp=4, effects={ { on="turn_end", op="nap" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배", more="<color=#FFD65C><b>턴 끝</b></color>: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배. \"아무것도 안 했는데 벌써 8/32이야..\"" }
+		c[#c + 1] = { id=133, name="미라클 큐브", type="skill", rarity="epic", set="event", cost=3, effects={ { on="use", op="cube", value=3, target="ally_monster" } }, text="내 몬스터 하나에 잠재능력 세 줄 (서로 다른 무작위 키워드 셋)", more="내 몬스터 하나에 잠재능력 세 줄. <color=#FFD65C><b>길막기</b></color>, <color=#FFD65C><b>기습</b></color>, <color=#FFD65C><b>보호막</b></color>, <color=#FFD65C><b>은신</b></color>, <color=#FFD65C><b>더블 어택</b></color>, <color=#FFD65C><b>흡수</b></color>, <color=#FFD65C><b>부활</b></color> 중 서로 다른 셋" }
 		c[#c + 1] = { id=134, name="주문서 10%", type="skill", rarity="rare", set="event", cost=0, effects={ { on="use", op="buff", value=10, target="ally_monster", chance=10 } }, text="10% 확률로 내 몬스터 하나에 공격력 +10, HP +10. 실패하면 아무 일도 없음" }
 		c[#c + 1] = { id=135, name="스타포스 강화", type="skill", rarity="unique", set="event", cost=4, effects={ { on="use", op="star", value=1, target="ally_monster", boom=7 } }, text="내 몬스터 하나를 실패할 때까지 +1/+1씩 강화. 7성 이상에서 실패하면 터짐", more="내 몬스터 하나를 실패할 때까지 강화. 성공마다 공격력 +1, HP +1. 확률은 100%에서 10%p씩 줄고, 7성 이상에서 실패하면 터짐" }
-		c[#c + 1] = { id=136, name="골드애플", type="skill", rarity="epic", set="event", cost=3, effects={ { on="use", op="gift", value=1, rarity="legendary", cut=2 } }, text="무작위 레전드리 카드 1장을 얻고, 그 카드의 MP를 2 줄임" }
+		c[#c + 1] = { id=136, name="골드애플", type="skill", rarity="epic", set="event", cost=3, effects={ { on="use", op="gift", value=1, rarity="legendary", cut=2 } }, text="무작위 레드 등급 카드 1장을 얻고, 그 카드의 MP를 2 줄임" }
 		c[#c + 1] = { id=137, name="로얄스타일 쿠폰", type="skill", rarity="rare", set="event", cost=2, effects={ { on="use", op="evolve", value=2, target="ally_monster" } }, text="내 몬스터 하나를 MP가 2 높은 무작위 몬스터로 변신시킴" }
-		c[#c + 1] = { id=138, name="돌의 정령", type="monster", rarity="rare", set="event", cost=3, atk=1, hp=5, kw={ "taunt" }, effects={ { on="turn_end", op="buff", target="self", atk=0, hp=2 } }, text="길막기. 턴 끝: HP +2 (돌돌돌)" }
-		c[#c + 1] = { id=139, name="전학생", type="monster", tribes={ "버섯", "슬라임", "언데드", "골렘" }, rarity="rare", set="event", cost=3, atk=3, hp=4, text="모든 종족으로 취급돼 어느 파티에나 낄 수 있음" }
-		c[#c + 1] = { id=140, name="슈피겔만", type="monster", rarity="legendary", set="event", cost=9, atk=4, hp=4, effects={ { on="enter", op="park", value=3 } }, text="등장: 몬스터파크 개장! MP 3 이하 무작위 몬스터로 내 전장을 가득 채움" }
-		c[#c + 1] = { id=141, name="총알택시", type="skill", rarity="unique", set="event", cost=6, effects={ { on="use", op="recruit", value=2 } }, text="내 덱에서 무작위 몬스터 둘을 태워 와 바로 소환. 이번 턴 신속" }
-		c[#c + 1] = { id=142, name="운영자의 벌룬", type="monster", rarity="epic", set="event", cost=4, atk=0, hp=6, kw={ "taunt" }, effects={ { on="death", op="draw", value=3 } }, text="길막기. 드롭: 풍선이 터지며 선물이 쏟아져 카드 3장 뽑기" }
-		c[#c + 1] = { id=143, name="가위바위보 운영자", type="monster", rarity="rare", set="event", cost=3, atk=3, hp=3, effects={ { on="enter", op="rps", value=5, hurt=2 } }, text="등장: 가위바위보! 이기면 상대 캐릭터에 피해 5, 지면 내 캐릭터에 피해 2, 비기면 다시" }
-		c[#c + 1] = { id=144, name="예티와 페페", type="monster", rarity="unique", set="event", cost=7, atk=5, hp=6, effects={ { on="death", op="summon", value=1, card=26 }, { on="death", op="summon", value=1, card=145 } }, text="드롭: 예티(6/7)와 페페(3/3)로 나뉨" }
+		c[#c + 1] = { id=138, name="돌의 정령", type="monster", rarity="rare", set="event", cost=3, atk=1, hp=5, kw={ "taunt" }, effects={ { on="turn_end", op="buff", target="self", atk=0, hp=2 } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>턴 끝</b></color>: HP +2 (돌돌돌)" }
+		c[#c + 1] = { id=139, name="전학생", type="monster", tribes={ "모두" }, rarity="legendary", set="event", cost=3, atk=3, hp=4, text="이 카드가 덱에 있으면 모든 직업의 스킬을 넣을 수 있음", anyjob=true }
+		c[#c + 1] = { id=140, name="슈피겔만", type="monster", rarity="legendary", set="event", cost=9, atk=4, hp=4, effects={ { on="enter", op="park", value=3 } }, text="<color=#FFD65C><b>등장</b></color>: 몬스터파크 개장! MP 3 이하 무작위 몬스터로 내 전장을 가득 채움" }
+		c[#c + 1] = { id=141, name="총알택시", type="skill", rarity="unique", set="event", cost=6, effects={ { on="use", op="recruit", value=2 } }, text="내 덱에서 무작위 몬스터 둘을 태워 와 바로 소환. 이번 턴 <color=#FFD65C><b>신속</b></color>" }
+		c[#c + 1] = { id=142, name="운영자의 벌룬", type="monster", rarity="epic", set="event", cost=4, atk=0, hp=6, kw={ "taunt" }, effects={ { on="death", op="draw", value=3 } }, text="<color=#FFD65C><b>길막기</b></color>. <color=#FFD65C><b>드롭</b></color>: 풍선이 터지며 선물이 쏟아져 카드 3장 뽑기" }
+		c[#c + 1] = { id=143, name="가위바위보 운영자", type="monster", rarity="rare", set="event", cost=3, atk=3, hp=3, effects={ { on="enter", op="rps", value=5, hurt=2 } }, text="<color=#FFD65C><b>등장</b></color>: 가위바위보! 이기면 상대 캐릭터에 피해 5, 지면 내 캐릭터에 피해 2, 비기면 다시" }
+		c[#c + 1] = { id=144, name="예티와 페페", type="monster", rarity="unique", set="event", cost=7, atk=5, hp=6, effects={ { on="death", op="summon", value=1, card=26 }, { on="death", op="summon", value=1, card=145 } }, text="<color=#FFD65C><b>드롭</b></color>: 예티(6/7)와 페페(3/3)로 나뉨" }
 		c[#c + 1] = { id=145, name="페페", type="monster", rarity="rare", set="event", token=true, cost=3, atk=3, hp=3, text="능력 없음" }
-		c[#c + 1] = { id=146, name="비올레타", type="monster", rarity="unique", cost=5, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="draw", value=1, per="kin" } }, text="등장: 내 전장의 버섯 수만큼 카드 뽑기 (자신 포함)" }
-		c[#c + 1] = { id=147, name="버섯 잡병", type="monster", rarity="rare", cost=2, atk=2, hp=2, tribes={ "버섯" }, effects={ { on="enter", op="draw", value=1, need="party" } }, text="파티: 카드 1장 뽑기" }
+		c[#c + 1] = { id=146, name="비올레타", type="monster", rarity="unique", cost=5, atk=3, hp=3, tribes={ "버섯" }, effects={ { on="enter", op="draw", value=1, per="kin" } }, text="<color=#FFD65C><b>등장</b></color>: 내 전장의 버섯 수만큼 카드 뽑기 (자신 포함)" }
+		c[#c + 1] = { id=147, name="버섯 잡병", type="monster", rarity="rare", cost=2, atk=2, hp=2, tribes={ "버섯" }, effects={ { on="enter", op="draw", value=1, need="party" } }, text="<color=#FFD65C><b>파티</b></color>: 카드 1장 뽑기" }
 		c[#c + 1] = { id=148, name="머쉬킹", type="monster", rarity="legendary", cost=5, atk=3, hp=5, tribes={ "버섯" }, effects={ { on="kin_death", op="draw", value=1 } }, text="내 다른 버섯이 쓰러질 때마다 카드 1장 뽑기" }
-		c[#c + 1] = { id=149, name="우드마스크", type="monster", rarity="rare", cost=2, atk=2, hp=3, tribes={ "골렘" }, effects={ { op="draw", value=1, on="enter", need="party" } }, text="파티: 카드 1장 뽑기" }
-		c[#c + 1] = { id=150, name="고스텀프", type="monster", rarity="unique", cost=4, atk=2, hp=6, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="draw", value=1 } }, text="길막기. 피해를 받고 살아남을 때마다 카드 1장 뽑기" }
+		c[#c + 1] = { id=149, name="우드마스크", type="monster", rarity="rare", cost=2, atk=2, hp=3, tribes={ "골렘" }, effects={ { op="draw", value=1, on="enter", need="party" } }, text="<color=#FFD65C><b>파티</b></color>: 카드 1장 뽑기" }
+		c[#c + 1] = { id=150, name="고스텀프", type="monster", rarity="unique", cost=4, atk=2, hp=6, tribes={ "골렘" }, kw={ "taunt" }, effects={ { on="hurt", op="draw", value=1 } }, text="<color=#FFD65C><b>길막기</b></color>. 피해를 받고 살아남을 때마다 카드 1장 뽑기" }
 		c[#c + 1] = { id=151, name="마이너 좀비", type="monster", rarity="rare", cost=3, atk=2, hp=4, tribes={ "언데드" }, effects={ { on="attack", op="draw", value=1 } }, text="공격하고 살아남을 때마다 카드 1장 뽑기" }
-		c[#c + 1] = { id=152, name="파우스트", type="monster", rarity="unique", cost=4, atk=5, hp=4, tribes={ "언데드" }, effects={ { op="draw", value=2, on="enter", need="party" }, { op="destroy", target="ally_monster", on="enter", need="party" } }, text="파티: 카드 2장을 뽑고, 내 다른 몬스터 하나를 쓰러뜨림" }
+		c[#c + 1] = { id=152, name="파우스트", type="monster", rarity="unique", cost=4, atk=5, hp=4, tribes={ "언데드" }, effects={ { op="draw", value=2, on="enter", need="party" }, { op="destroy", target="ally_monster", on="enter", need="party" } }, text="<color=#FFD65C><b>파티</b></color>: 카드 2장을 뽑고, 내 다른 몬스터 하나를 쓰러뜨림" }
+		c[#c + 1] = { id=153, name="더블 파이어", type="skill", rarity="normal", cost=2, job="해적", effects={ { on="use", op="storm", value=2, count=2 } }, text="총을 두 번 쏴, 한 번마다 무작위 적에게 피해 2" }
+		c[#c + 1] = { id=154, name="피스트 인레이지", type="skill", rarity="normal", cost=3, job="해적", effects={ { on="use", op="damage", value=3, target="any" }, { on="use", op="draw", value=1 } }, text="대상 하나에 피해 3. 카드 1장 뽑기" }
+		c[#c + 1] = { id=155, name="몽키 매직", type="skill", rarity="normal", cost=2, job="해적", effects={ { on="use", op="buff", value=2, target="ally_monster" } }, text="원숭이가 응원해 내 몬스터 하나에 공격력 +2, HP +2" }
+		c[#c + 1] = { id=156, name="마그네틱 앵커", type="skill", rarity="rare", cost=3, job="해적", effects={ { on="use", op="bounce", value=-1, target="enemy_monster" } }, text="적 몬스터 하나를 닻으로 끌어내 상대 손패로 돌려보내고, 그 카드의 MP를 1 늘림" }
+		c[#c + 1] = { id=157, name="배틀쉽 봄버", type="skill", rarity="epic", cost=4, job="해적", effects={ { on="use", op="summon", value=1, card=165 } }, text="포대(2/5)를 소환. 포대는 턴 끝마다 무작위 적에게 피해 2" }
+		c[#c + 1] = { id=158, name="퍼실레이드", type="skill", rarity="epic", cost=5, job="해적", effects={ { on="use", op="storm", value=2, count=4, extra=1 } }, text="포탄 4발, 한 발마다 무작위 적에게 피해 2. 몬스터를 쓰러뜨릴 때마다 1발 더" }
+		c[#c + 1] = { id=159, name="파이렛 플래그", type="skill", rarity="unique", cost=4, job="해적", effects={ { on="use", op="buff", value=1, target="all_allies" }, { on="use", op="damage", value=1, target="all_enemies" } }, text="해적 깃발을 꽂아 내 몬스터 모두에 공격력 +1, HP +1. 적 몬스터 모두에 피해 1" }
+		c[#c + 1] = { id=160, name="롤링 캐논 레인보우", type="skill", rarity="legendary", cost=7, job="해적", effects={ { on="use", op="cannon" } }, text="주사위를 굴려, 나온 눈만큼 상대 캐릭터와 적 몬스터 모두에 피해" }
+		c[#c + 1] = { id=161, name="스플릿 애로우", type="skill", rarity="rare", cost=3, job="궁수", effects={ { on="use", op="damage", value=1, target="all_enemies" }, { on="use", op="damage", value=2, target="enemy_monster" } }, text="적 몬스터 모두에 피해 1. 고른 적 몬스터에는 피해 2를 더 줌" }
+		c[#c + 1] = { id=162, name="불스아이", type="skill", rarity="unique", cost=2, job="궁수", effects={ { on="use", op="tempbuff", value=3, target="ally_monster" }, { on="use", op="keyword", target="ally_monster", kw="charge" } }, text="내 몬스터 하나에 <color=#FFD65C><b>기습</b></color>과 이번 턴 공격력 +3" }
+		c[#c + 1] = { id=167, name="프리져", type="skill", rarity="epic", cost=4, job="궁수", effects={ { on="use", op="summon", value=1, card=166 } }, text="얼음새(2/4)를 소환. 얼음새는 턴 끝마다 무작위 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
+		c[#c + 1] = { id=163, name="레이징 블로우", type="skill", rarity="normal", cost=2, job="전사", effects={ { on="use", op="damage", value=4, target="enemy_monster" } }, text="적 몬스터 하나에 피해 4" }
+		c[#c + 1] = { id=164, name="레이지 업라이징", type="skill", rarity="unique", cost=6, job="전사", effects={ { on="use", op="damage", value=3, target="all_enemies" }, { on="use", op="tempbuff", value=2, target="all_allies" } }, text="적 몬스터 모두에 피해 3. 이번 턴 내 몬스터 모두에 공격력 +2" }
+		c[#c + 1] = { id=165, name="해적선 포대", type="monster", rarity="epic", token=true, cost=4, atk=2, hp=5, effects={ { on="turn_end", op="damage", value=2, target="random_enemy_any" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 무작위 적에게 피해 2" }
+		c[#c + 1] = { id=166, name="얼음새", type="monster", rarity="epic", token=true, cost=4, atk=2, hp=4, effects={ { on="turn_end", op="freeze", target="random_enemy" } }, text="<color=#FFD65C><b>턴 끝</b></color>: 무작위 적 몬스터 하나를 <color=#FFD65C><b>빙결</b></color>" }
 		D.decks = {
-			{ name="버섯", cards={ 5, 5, 147, 7, 10, 10, 41, 41, 12, 12, 42, 42, 43, 43, 44, 44, 22, 22, 148, 147, 146, 146, 85, 85, 35, 35, 45, 30, 64, 116 }, info="몬스터를 늘리고\n함께 키워요", face=30 },
-			{ name="슬라임", cards={ 46, 46, 6, 6, 47, 47, 48, 48, 49, 49, 50, 50, 51, 51, 52, 52, 34, 34, 85, 85, 120, 35, 115, 39, 13, 13, 53, 54, 19, 19 }, info="쓰러지면 갈라지고\n다시 합쳐요", face=53 },
-			{ name="언데드", cards={ 55, 55, 56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 62, 25, 25, 152, 63, 114, 151, 151, 38, 22, 22, 64, 65, 88, 29 }, info="쓰러질수록 이득을 보고\n되살아나요", face=65 },
-			{ name="골렘", cards={ 4, 4, 149, 149, 150, 150, 67, 67, 16, 16, 68, 68, 20, 20, 69, 69, 70, 70, 71, 71, 84, 84, 112, 37, 110, 39, 72, 73, 83, 90 }, info="길을 막고 버티다가\n크게 때려요", face=73 },
-			{ name="추억", cards={ 139, 139, 143, 143, 138, 138, 142, 142, 144, 144, 141, 78, 78, 83, 90, 27, 129, 129, 15, 117, 24, 24, 13, 13, 35, 35, 136, 133, 132, 140 }, info="추억의 이벤트와\n운이 판을 뒤집어요", face=144 },
+			{ name="버섯", cards={ 5, 5, 147, 7, 10, 10, 41, 41, 12, 12, 42, 42, 43, 43, 44, 44, 22, 22, 148, 147, 146, 146, 85, 85, 161, 161, 45, 30, 64, 116 }, job="궁수", info="몬스터를 늘리고\n함께 키워요", face=30 },
+			{ name="슬라임", cards={ 46, 46, 6, 6, 47, 47, 48, 48, 49, 49, 50, 50, 51, 51, 52, 52, 159, 159, 85, 85, 120, 154, 160, 157, 13, 13, 53, 54, 19, 19 }, job="해적", info="쓰러지면 갈라지고\n다시 합쳐요", face=53 },
+			{ name="언데드", cards={ 55, 55, 56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 62, 25, 25, 152, 63, 129, 151, 151, 89, 22, 22, 64, 65, 88, 29 }, job="마법사", info="쓰러질수록 이득을 보고\n되살아나요", face=65 },
+			{ name="골렘", cards={ 4, 4, 149, 149, 150, 150, 67, 67, 16, 16, 68, 68, 20, 20, 69, 69, 70, 70, 71, 71, 84, 84, 112, 163, 124, 164, 72, 73, 83, 86 }, job="전사", info="길을 막고 버티다가\n크게 때려요", face=73 },
+			{ name="추억", cards={ 96, 139, 143, 143, 138, 138, 142, 142, 144, 144, 141, 78, 78, 83, 90, 27, 129, 129, 15, 117, 24, 24, 13, 13, 35, 35, 136, 133, 132, 140 }, info="추억의 이벤트와\n운이 판을 뒤집어요", face=144 },
 		}
 		return D
 	end
@@ -192,36 +208,36 @@ script CardData extends Logic
 	method table BuildArt()
 		-- 원본: game/cards.json
 		local a = {}
-		a[1] = { stand="2db94405cf0445f5be2b60a02c21dda5", w=153, h=107, vw=141, vh=99, x=-2, y=0, die={ r="a25ed762135448ccb2307604f3179565", w=168, h=137, s=0.9 } }
-		a[2] = { stand="0c69164656d24f64bd1a1f6ee4019dff", w=110, h=110, vw=107, vh=104, x=-5, y=0, die={ r="af2e35a7899d4cc18e4f4aec7f8e9f06", w=171, h=85, s=0.5 } }
-		a[3] = { stand="ffb9e9fba641457c818e9bf9d724461a", w=110, h=110, vw=107, vh=104, x=-5, y=0, die={ r="d5fad1d29d4d4254855d8ee1c4bda507", w=171, h=85, s=0.5 } }
-		a[4] = { stand="cf2a470436cd4b2aa265648e15198c45", w=128, h=104, vw=124, vh=102, x=0, y=0, die={ r="61a099877bda46309d038afe28acf9f0", w=120, h=112, s=0.5 } }
-		a[5] = { stand="f84d50d06d1c45308d8497e8bf226308", w=105, h=105, vw=105, vh=105, x=0, y=0, die={ r="301b5cb17c3b46e68f3e420a603be564", w=116, h=105, s=0.5 } }
-		a[6] = { stand="8694d91526334f22b26d0ed3be75a6c1", w=162, h=117, vw=146, vh=112, x=-15, y=0, die={ r="87bdea59bedb4da6af43783dbf4d4141", w=144, h=153, s=0.5 } }
-		a[7] = { stand="d19573d7348643e19146f82ca34c1fa3", w=122, h=114, vw=122, vh=114, x=-2, y=0, die={ r="d8dd7a162fd1415cb55efdd3edba2a7c", w=131, h=114, s=0.5 } }
-		a[8] = { stand="528a8638b12f41b8b5781a05360d2949", w=186, h=104, vw=176, vh=104, x=0, y=0, die={ r="0644beff80a44ec7acc011ea0961df57", w=186, h=145, s=0.5 } }
-		a[9] = { stand="ed3908e24d694bb786023fc1ed073489", w=128, h=104, vw=124, vh=102, x=0, y=0, die={ r="b168793b92a844a3a3a6f4ce647a14d2", w=120, h=112, s=0.5 } }
-		a[10] = { stand="574596d79f004965a293d2551343633f", w=122, h=114, vw=122, vh=114, x=-2, y=0, die={ r="0864ecd7c28144939c2ecd6abb33893b", w=131, h=114, s=0.5 } }
-		a[11] = { stand="af64c62c1dcf427998c3c52f0a060fec", w=198, h=123, vw=167, vh=111, x=-1, y=0, die={ r="0211fb67c56b4a738b2de3810a7e4509", w=179, h=104, s=0.5 } }
-		a[12] = { stand="a95cfed2c8fe4d2cb64cbb62db051f92", w=129, h=121, vw=127, vh=117, x=-9, y=0, die={ r="dddbe2f162184ec89add7440da56eb75", w=129, h=121, s=0.5 } }
-		a[13] = { stand="67523b05f66f470cb86b2c6cc46af861", w=192, h=123, vw=142, vh=119, x=-4, y=0, die={ r="f71e007e35634cd5b05f6c51e24d8154", w=146, h=108, s=0.5 } }
-		a[14] = { stand="6a699b8c31b94474bb795c7394c3af3b", w=155, h=119, vw=155, vh=112, x=0, y=0, die={ r="77f8f34df8cc4ba6ae188fd2f1b28bc4", w=164, h=128, s=0.5 } }
-		a[15] = { stand="eadfe08070d343a9afafe0fd6290f1c6", w=163, h=115, vw=163, vh=110, x=-2, y=0, die={ r="af01ec8b8d19418e87158d5d596edbeb", w=173, h=134, s=0.5 } }
-		a[16] = { stand="9d4f9e8f572548f692438ffa817eb52d", w=98, h=116, vw=95, vh=113, x=0, y=0, die={ r="8177fddafdcb4bee958ab1aee7a714cc", w=98, h=141, s=0.5 } }
-		a[17] = { stand="d8f014043ce8418f96700c2b6c9ebf6c", w=121, h=128, vw=110, vh=123, x=0, y=0, die={ r="a88d9b3d60f941e4890dc89a6ccaa8ee", w=164, h=107, s=0.5 } }
-		a[18] = { stand="81f20348f7c24712922569a2ea4eb0db", w=160, h=109, vw=176, vh=91, x=-1, y=2, die={ r="e998acf954cd4ec2b9521372a6d1dfd5", w=225, h=73, s=0.5 } }
-		a[19] = { stand="39701cc34097421bb4254e857a57076f", w=160, h=109, vw=176, vh=91, x=-1, y=2, die={ r="f68053f8c69341599832f14909ffc513", w=225, h=73, s=0.5 } }
-		a[20] = { stand="23761b84fca14bbfa671436791e4e0bb", w=163, h=145, vw=158, vh=141, x=2, y=0, die={ r="871de25edc28418c8fbfef5ea416f2d4", w=206, h=156, s=0.7 } }
-		a[21] = { stand="d2526bc21cab4ce8b083393bed6b3841", w=203, h=109, vw=176, vh=93, x=-1, y=2, die={ r="0d2b38f16df74329866a5ac5066d2be9", w=225, h=73, s=0.5 } }
-		a[22] = { stand="3ee3fc0f4d2e443cbb9ec424dd2c012f", w=129, h=137, vw=127, vh=117, x=-9, y=0, die={ r="0be38336b56b477993d5809b1a6ca977", w=129, h=121, s=0.5 } }
-		a[23] = { stand="f8cfac4e30394735861603f6bfcb1932", w=180, h=115, vw=176, vh=113, x=-1, y=1, die={ r="2964ac3bd9904c67830f67176cc7234e", w=306, h=93, s=0.8 } }
-		a[24] = { stand="098562530e4b405597d0b33ea691f129", w=180, h=115, vw=176, vh=113, x=-1, y=1, die={ r="d28af565f22340cbb9746e63f8c75ec6", w=306, h=93, s=0.8 } }
-		a[25] = { stand="1356c7ad27254459aaf789b51a75875c", w=121, h=129, vw=112, vh=114, x=0, y=-34, die={ r="c34007422581490fb12eb9d5c5d01ffb", w=121, h=155, s=0.6 } }
-		a[26] = { stand="e32cdfee98fc411584202237f330ee33", w=134, h=145, vw=134, vh=144, x=-8, y=0, die={ r="9a3be64ea83643b8b4ed7baf334ffc7d", w=237, h=86, s=0.7 } }
-		a[27] = { stand="5ef751fd743e41609bf98e03de4df51c", w=178, h=130, vw=176, vh=130, x=0, y=0, die={ r="00bb89f4a87a4cafb52268392817afbf", w=196, h=130, s=1.0 } }
-		a[28] = { stand="2d67591d75ef429d98414cd123499dfe", w=178, h=117, vw=176, vh=115, x=11, y=0, die={ r="49f6637de4a341dd908ef1660a58cd75", w=178, h=121, s=1.0 } }
-		a[29] = { stand="4b3ad414c1184c02b5eb459b29ee8ece", w=169, h=165, vw=169, vh=165, x=0, y=0, enter={ r="670661a1a9e8434eb6888cceb6d617c9", w=203, h=182, s=0.5 }, kill={ r="94ccc3fa961d46ef8f839841493765ad", w=207, h=182, s=0.5 }, attack={ r="45a54fc4b202417bab825bf820698d7e", w=533, h=190, s=1.2 }, die={ r="6489dfbcae58487fb64d9978065b282c", w=237, h=169, s=0.5 } }
-		a[30] = { stand="86015373d23b4b05bb8fcc6086354652", w=143, h=133, vw=142, vh=131, x=-1, y=0, enter={ r="b9345875a8134c7c9a1b6aed8551d808", w=143, h=152, s=0.5 }, attack={ r="90c5456e2a8a45478df02500797a9afd", w=143, h=152, s=0.5 }, die={ r="ec90f0b64a814c4980de89f496d360ec", w=143, h=167, s=0.6 } }
+		a[1] = { stand="2db94405cf0445f5be2b60a02c21dda5", w=89, h=62, k=2.2246, vw=82, vh=58, x=-1, y=0, die={ r="a25ed762135448ccb2307604f3179565", w=98, h=80 } }
+		a[2] = { stand="0c69164656d24f64bd1a1f6ee4019dff", w=77, h=77, k=2.1512, vw=75, vh=73, x=-3, y=0, die={ r="af2e35a7899d4cc18e4f4aec7f8e9f06", w=120, h=60 } }
+		a[3] = { stand="ffb9e9fba641457c818e9bf9d724461a", w=77, h=77, k=2.1512, vw=75, vh=73, x=-3, y=0, die={ r="d5fad1d29d4d4254855d8ee1c4bda507", w=120, h=60 } }
+		a[4] = { stand="cf2a470436cd4b2aa265648e15198c45", w=108, h=88, k=1.6927, vw=105, vh=86, x=0, y=0, die={ r="61a099877bda46309d038afe28acf9f0", w=102, h=95 } }
+		a[5] = { stand="f84d50d06d1c45308d8497e8bf226308", w=76, h=76, k=2.099, vw=76, vh=76, x=0, y=0, die={ r="301b5cb17c3b46e68f3e420a603be564", w=84, h=76 } }
+		a[6] = { stand="8694d91526334f22b26d0ed3be75a6c1", w=126, h=91, k=1.7459, vw=113, vh=87, x=-11, y=0, die={ r="87bdea59bedb4da6af43783dbf4d4141", w=112, h=119 } }
+		a[7] = { stand="d19573d7348643e19146f82ca34c1fa3", w=100, h=93, k=1.792, vw=100, vh=93, x=-2, y=0, die={ r="d8dd7a162fd1415cb55efdd3edba2a7c", w=108, h=93 } }
+		a[8] = { stand="528a8638b12f41b8b5781a05360d2949", w=123, h=68, k=1.7124, vw=116, vh=68, x=0, y=0, die={ r="0644beff80a44ec7acc011ea0961df57", w=123, h=96 } }
+		a[9] = { stand="ed3908e24d694bb786023fc1ed073489", w=108, h=88, k=1.6927, vw=105, vh=86, x=0, y=0, die={ r="b168793b92a844a3a3a6f4ce647a14d2", w=102, h=95 } }
+		a[10] = { stand="574596d79f004965a293d2551343633f", w=100, h=93, k=1.792, vw=100, vh=93, x=-2, y=0, die={ r="0864ecd7c28144939c2ecd6abb33893b", w=108, h=93 } }
+		a[11] = { stand="af64c62c1dcf427998c3c52f0a060fec", w=141, h=87, k=1.6809, vw=119, vh=79, x=-1, y=0, die={ r="0211fb67c56b4a738b2de3810a7e4509", w=128, h=74 } }
+		a[12] = { stand="a95cfed2c8fe4d2cb64cbb62db051f92", w=109, h=103, k=1.7098, vw=108, vh=99, x=-8, y=0, die={ r="dddbe2f162184ec89add7440da56eb75", w=109, h=103 } }
+		a[13] = { stand="67523b05f66f470cb86b2c6cc46af861", w=165, h=106, k=1.6512, vw=122, vh=102, x=-3, y=0, die={ r="f71e007e35634cd5b05f6c51e24d8154", w=125, h=92 } }
+		a[14] = { stand="6a699b8c31b94474bb795c7394c3af3b", w=116, h=89, k=1.7124, vw=116, vh=84, x=0, y=0, die={ r="77f8f34df8cc4ba6ae188fd2f1b28bc4", w=123, h=96 } }
+		a[15] = { stand="eadfe08070d343a9afafe0fd6290f1c6", w=116, h=82, k=1.7124, vw=116, vh=79, x=-2, y=0, die={ r="af01ec8b8d19418e87158d5d596edbeb", w=123, h=96 } }
+		a[16] = { stand="9d4f9e8f572548f692438ffa817eb52d", w=94, h=111, k=1.4628, vw=91, vh=108, x=0, y=0, die={ r="8177fddafdcb4bee958ab1aee7a714cc", w=94, h=135 } }
+		a[17] = { stand="d8f014043ce8418f96700c2b6c9ebf6c", w=108, h=114, k=1.5868, vw=98, vh=109, x=0, y=0, die={ r="a88d9b3d60f941e4890dc89a6ccaa8ee", w=146, h=95 } }
+		a[18] = { stand="81f20348f7c24712922569a2ea4eb0db", w=129, h=88, k=1.4698, vw=143, vh=73, x=-1, y=1, die={ r="e998acf954cd4ec2b9521372a6d1dfd5", w=182, h=59 } }
+		a[19] = { stand="39701cc34097421bb4254e857a57076f", w=129, h=88, k=1.4698, vw=143, vh=73, x=-1, y=1, die={ r="f68053f8c69341599832f14909ffc513", w=182, h=59 } }
+		a[20] = { stand="23761b84fca14bbfa671436791e4e0bb", w=191, h=170, k=1.0615, vw=186, vh=166, x=3, y=0, die={ r="871de25edc28418c8fbfef5ea416f2d4", w=242, h=183 } }
+		a[21] = { stand="d2526bc21cab4ce8b083393bed6b3841", w=165, h=88, k=1.4698, vw=143, vh=75, x=-1, y=1, die={ r="0d2b38f16df74329866a5ac5066d2be9", w=182, h=59 } }
+		a[22] = { stand="3ee3fc0f4d2e443cbb9ec424dd2c012f", w=109, h=116, k=1.7098, vw=108, vh=99, x=-8, y=0, die={ r="0be38336b56b477993d5809b1a6ca977", w=109, h=103 } }
+		a[23] = { stand="f8cfac4e30394735861603f6bfcb1932", w=172, h=109, k=1.3002, vw=168, vh=108, x=-1, y=1, die={ r="2964ac3bd9904c67830f67176cc7234e", w=291, h=88 } }
+		a[24] = { stand="098562530e4b405597d0b33ea691f129", w=172, h=109, k=1.3002, vw=168, vh=108, x=-1, y=1, die={ r="d28af565f22340cbb9746e63f8c75ec6", w=291, h=88 } }
+		a[25] = { stand="1356c7ad27254459aaf789b51a75875c", w=100, h=107, k=1.7774, vw=92, vh=94, x=0, y=-28, die={ r="c34007422581490fb12eb9d5c5d01ffb", w=100, h=128 } }
+		a[26] = { stand="e32cdfee98fc411584202237f330ee33", w=131, h=142, k=1.314, vw=131, vh=141, x=-8, y=0, die={ r="9a3be64ea83643b8b4ed7baf334ffc7d", w=231, h=84 } }
+		a[27] = { stand="5ef751fd743e41609bf98e03de4df51c", w=193, h=141, k=1.1789, vw=191, vh=141, x=0, y=0, die={ r="00bb89f4a87a4cafb52268392817afbf", w=212, h=141 } }
+		a[28] = { stand="2d67591d75ef429d98414cd123499dfe", w=202, h=133, k=1.0753, vw=200, vh=131, x=13, y=0, die={ r="49f6637de4a341dd908ef1660a58cd75", w=202, h=138 } }
+		a[29] = { stand="4b3ad414c1184c02b5eb459b29ee8ece", w=179, h=174, k=1.1173, vw=179, vh=174, x=0, y=0, enter={ r="670661a1a9e8434eb6888cceb6d617c9", w=215, h=192 }, kill={ r="94ccc3fa961d46ef8f839841493765ad", w=219, h=192 }, attack={ r="45a54fc4b202417bab825bf820698d7e", w=563, h=201 }, die={ r="6489dfbcae58487fb64d9978065b282c", w=250, h=179 } }
+		a[30] = { stand="86015373d23b4b05bb8fcc6086354652", w=178, h=166, k=1.4802, vw=176, vh=163, x=-1, y=0, enter={ r="b9345875a8134c7c9a1b6aed8551d808", w=178, h=189 }, attack={ r="90c5456e2a8a45478df02500797a9afd", w=178, h=189 }, die={ r="ec90f0b64a814c4980de89f496d360ec", w=178, h=207 } }
 		a[31] = { icon="75596ddd8cf747a6bfc3e0e1b6a93d79", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[32] = { icon="4f30579266774c469f4b867cecb74f10", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[33] = { icon="a9920316314f4644a5c031719ff81d1d", iw=32, ih=32, ix=0.0, iy=0.0 }
@@ -232,49 +248,49 @@ script CardData extends Logic
 		a[38] = { icon="49603ec663a64f0fa8d3d9ae0b04e753", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[39] = { icon="5360e76224b14134b8bd00ede1d34e63", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[40] = { icon="5c61ff8df1544c05a200e598ea9164ce", iw=32, ih=32, ix=0.0, iy=0.0 }
-		a[41] = { stand="1a176a7afb114fe7aef2bc58ef2d945b", w=129, h=121, vw=127, vh=117, x=-11, y=0, die={ r="9e74e807797d442f9c938ca64aa9f4cd", w=185, h=137, s=0.5 } }
-		a[42] = { stand="37f823d5d9ad4468a6502ba195317ac1", w=129, h=121, vw=127, vh=117, x=-9, y=0, die={ r="1a9a5cc2eb0045bd96b57b3584555a96", w=129, h=121, s=0.5 } }
-		a[43] = { stand="1d71a3b269544d85a94f38feecdd2b89", w=129, h=137, vw=127, vh=117, x=-9, y=0, die={ r="20f21e23d06f41a2b2f4e21030072436", w=129, h=121, s=0.5 } }
-		a[44] = { stand="51b23834194a400e93949577cd8923c0", w=122, h=114, vw=122, vh=114, x=-2, y=0, die={ r="794c42374301403d9b1367c64040daf5", w=122, h=122, s=0.7 } }
-		a[45] = { stand="28c7ecbe55564524965385b4715851f2", w=159, h=148, vw=157, vh=146, x=-1, y=0, enter={ r="6b61a58e36da4df0bf547348ab5dc09b", w=159, h=169, s=0.5 }, kin_shield={ r="6b61a58e36da4df0bf547348ab5dc09b", w=159, h=169, s=0.5 }, attack={ r="0f95a638456b46c983d4744dc1cd67dd", w=159, h=169, s=0.5 }, die={ r="707bfd63b15d4839afb4dab416cbc0aa", w=159, h=185, s=0.6 } }
-		a[46] = { stand="e24531def0ec4687b2c5de2cfb32b02e", w=174, h=119, vw=158, vh=112, x=-17, y=0, die={ r="4f9484478a60438290fe509bc967ee6d", w=146, h=155, s=0.5 } }
-		a[47] = { stand="e93e27480f1043ef8e51fa3b0906a4d9", w=118, h=118, vw=123, vh=98, x=-2, y=0, die={ r="5fddbc2a267f463cb513cdd4d0b6b88d", w=173, h=164, s=0.9 } }
-		a[48] = { stand="7d41f2c766b14413a86acb69e8bd3bd8", w=164, h=119, vw=146, vh=112, x=-16, y=0, die={ r="9b4a7dd8fa554cef92d679d4b508b940", w=302, h=311, s=1.1 } }
-		a[49] = { stand="7e2d2f474de84b08ae24a7986ae05a37", w=174, h=119, vw=158, vh=112, x=-22, y=0, die={ r="d3b48719a2f743d9a6c1118257ce7b61", w=302, h=311, s=1.1 } }
-		a[50] = { stand="d249396d54f84cfc9c603c66a1700e9a", w=223, h=207, vw=153, vh=117, x=-25, y=14, die={ r="8cc6eac7d6c046c4adf3438e16951bdb", w=279, h=326, s=1.2 } }
-		a[51] = { stand="19d2dc93796d49979b943b3843ea9209", w=164, h=119, vw=146, vh=112, x=-14, y=0, die={ r="e9f6e51fb84d4c9dacbcfda7f7b054c1", w=146, h=155, s=0.5 } }
-		a[52] = { stand="98524ee42013490ba84befead355dcd8", w=186, h=147, vw=176, vh=143, x=-13, y=-11, die={ r="a9f3816ded5e49eea3c31a639cd390c4", w=231, h=245, s=1.4 } }
-		a[53] = { stand="6401ef4c5ccb4269a5c97831fa8fd329", w=169, h=108, vw=158, vh=109, x=-23, y=0, enter={ r="bf6150842fff4f4aa0f3e8e97b574e59", w=123, h=215, s=1.1 }, attack={ r="763ee1a40786483f9671435c1a8e8537", w=157, h=191, s=0.8 }, die={ r="193c446258954f9cb7dfddab7b498bd8", w=191, h=197, s=0.8 } }
-		a[54] = { stand="96af297ca7ff4bbc9fc58849ac3ba473", w=218, h=158, vw=176, vh=133, x=-20, y=0, enter={ r="ddb335efe70f408ab0ec6c6f19c3282a", w=306, h=260, s=1.6 }, turn_end={ r="22953ddb704e442f8b9e9d5c6419b78f", w=432, h=250, s=1.6 }, attack={ r="5126d2297418481894fc9f22456559c4", w=297, h=282, s=1.6 }, die={ r="b9b432c7eee741c4b21890f7c8f670d3", w=423, h=302, s=1.6 } }
-		a[55] = { stand="ca9fd4116b62417caebde864c675e026", w=128, h=105, vw=119, vh=105, x=-1, y=-32, die={ r="bbc60f21a38a447e886b90c29d773949", w=163, h=140, s=0.6 } }
-		a[56] = { stand="c86800e208dc4de4a8cf71b51778a2fb", w=102, h=134, vw=96, vh=118, x=1, y=0, die={ r="3a426a5dd5c0474fa95a83778ce87da7", w=126, h=79, s=0.5 } }
-		a[57] = { stand="0ac80dbfd4e54d908caa008988b035e8", w=139, h=122, vw=133, vh=116, x=1, y=0, die={ r="9f7f1c603522422984c1e4cf633101a2", w=180, h=147, s=0.6 } }
-		a[58] = { stand="0ae47d738f124c168b67cd52a3f67733", w=137, h=121, vw=131, vh=117, x=1, y=0, die={ r="c5e86188a3f2487b9a539e459acea8f4", w=177, h=145, s=0.6 } }
-		a[59] = { stand="15e7b98cec434b269c09e97f550921c3", w=145, h=121, vw=141, vh=117, x=0, y=-32, die={ r="e8b502ac4eb14d348eaf516273761e8b", w=169, h=177, s=0.6 } }
-		a[60] = { stand="0f7660bf15a14a379657c4f35fe10fd0", w=129, h=135, vw=126, vh=132, x=31, y=0, die={ r="9b6c189cca0c4204a7a4ac6e9463ecb0", w=129, h=135, s=0.6 } }
-		a[61] = { stand="8ac51c60a35d49b9a0940f41742556ea", w=123, h=141, vw=120, vh=136, x=29, y=0, die={ r="44ccd8fa7ee547e8b1c2445c589b63dc", w=123, h=141, s=0.6 } }
-		a[62] = { stand="d11188e012d547ae9b73bbbbd406d47f", w=113, h=181, vw=89, vh=154, x=-12, y=0, die={ r="409c5cc702e5427b9791636cdbcb03db", w=127, h=196, s=0.6 } }
-		a[63] = { stand="ed882269a5d543318ad73e7032632960", w=142, h=161, vw=141, vh=159, x=-1, y=0, die={ r="2d11a182fb8948aa91fa9000118eb9bf", w=147, h=171, s=1.1 } }
-		a[64] = { stand="a908b6976a9844aea9408a80ec9bdc6b", w=169, h=141, vw=166, vh=139, x=0, y=0, enter={ r="0a3e975eb04d4f83ab8864218defb04f", w=169, h=214, s=0.5 }, attack={ r="b5e4a508d0e842e1823c2a258d217737", w=169, h=214, s=0.5 }, die={ r="e65ef0b7866f498fb942ae749705fd97", w=169, h=197, s=0.5 } }
-		a[65] = { stand="8b20897f0de04e76a742460b6cbadb41", w=132, h=165, vw=120, vh=159, x=-2, y=0, turn_end={ r="bed77896b6914b368f9f41b47855ce17", w=184, h=170, s=1.6 }, attack={ r="2eb9f0c278734f558d87ac12159e09b5", w=255, h=212, s=1.6 }, die={ r="ef23a1eab16e4c56adcf4938e3378706", w=132, h=160, s=1.0 } }
-		a[66] = { stand="d3e7f21dd2a24d7497cfae67dd9fcd9d", w=128, h=128, vw=126, vh=126, x=-1, y=0, die={ r="1d93baa460404f62bbdc023a929aace8", w=148, h=128, s=0.8 } }
-		a[67] = { stand="e143037f957b41c0b18e66bbc4a436fb", w=151, h=175, vw=105, vh=105, x=0, y=-41, die={ r="e86f0ececc6b4287ac07ba06dc50f7a9", w=268, h=245, s=0.7 } }
-		a[68] = { stand="313597e842e0478683ed4637b039c0f2", w=154, h=141, vw=158, vh=135, x=-11, y=0, die={ r="f7a291f0d03a497e840bc0e500fda5f5", w=184, h=154, s=1.0 } }
-		a[69] = { stand="1e6cddcc821348abbad48e255f24bdb5", w=181, h=157, vw=176, vh=149, x=3, y=0, die={ r="3007c880a8d54c12a5df5d52dfe8a680", w=229, h=153, s=0.7 } }
-		a[70] = { stand="87eea551f4aa4a44a5c83d17717f1a08", w=163, h=141, vw=158, vh=137, x=2, y=0, die={ r="88be7b8b1d3c4db1b079be1892f3b338", w=206, h=138, s=0.7 } }
-		a[71] = { stand="5d5767f9d72e4a01b818ba858e1a6ec5", w=181, h=161, vw=176, vh=157, x=3, y=0, die={ r="ec830bb6a1ee47c1919eaf2dac035a15", w=229, h=173, s=0.7 } }
-		a[72] = { stand="0b6c2f6faccc44da980ce832ab636bf6", w=173, h=169, vw=174, vh=165, x=0, y=0, enter={ r="7731041d2d2d4d1daaef345c1c8d8ef5", w=184, h=200, s=1.6 }, attack={ r="3a3034172ea14fe0b5e636604e352306", w=184, h=196, s=1.6 }, die={ r="e1b4fc8f0f0f4991b13728ad30c40039", w=173, h=177, s=1.2 } }
-		a[73] = { stand="7557013792a942949cbdb669319e1995", w=158, h=150, vw=158, vh=145, x=-9, y=0, attack={ r="bee00dd9a504448bb7cec3583a956124", w=175, h=146, s=1.2 }, die={ r="ed818d0eb175474b964124462acc3c58", w=188, h=150, s=0.8 } }
-		a[74] = { stand="03865bd69ec24123a1f06107768bf3c4", w=115, h=100, vw=100, vh=100, x=0, y=0, die={ r="853793e6f8bf4538a2121d59c26a2d27", w=172, h=115, s=0.5 } }
-		a[75] = { stand="11190caf0f704ba981f9d2138f447ec6", w=110, h=119, vw=104, vh=115, x=1, y=0, die={ r="d51204bc65054225b422926729a21a33", w=136, h=85, s=0.5 } }
-		a[76] = { stand="6fb43d816def4db6ac7efba1cf2d0826", w=96, h=118, vw=86, vh=121, x=-1, y=2, die={ r="3d81139f6b3b4c6fb00946598056720d", w=110, h=132, s=0.6 } }
-		a[77] = { stand="b95f05df46124b3485d0a15bb79b10fb", w=177, h=143, vw=173, vh=138, x=-2, y=0, die={ r="bd1345f5ec4548c58e291b78f93c8ef4", w=205, h=143, s=0.6 } }
-		a[78] = { stand="f14f567b9c5149df941cc8929b344b7b", w=172, h=168, vw=169, vh=165, x=11, y=-6, die={ r="3deeebd6a3b44a8d93c60429420ee0e9", w=172, h=168, s=0.5 } }
-		a[79] = { stand="e035bb90c053401b88de2159dfa230eb", w=155, h=138, vw=149, vh=138, x=-1, y=0, turn_end={ r="c05453dd21fd4ed581d193930ab4c331", w=212, h=224, s=1.0 }, attack={ r="3dcd0dc63d2d491b9b8d39b3b9d0a214", w=155, h=144, s=0.6 }, die={ r="f430051f6fc34f2eb56fe5e62b346eac", w=184, h=167, s=0.9 } }
-		a[80] = { stand="e610d38361084636874bf267bd5cf8e9", w=142, h=170, vw=140, vh=165, x=-8, y=-6, enter={ r="6cf68c583b854c7eb9e8dad4fc559f9d", w=192, h=202, s=1.5 }, attack={ r="c4651cd917e34aea994797fb543cb968", w=180, h=192, s=1.6 }, die={ r="9369aa7f4dc84776843c2a20aab48d1d", w=173, h=235, s=0.8 } }
-		a[81] = { stand="3b46d293dceb4a1b9fec2e0316a608eb", w=174, h=136, vw=138, vh=132, x=-15, y=0, enter={ r="f7a9176cc3cd4609914dc19fa35d1387", w=620, h=484, s=1.6 }, attack={ r="fceaedfb68ee434aa7839a0987d8cf59", w=422, h=304, s=1.6 }, die={ r="c9f1ed5a870c4c5daa7e7ac02134d3b3", w=254, h=143, s=1.6 } }
-		a[82] = { stand="13d52b4932314eb4bb7f726f1ae8a31d", w=162, h=176, vw=148, vh=165, x=7, y=5, turn_end={ r="2ba50f7757094fa882afe0bea873c52a", w=162, h=176, s=1.2 }, attack={ r="2ba50f7757094fa882afe0bea873c52a", w=162, h=176, s=1.2 }, die={ r="7d6ece551cc5407b923b34ff11df9f39", w=162, h=176, s=0.5 } }
-		a[83] = { stand="fead7ba73f674186af7ea326ffad46ff", w=166, h=166, vw=162, vh=165, x=0, y=2, enter={ r="774a081dec4b4da2b854072335c3bdca", w=178, h=194, s=1.6 }, guard_death={ r="44e7daeaf1f348f681d2bfb34b069f78", w=166, h=178, s=1.6 }, attack={ r="4b6dab57fa75420dabb819a9e7cf2c63", w=182, h=206, s=1.6 }, die={ r="9fdacaf4318e4196847c5f5e99ffca9a", w=166, h=165, s=1.0 } }
+		a[41] = { stand="1a176a7afb114fe7aef2bc58ef2d945b", w=109, h=103, k=1.7098, vw=108, vh=99, x=-9, y=0, die={ r="9e74e807797d442f9c938ca64aa9f4cd", w=157, h=116 } }
+		a[42] = { stand="37f823d5d9ad4468a6502ba195317ac1", w=109, h=103, k=1.7098, vw=108, vh=99, x=-8, y=0, die={ r="1a9a5cc2eb0045bd96b57b3584555a96", w=109, h=103 } }
+		a[43] = { stand="1d71a3b269544d85a94f38feecdd2b89", w=109, h=116, k=1.7098, vw=108, vh=99, x=-8, y=0, die={ r="20f21e23d06f41a2b2f4e21030072436", w=109, h=103 } }
+		a[44] = { stand="51b23834194a400e93949577cd8923c0", w=100, h=93, k=1.792, vw=100, vh=93, x=-2, y=0, die={ r="794c42374301403d9b1367c64040daf5", w=100, h=100 } }
+		a[45] = { stand="28c7ecbe55564524965385b4715851f2", w=179, h=167, k=1.4932, vw=178, vh=164, x=-1, y=0, enter={ r="6b61a58e36da4df0bf547348ab5dc09b", w=179, h=191 }, kin_shield={ r="6b61a58e36da4df0bf547348ab5dc09b", w=179, h=191 }, attack={ r="0f95a638456b46c983d4744dc1cd67dd", w=179, h=191 }, die={ r="707bfd63b15d4839afb4dab416cbc0aa", w=179, h=209 } }
+		a[46] = { stand="e24531def0ec4687b2c5de2cfb32b02e", w=129, h=88, k=1.7017, vw=117, vh=83, x=-13, y=0, die={ r="4f9484478a60438290fe509bc967ee6d", w=109, h=116 } }
+		a[47] = { stand="e93e27480f1043ef8e51fa3b0906a4d9", w=93, h=93, k=1.7963, vw=97, vh=77, x=-2, y=0, die={ r="5fddbc2a267f463cb513cdd4d0b6b88d", w=137, h=129 } }
+		a[48] = { stand="7d41f2c766b14413a86acb69e8bd3bd8", w=127, h=91, k=1.7576, vw=112, vh=86, x=-12, y=0, die={ r="9b4a7dd8fa554cef92d679d4b508b940", w=232, h=239 } }
+		a[49] = { stand="7e2d2f474de84b08ae24a7986ae05a37", w=129, h=88, k=1.7017, vw=117, vh=83, x=-16, y=0, die={ r="d3b48719a2f743d9a6c1118257ce7b61", w=225, h=231 } }
+		a[50] = { stand="d249396d54f84cfc9c603c66a1700e9a", w=182, h=169, k=1.6232, vw=125, vh=96, x=-20, y=11, die={ r="8cc6eac7d6c046c4adf3438e16951bdb", w=227, h=266 } }
+		a[51] = { stand="19d2dc93796d49979b943b3843ea9209", w=127, h=91, k=1.7576, vw=112, vh=86, x=-11, y=0, die={ r="e9f6e51fb84d4c9dacbcfda7f7b054c1", w=112, h=120 } }
+		a[52] = { stand="98524ee42013490ba84befead355dcd8", w=211, h=167, k=0.995, vw=200, vh=162, x=-14, y=-12, die={ r="a9f3816ded5e49eea3c31a639cd390c4", w=263, h=279 } }
+		a[53] = { stand="6401ef4c5ccb4269a5c97831fa8fd329", w=203, h=129, k=0.9223, vw=190, vh=131, x=-28, y=0, enter={ r="bf6150842fff4f4aa0f3e8e97b574e59", w=148, h=258 }, attack={ r="763ee1a40786483f9671435c1a8e8537", w=188, h=229 }, die={ r="193c446258954f9cb7dfddab7b498bd8", w=229, h=236 } }
+		a[54] = { stand="96af297ca7ff4bbc9fc58849ac3ba473", w=248, h=179, k=0.4773, vw=200, vh=151, x=-22, y=0, enter={ r="ddb335efe70f408ab0ec6c6f19c3282a", w=347, h=296 }, turn_end={ r="22953ddb704e442f8b9e9d5c6419b78f", w=491, h=284 }, attack={ r="5126d2297418481894fc9f22456559c4", w=338, h=321 }, die={ r="b9b432c7eee741c4b21890f7c8f670d3", w=481, h=344 } }
+		a[55] = { stand="ca9fd4116b62417caebde864c675e026", w=92, h=76, k=2.099, vw=86, vh=76, x=-1, y=-23, die={ r="bbc60f21a38a447e886b90c29d773949", w=118, h=101 } }
+		a[56] = { stand="c86800e208dc4de4a8cf71b51778a2fb", w=88, h=115, k=1.6851, vw=83, vh=101, x=1, y=0, die={ r="3a426a5dd5c0474fa95a83778ce87da7", w=108, h=67 } }
+		a[57] = { stand="0ac80dbfd4e54d908caa008988b035e8", w=117, h=103, k=1.7227, vw=112, vh=98, x=1, y=0, die={ r="9f7f1c603522422984c1e4cf633101a2", w=152, h=124 } }
+		a[58] = { stand="0ae47d738f124c168b67cd52a3f67733", w=116, h=103, k=1.7098, vw=111, vh=99, x=1, y=0, die={ r="c5e86188a3f2487b9a539e459acea8f4", w=150, h=123 } }
+		a[59] = { stand="15e7b98cec434b269c09e97f550921c3", w=122, h=101, k=1.6912, vw=118, vh=98, x=0, y=-27, die={ r="e8b502ac4eb14d348eaf516273761e8b", w=142, h=149 } }
+		a[60] = { stand="0f7660bf15a14a379657c4f35fe10fd0", w=121, h=127, k=1.4434, vw=118, vh=124, x=29, y=0, die={ r="9b6c189cca0c4204a7a4ac6e9463ecb0", w=121, h=127 } }
+		a[61] = { stand="8ac51c60a35d49b9a0940f41742556ea", w=117, h=134, k=1.3957, vw=114, vh=130, x=28, y=0, die={ r="44ccd8fa7ee547e8b1c2445c589b63dc", w=117, h=134 } }
+		a[62] = { stand="d11188e012d547ae9b73bbbbd406d47f", w=113, h=181, k=1.2248, vw=89, vh=154, x=-12, y=0, die={ r="409c5cc702e5427b9791636cdbcb03db", w=127, h=196 } }
+		a[63] = { stand="ed882269a5d543318ad73e7032632960", w=143, h=162, k=1.1928, vw=142, vh=160, x=-1, y=0, die={ r="2d11a182fb8948aa91fa9000118eb9bf", w=148, h=172 } }
+		a[64] = { stand="a908b6976a9844aea9408a80ec9bdc6b", w=195, h=162, k=1.6212, vw=191, vh=161, x=0, y=0, enter={ r="0a3e975eb04d4f83ab8864218defb04f", w=195, h=246 }, attack={ r="b5e4a508d0e842e1823c2a258d217737", w=195, h=246 }, die={ r="e65ef0b7866f498fb942ae749705fd97", w=195, h=227 } }
+		a[65] = { stand="8b20897f0de04e76a742460b6cbadb41", w=133, h=166, k=1.189, vw=121, vh=161, x=-2, y=0, turn_end={ r="bed77896b6914b368f9f41b47855ce17", w=185, h=171 }, attack={ r="2eb9f0c278734f558d87ac12159e09b5", w=257, h=214 }, die={ r="ef23a1eab16e4c56adcf4938e3378706", w=133, h=162 } }
+		a[66] = { stand="d3e7f21dd2a24d7497cfae67dd9fcd9d", w=116, h=116, k=1.5309, vw=115, vh=115, x=-1, y=0, die={ r="1d93baa460404f62bbdc023a929aace8", w=135, h=116 } }
+		a[67] = { stand="e143037f957b41c0b18e66bbc4a436fb", w=109, h=126, k=2.099, vw=76, vh=76, x=0, y=-29, die={ r="e86f0ececc6b4287ac07ba06dc50f7a9", w=193, h=176 } }
+		a[68] = { stand="313597e842e0478683ed4637b039c0f2", w=168, h=154, k=1.1636, vw=172, vh=147, x=-12, y=0, die={ r="f7a291f0d03a497e840bc0e500fda5f5", w=200, h=168 } }
+		a[69] = { stand="1e6cddcc821348abbad48e255f24bdb5", w=205, h=178, k=1.1404, vw=200, vh=169, x=3, y=0, die={ r="3007c880a8d54c12a5df5d52dfe8a680", w=260, h=173 } }
+		a[70] = { stand="87eea551f4aa4a44a5c83d17717f1a08", w=194, h=168, k=1.0764, vw=188, vh=163, x=3, y=0, die={ r="88be7b8b1d3c4db1b079be1892f3b338", w=245, h=164 } }
+		a[71] = { stand="5d5767f9d72e4a01b818ba858e1a6ec5", w=201, h=179, k=1.1173, vw=196, vh=174, x=3, y=0, die={ r="ec830bb6a1ee47c1919eaf2dac035a15", w=255, h=192 } }
+		a[72] = { stand="0b6c2f6faccc44da980ce832ab636bf6", w=193, h=189, k=1.0714, vw=194, vh=184, x=1, y=0, enter={ r="7731041d2d2d4d1daaef345c1c8d8ef5", w=206, h=223 }, attack={ r="3a3034172ea14fe0b5e636604e352306", w=206, h=219 }, die={ r="e1b4fc8f0f0f4991b13728ad30c40039", w=193, h=197 } }
+		a[73] = { stand="7557013792a942949cbdb669319e1995", w=170, h=161, k=1.1155, vw=170, vh=155, x=-10, y=0, attack={ r="bee00dd9a504448bb7cec3583a956124", w=187, h=156 }, die={ r="ed818d0eb175474b964124462acc3c58", w=201, h=161 } }
+		a[74] = { stand="03865bd69ec24123a1f06107768bf3c4", w=75, h=65, k=2.3386, vw=65, vh=65, x=0, y=0, die={ r="853793e6f8bf4538a2121d59c26a2d27", w=112, h=75 } }
+		a[75] = { stand="11190caf0f704ba981f9d2138f447ec6", w=92, h=99, k=1.7632, vw=86, vh=95, x=1, y=0, die={ r="d51204bc65054225b422926729a21a33", w=113, h=71 } }
+		a[76] = { stand="6fb43d816def4db6ac7efba1cf2d0826", w=84, h=104, k=1.6174, vw=76, vh=107, x=-1, y=2, die={ r="3d81139f6b3b4c6fb00946598056720d", w=97, h=116 } }
+		a[77] = { stand="b95f05df46124b3485d0a15bb79b10fb", w=166, h=134, k=1.3365, vw=162, vh=130, x=-2, y=0, die={ r="bd1345f5ec4548c58e291b78f93c8ef4", w=192, h=134 } }
+		a[78] = { stand="f14f567b9c5149df941cc8929b344b7b", w=183, h=178, k=1.1143, vw=179, vh=175, x=12, y=-7, die={ r="3deeebd6a3b44a8d93c60429420ee0e9", w=183, h=178 } }
+		a[79] = { stand="e035bb90c053401b88de2159dfa230eb", w=149, h=132, k=1.3767, vw=143, vh=132, x=-1, y=0, turn_end={ r="c05453dd21fd4ed581d193930ab4c331", w=204, h=215 }, attack={ r="3dcd0dc63d2d491b9b8d39b3b9d0a214", w=149, h=138 }, die={ r="f430051f6fc34f2eb56fe5e62b346eac", w=176, h=160 } }
+		a[80] = { stand="e610d38361084636874bf267bd5cf8e9", w=165, h=198, k=0.6982, vw=163, vh=192, x=-9, y=-7, enter={ r="6cf68c583b854c7eb9e8dad4fc559f9d", w=223, h=235 }, attack={ r="c4651cd917e34aea994797fb543cb968", w=209, h=223 }, die={ r="9369aa7f4dc84776843c2a20aab48d1d", w=201, h=274 } }
+		a[81] = { stand="3b46d293dceb4a1b9fec2e0316a608eb", w=187, h=147, k=1.6683, vw=148, vh=142, x=-16, y=0, enter={ r="f7a9176cc3cd4609914dc19fa35d1387", w=667, h=521 }, attack={ r="fceaedfb68ee434aa7839a0987d8cf59", w=454, h=327 }, die={ r="c9f1ed5a870c4c5daa7e7ac02134d3b3", w=274, h=153 } }
+		a[82] = { stand="df51ce9f8d634a078f5128fe59c165ce", w=179, h=197, k=0.8972, vw=176, vh=192, x=-1, y=97 }
+		a[83] = { stand="fead7ba73f674186af7ea326ffad46ff", w=193, h=193, k=0.4987, vw=189, vh=192, x=0, y=2, enter={ r="774a081dec4b4da2b854072335c3bdca", w=207, h=225 }, guard_death={ r="44e7daeaf1f348f681d2bfb34b069f78", w=193, h=207 }, attack={ r="4b6dab57fa75420dabb819a9e7cf2c63", w=211, h=239 }, die={ r="9fdacaf4318e4196847c5f5e99ffca9a", w=193, h=192 } }
 		a[84] = { icon="a4cbb59314fd4bff89db8ea4f0148fe3", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[85] = { icon="fa01846fb32049d893661d84c7a3ce14", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[86] = { icon="f51e31fbe26e488598b567650d921ebb", iw=32, ih=32, ix=0.0, iy=0.0 }
@@ -290,17 +306,17 @@ script CardData extends Logic
 		a[96] = { icon="46b22e703399431d9ab0987233cac868", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[97] = { icon="b2c8721009e24a088730ec6aeb495553", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[100] = { icon="3b778fe9d0b64a52a038b1c72cb58454", iw=32, ih=32, ix=0.0, iy=-1.0 }
-		a[101] = { stand="a95cfed2c8fe4d2cb64cbb62db051f92", w=129, h=121, vw=127, vh=117, x=-9, y=0, die={ r="dddbe2f162184ec89add7440da56eb75", w=129, h=121, s=0.5 } }
-		a[102] = { stand="8694d91526334f22b26d0ed3be75a6c1", w=162, h=117, vw=146, vh=112, x=-15, y=0, die={ r="87bdea59bedb4da6af43783dbf4d4141", w=144, h=153, s=0.5 } }
-		a[103] = { stand="313597e842e0478683ed4637b039c0f2", w=171, h=157, vw=176, vh=150, x=-12, y=0, die={ r="f7a291f0d03a497e840bc0e500fda5f5", w=205, h=171, s=1.0 } }
-		a[104] = { stand="c6c8e01a08064154ba133b4293bcd3a8", w=124, h=137, vw=99, vh=149, x=50, y=-120, die={ r="26acf38a5fbc468c9a633e47dbd8afba", w=187, h=213, s=1.6 } }
-		a[107] = { stand="eaee85aad30d456183e34151ca071402", w=173, h=167, vw=172, vh=165, x=23, y=-7, turn_end={ r="dc142f90f17a418bbab16db355f192d9", w=192, h=167, s=1.6 }, attack={ r="02f1d02693b44e79926db6bcab09ad70", w=284, h=204, s=1.6 }, die={ r="7d488315008f45bb9e18c62990f91f5a", w=173, h=167, s=1.6 } }
-		a[108] = { stand="8f2525b1e37a4dfeac104f6c1f994fd2", w=173, h=167, vw=172, vh=165, x=-24, y=-7, turn_end={ r="275355d0e4784cd8b9f1950b21f99c08", w=198, h=167, s=1.6 }, attack={ r="654e566e94f44542853da4f10029e400", w=297, h=247, s=1.6 }, die={ r="c5061ac3f5fb405a863613b924ceb68f", w=173, h=167, s=1.6 } }
-		a[109] = { stand="e9172b93bf604ac9b603b99f022707b8", w=148, h=172, vw=124, vh=148, x=1, y=2, attack={ r="145b85122156470d958c91ff4140ea10", w=249, h=231, s=1.2 }, die={ r="daa8be3717c64a4f8dc9146acde2a657", w=228, h=215, s=1.4 } }
-		a[98] = { stand="76bf5ac6235b4cc0b61d105d8e9a46c5", w=254, h=254, vw=153, vh=165, x=-9, y=-14, turn_end={ r="7e8919b0736e48669f1e5c473c7c88b3", w=262, h=262, s=1.6 }, attack={ r="d369504c89f147a6b79e8d80802d8a69", w=736, h=402, s=1.6 }, die={ r="bbf7bd9bf1aa452bb19abe1868f5bb27", w=423, h=588, s=1.6 } }
-		a[99] = { stand="39136d56de8b46f285b31fcf8ce97c09", w=283, h=288, vw=176, vh=145, x=-70, y=-281, enter={ r="c1e6c373b439445d9fe69f163a7864b1", w=595, h=524, s=1.6 }, turn_end={ r="a1d5bae403c14f6681a3ecbd718407a2", w=529, h=425, s=1.6 }, die={ r="38272913aaf840d497e60e3002ed7e2a", w=605, h=676, s=1.6 } }
-		a[125] = { stand="c097193e365b47068d0b76f36090d5eb", w=177, h=152, vw=176, vh=146, x=4, y=-30, turn_end={ r="9672c9a176af4302a5e8040b9d1c9218", w=284, h=189, s=1.6 }, attack={ r="9672c9a176af4302a5e8040b9d1c9218", w=284, h=189, s=1.6 }, regen={ r="9755fd27dfd84b1581caf90b5d07b112", w=292, h=292, s=0.6 }, die={ r="80b9b6acd9914b0dbd3d5a5b8fc8245d", w=218, h=309, s=0.6 } }
-		a[126] = { stand="58b437598f4a4206a0dfeb19c044b2aa", w=122, h=176, vw=108, vh=165, x=-1, y=-10, turn_end={ r="64658cc8a2b54c3bb023593d90a08c7c", w=352, h=197, s=1.6 }, attack={ r="64658cc8a2b54c3bb023593d90a08c7c", w=352, h=197, s=1.6 }, regen={ r="46198aa7dd8245b59ea37305c57df9f0", w=149, h=176, s=1.0 }, die={ r="f5a1e8e491904f24b13a6381ca860b2a", w=108, h=230, s=0.8 } }
+		a[101] = { stand="a95cfed2c8fe4d2cb64cbb62db051f92", w=109, h=103, k=1.7098, vw=108, vh=99, x=-8, y=0, die={ r="dddbe2f162184ec89add7440da56eb75", w=109, h=103 } }
+		a[102] = { stand="8694d91526334f22b26d0ed3be75a6c1", w=126, h=91, k=1.7459, vw=113, vh=87, x=-11, y=0, die={ r="87bdea59bedb4da6af43783dbf4d4141", w=112, h=119 } }
+		a[103] = { stand="313597e842e0478683ed4637b039c0f2", w=176, h=162, k=1.2248, vw=181, vh=154, x=-12, y=0, die={ r="f7a291f0d03a497e840bc0e500fda5f5", w=211, h=176 } }
+		a[104] = { stand="c6c8e01a08064154ba133b4293bcd3a8", w=152, h=168, k=0.8071, vw=122, vh=182, x=61, y=-148, die={ r="26acf38a5fbc468c9a633e47dbd8afba", w=229, h=261 } }
+		a[107] = { stand="eaee85aad30d456183e34151ca071402", w=201, h=195, k=0.4305, vw=200, vh=192, x=27, y=-8, turn_end={ r="dc142f90f17a418bbab16db355f192d9", w=224, h=195 }, attack={ r="02f1d02693b44e79926db6bcab09ad70", w=331, h=238 }, die={ r="7d488315008f45bb9e18c62990f91f5a", w=201, h=195 } }
+		a[108] = { stand="8f2525b1e37a4dfeac104f6c1f994fd2", w=201, h=195, k=0.4305, vw=200, vh=192, x=-28, y=-8, turn_end={ r="275355d0e4784cd8b9f1950b21f99c08", w=231, h=195 }, attack={ r="654e566e94f44542853da4f10029e400", w=346, h=288 }, die={ r="c5061ac3f5fb405a863613b924ceb68f", w=201, h=195 } }
+		a[109] = { stand="e9172b93bf604ac9b603b99f022707b8", w=181, h=212, k=0.9451, vw=152, vh=182, x=1, y=2, attack={ r="145b85122156470d958c91ff4140ea10", w=306, h=284 }, die={ r="daa8be3717c64a4f8dc9146acde2a657", w=280, h=265 } }
+		a[98] = { stand="76bf5ac6235b4cc0b61d105d8e9a46c5", w=295, h=295, k=1.1707, vw=178, vh=192, x=-11, y=-16, turn_end={ r="7e8919b0736e48669f1e5c473c7c88b3", w=304, h=304 }, attack={ r="d369504c89f147a6b79e8d80802d8a69", w=857, h=468 }, die={ r="bbf7bd9bf1aa452bb19abe1868f5bb27", w=492, h=684 } }
+		a[99] = { stand="39136d56de8b46f285b31fcf8ce97c09", w=322, h=328, k=1.3423, vw=200, vh=165, x=-80, y=-319, enter={ r="c1e6c373b439445d9fe69f163a7864b1", w=677, h=596 }, turn_end={ r="a1d5bae403c14f6681a3ecbd718407a2", w=601, h=483 }, die={ r="38272913aaf840d497e60e3002ed7e2a", w=687, h=768 } }
+		a[125] = { stand="c097193e365b47068d0b76f36090d5eb", w=198, h=170, k=1.1518, vw=197, vh=164, x=4, y=-33, turn_end={ r="9672c9a176af4302a5e8040b9d1c9218", w=318, h=212 }, attack={ r="9672c9a176af4302a5e8040b9d1c9218", w=318, h=212 }, regen={ r="9755fd27dfd84b1581caf90b5d07b112", w=327, h=327 }, die={ r="80b9b6acd9914b0dbd3d5a5b8fc8245d", w=244, h=346 } }
+		a[126] = { stand="58b437598f4a4206a0dfeb19c044b2aa", w=142, h=205, k=0.8688, vw=126, vh=192, x=-1, y=-12, turn_end={ r="64658cc8a2b54c3bb023593d90a08c7c", w=410, h=229 }, attack={ r="64658cc8a2b54c3bb023593d90a08c7c", w=410, h=229 }, regen={ r="46198aa7dd8245b59ea37305c57df9f0", w=174, h=205 }, die={ r="f5a1e8e491904f24b13a6381ca860b2a", w=125, h=268 } }
 		a[110] = { icon="b10fbed8848f49f685863e595d0909f8", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[111] = { icon="eaf484bba47e4fdb8f55d13d86faf46a", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[112] = { icon="7ff10839eb5046eebb9cffc8f8828cfc", iw=32, ih=32, ix=0.0, iy=0.0 }
@@ -321,28 +337,225 @@ script CardData extends Logic
 		a[129] = { icon="8314aec201764329abfc73d03c9a0dc7", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[130] = { icon="c31c1e37cf2a423d90d8883a81c293f9", iw=32, ih=32, ix=0.0, iy=0.0 }
 		a[131] = { icon="2f3fc8c5648340018ca19dbd11e613b8", iw=76, ih=92, ix=45.0, iy=0.0 }
-		a[132] = { stand="3bfb2555ba514373b5582813fb984c27", icon="119ef859193f440abf2999f7e2f9ca7b", w=214, h=191, vw=176, vh=161, x=13, y=0, front={ r="15b4d968affb48689dd644a48480b0b3", w=238, h=224, s=1 }, lv={ x=28, y=166 } }
+		a[132] = { stand="3bfb2555ba514373b5582813fb984c27", icon="119ef859193f440abf2999f7e2f9ca7b", w=217, h=193, k=1.1778, vw=178, vh=163, x=14, y=0, front={ r="15b4d968affb48689dd644a48480b0b3", w=240, h=226 }, lv={ x=28, y=167 } }
 		a[133] = { icon="358fb90997e84243992bdba43cbf333d", iw=40, ih=40, ix=2.0, iy=3.0 }
 		a[134] = { icon="20bbfbc014d8401f9b7c2acff4e2b1e1", iw=36, ih=32, ix=0.0, iy=1.0 }
 		a[135] = { icon="911a2a59ed9f4f92a7e9906a0c1712e7", iw=260, ih=200, ix=0.0, iy=0.0 }
 		a[136] = { icon="301b843fc7b64332bbc2347db41a623d", iw=36, ih=36, ix=3.0, iy=0.0 }
 		a[137] = { icon="2b7cbf9b74b247408b92e85b20b94996", iw=36, ih=32, ix=2.0, iy=-1.0 }
-		a[138] = { stand="2f83e6880da64d348325a94077306de5", w=163, h=157, vw=124, vh=118, x=-3, y=15 }
-		a[139] = { stand="1b9a15eb728c425c824fdf43b0423165", w=85, h=127, vw=83, vh=124, x=1, y=0 }
-		a[140] = { stand="0b4f4cd372864dcd8c3bc44471d38530", w=145, h=140, vw=141, vh=137, x=8, y=0 }
+		a[138] = { stand="2f83e6880da64d348325a94077306de5", w=161, h=155, k=1.3852, vw=122, vh=116, x=-3, y=15 }
+		a[139] = { stand="1b9a15eb728c425c824fdf43b0423165", w=76, h=114, k=1.577, vw=74, vh=110, x=1, y=0 }
+		a[140] = { stand="0b4f4cd372864dcd8c3bc44471d38530", w=146, h=140, k=1.4587, vw=141, vh=137, x=8, y=0 }
 		a[141] = { icon="6e238932a4ee406790537130e7835550", iw=136, ih=92, ix=77.0, iy=0.0 }
-		a[142] = { stand="aa5b0f75205a4026964c92e692123f88", w=85, h=148, vw=85, vh=148, x=3, y=-6, die={ r="343ab035be74466fbc91c17f3032058c", w=97, h=160, s=1.0 } }
-		a[143] = { stand="5720eb7a77af41358d922bd2309c46e3", w=73, h=133, vw=73, vh=133, x=-2, y=0 }
-		a[144] = { stand="cbf4102c85be4ed98ac4d9a381bcdd5a", w=118, h=168, vw=116, vh=165, x=-2, y=0, attack={ r="992f9d470255469ca5bbe69d9551f790", w=231, h=252, s=0.9 }, die={ r="c1fc107486d346389713281392ab54b5", w=118, h=256, s=0.5 } }
-		a[145] = { stand="48dbd76df3fe4ba5a3c1d2ae18a6fc49", w=132, h=116, vw=130, vh=116, x=-1, y=2, die={ r="facc93ada5074221a4661f20d34c101b", w=149, h=174, s=0.5 } }
-		a[146] = { stand="b74ec5943cfe4b678ef9731f32bb7591", w=122, h=134, vw=118, vh=133, x=-7, y=2, enter={ r="16e8ea483c0b45a5bc8bc96c60bdaf4f", w=672, h=592, s=1.6 } }
-		a[147] = { stand="dcd9739827144c5082af243f409f508f", w=98, h=131, vw=98, vh=128, x=-2, y=0 }
-		a[148] = { stand="18b0e4c9b71643c4853713d4ba717133", w=142, h=168, vw=136, vh=165, x=8, y=29, enter={ r="1706551ef5164ae7a07a757d087861bf", w=137, h=168, s=1.3 }, kin_death={ r="4a15d5d816f94ee1bfd4c1d6bad283c8", w=142, h=168, s=1.2 } }
-		a[149] = { stand="73ce3620378b471a819c734757a0746a", w=130, h=136, vw=130, vh=132, x=6, y=-2, die={ r="5084aadb533640d6b8dce3b146553ba2", w=130, h=136, s=0.8 } }
-		a[150] = { stand="52fc9a75b6174bfa96af66c49dbb3369", w=118, h=118, vw=115, vh=115, x=-12, y=0, die={ r="9cad6e1fa5b04a078d2876e3a0481b40", w=112, h=94, s=0.5 } }
-		a[151] = { stand="a2dc6411ae4a40bc8ddbee6cb0d6ac0f", w=96, h=138, vw=92, vh=134, x=4, y=0, attack={ r="146608164afa41029eec37f4bca39d54", w=126, h=151, s=1.0 }, die={ r="9763a6106a3b4e1aba9b59e94206d875", w=114, h=138, s=1.1 } }
-		a[152] = { stand="f7be8b50fd7743eb92b1235ab68ab3f0", w=125, h=166, vw=104, vh=165, x=10, y=0, enter={ r="681d4068577d4610945b63da43f48b9f", w=155, h=175, s=1.3 }, attack={ r="95b69d3223ce4a6c86e45a0557e6d392", w=158, h=180, s=1.2 }, die={ r="5cd0f6ea2253494ca18d1bfd1cf62192", w=161, h=166, s=1.1 } }
+		a[142] = { stand="aa5b0f75205a4026964c92e692123f88", w=97, h=168, k=1.05, vw=97, vh=168, x=3, y=-7, die={ r="343ab035be74466fbc91c17f3032058c", w=109, h=181 } }
+		a[143] = { stand="5720eb7a77af41358d922bd2309c46e3", w=69, h=126, k=1.4292, vw=69, vh=126, x=-1, y=0 }
+		a[144] = { stand="cbf4102c85be4ed98ac4d9a381bcdd5a", w=125, h=178, k=1.1143, vw=123, vh=175, x=-2, y=0, attack={ r="992f9d470255469ca5bbe69d9551f790", w=245, h=267 }, die={ r="c1fc107486d346389713281392ab54b5", w=125, h=272 } }
+		a[145] = { stand="48dbd76df3fe4ba5a3c1d2ae18a6fc49", w=111, h=97, k=1.7358, vw=109, vh=97, x=-1, y=2, die={ r="facc93ada5074221a4661f20d34c101b", w=125, h=146 } }
+		a[146] = { stand="b74ec5943cfe4b678ef9731f32bb7591", w=115, h=126, k=1.4363, vw=111, vh=125, x=-6, y=1, enter={ r="16e8ea483c0b45a5bc8bc96c60bdaf4f", w=632, h=557 } }
+		a[147] = { stand="dcd9739827144c5082af243f409f508f", w=90, h=120, k=1.5053, vw=90, vh=117, x=-2, y=0 }
+		a[148] = { stand="18b0e4c9b71643c4853713d4ba717133", w=146, h=173, k=1.1396, vw=140, vh=170, x=9, y=30, enter={ r="1706551ef5164ae7a07a757d087861bf", w=141, h=173 }, kin_death={ r="4a15d5d816f94ee1bfd4c1d6bad283c8", w=146, h=173 } }
+		a[149] = { stand="73ce3620378b471a819c734757a0746a", w=122, h=128, k=1.4507, vw=122, vh=123, x=6, y=-1, die={ r="5084aadb533640d6b8dce3b146553ba2", w=122, h=128 } }
+		a[150] = { stand="52fc9a75b6174bfa96af66c49dbb3369", w=114, h=114, k=1.43, vw=112, vh=112, x=-11, y=0, die={ r="9cad6e1fa5b04a078d2876e3a0481b40", w=109, h=92 } }
+		a[151] = { stand="a2dc6411ae4a40bc8ddbee6cb0d6ac0f", w=91, h=131, k=1.4223, vw=87, vh=127, x=4, y=0, attack={ r="146608164afa41029eec37f4bca39d54", w=119, h=142 }, die={ r="9763a6106a3b4e1aba9b59e94206d875", w=108, h=131 } }
+		a[152] = { stand="f7be8b50fd7743eb92b1235ab68ab3f0", w=146, h=194, k=0.7934, vw=121, vh=192, x=12, y=0, enter={ r="681d4068577d4610945b63da43f48b9f", w=181, h=203 }, attack={ r="95b69d3223ce4a6c86e45a0557e6d392", w=184, h=209 }, die={ r="5cd0f6ea2253494ca18d1bfd1cf62192", w=187, h=194 } }
+		a[153] = { icon="048156058a604d7aabb2c53c50d1de39", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[154] = { icon="636bcace53134bc0bdff781f5aab816f", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[155] = { icon="77db241e6efb4ce9aebc1b2c19fd4e74", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[156] = { icon="1a484cc949e74b119411417422b51cfa", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[157] = { icon="62a600d99ab34cf78429665facb3e690", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[158] = { icon="1000b1d21b054d86b73e6ab6d46d1901", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[159] = { icon="b24d5b34754c4bb9a45865c4bde0dde4", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[160] = { icon="dd44d6f18faa4f8da7e5b18ad2f19dd8", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[161] = { icon="26e39436667d499aac9e6c3a22368d05", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[162] = { icon="9d9ad419fec64c478954a5c5567be95f", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[167] = { icon="2f7d59f5d91c41a18713732ab2003b04", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[163] = { icon="acedd37044c746c5b932cc61c4359de4", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[164] = { icon="355f4ea810e94b76bc42b8a8b36c11b3", iw=32, ih=32, ix=0.0, iy=0.0 }
+		a[165] = { stand="950a63c5a5d5417a9db42b3d02e9076a", w=290, h=244, k=0.6713, vw=205, vh=192, x=-22, y=15, turn_end={ r="384d904863334fe3a4b78a6eca37411d", w=371, h=242 }, attack={ r="384d904863334fe3a4b78a6eca37411d", w=371, h=242 }, regen={ r="8bace70a4bd84e3aa5a327f06101078c", w=285, h=244 }, die={ r="9085dc229e6f4a179680f472f9d3262f", w=290, h=244 } }
+		a[166] = { stand="9477ce8c0a0e4122b52b1fc79c399f38", w=142, h=205, k=0.8688, vw=126, vh=192, x=-1, y=-12, turn_end={ r="361db1ebc847407d8e1ea942bdf20a61", w=410, h=229 }, attack={ r="361db1ebc847407d8e1ea942bdf20a61", w=410, h=229 }, regen={ r="f427e7e1df1b4fba80fcb12ccdd411c9", w=174, h=205 }, die={ r="ba3ae08e38054866970604dca51a8dbd", w=125, h=261 } }
 		return a
+	end
+
+	@HideFromInspector
+	property any looks = nil
+
+	method table Looks()
+		-- 카드 번호로 찾는 카드 겉모습. 없는 카드는 CardBattleUI.Look 이 어림한다
+		if self.looks == nil then
+			self.looks = self:BuildLooks()
+		end
+		return self.looks
+	end
+
+	method table BuildLooks()
+		-- 원본: game/cards.json
+		local l = { bg = { ["버섯"]="9095a2b6497b4d81961aa4475c917c2b", ["슬라임"]="56f4e109f2aa4753a10f2b6efbe3b1f3", ["언데드"]="5daa2b4312cf4d3ab0555661027a45d3", ["골렘"]="3ddd10d700a84e3c8cd669e67fe8e9d9", ["무종족"]="00d07f19248d467c92b83626022d914c", ["모두"]="b3f92084abe34ca090e635684d8a4e9a", ["전사"]="e1b538f264a64c8788920c4484cb3357", ["마법사"]="07b84d1c05ff455d826c8f544cf28218", ["궁수"]="68e2350c36424443bc4bfca577b77015", ["도적"]="5daa2b4312cf4d3ab0555661027a45d3", ["해적"]="15813bef3b5f4f3cbb530361e7be5cbf", ["공용"]="52e80a2e9fe34b86b94fc3fa1bb5f420" } }
+		l[1] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="2d4e2f4ae33e48ff9cf2dd0cf7e9cf16", px=39.6, py=0.0, w=88.0, h=61.6, x=21.3, y=-38.2 } }
+		l[2] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="2f40053ed63e4b64938c8d9ed1837f89", px=35.2, py=0.0, w=79.2, h=79.2, x=19.1, y=-29.4 } }
+		l[3] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="f75755c2e8c84f64bda5f918b4a72c81", px=35.2, py=0.0, w=79.2, h=79.2, x=19.1, y=-29.4 } }
+		l[4] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="f56c99756461437d9c2bfda85fd4093b", px=68.2, py=0.0, w=140.8, h=114.4, x=20.2, y=-11.8 } }
+		l[5] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=74, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="910c8166f3d943e483ca53dd23df3aa2", px=39.6, py=0.0, w=79.2, h=79.2, x=18.0, y=-11.4 } }
+		l[6] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=74, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="1b173faff1f3476c8765f6552711a025", px=55.2, py=0.0, w=144.4, h=110.4, x=21.2, y=4.2 } }
+		l[7] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=74, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="fffc03b579b84135819b1a241f6e8370", px=59.4, py=0.0, w=123.2, h=114.4, x=18.0, y=6.2 } }
+		l[8] = { bg="00d07f19248d467c92b83626022d914c", panel=93, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="8f4b941b437e456daf4525e510941bea", px=69.0, py=0.0, w=138.0, h=81.2, x=18.0, y=8.6 } }
+		l[9] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="51dc48d925e74fd48263535e38764532", px=68.2, py=0.0, w=140.8, h=114.4, x=20.2, y=-11.8 } }
+		l[10] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=74, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="aa8768833fa74140ad9d9ccca8dfa0e8", px=59.4, py=0.0, w=123.2, h=114.4, x=18.0, y=6.2 } }
+		l[11] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="addb504c9e394b7f9148d60edbd7e6dd", px=68.0, py=0.0, w=139.9, h=93.3, x=19.0, y=-22.4 } }
+		l[12] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=93, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="ca3a6ed536d24949b79d3f7b430cb82a", px=59.1, py=0.0, w=140.2, h=131.4, x=19.1, y=33.7 } }
+		l[13] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="d2e6e54aa85d4031b7a0bdcb13c8174b", px=65.3, py=0.0, w=141.7, h=119.4, x=19.9, y=8.7 } }
+		l[14] = { bg="00d07f19248d467c92b83626022d914c", panel=93, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="95ee32092238462dbdbe65591979bf18", px=69.0, py=0.0, w=138.0, h=105.5, x=18.0, y=20.8 } }
+		l[15] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="759e69bf58dc43ad9defed90b48b9048", px=67.0, py=0.0, w=138.0, h=97.4, x=18.0, y=-20.3 } }
+		l[16] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=93, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="60c9ae060266479f904ba63fff1eb959", px=56.6, py=0.0, w=116.8, h=138.6, x=19.8, y=37.3 } }
+		l[17] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="31dbddb214a74d16b18c4277ff054298", px=68.2, py=0.0, w=140.8, h=158.4, x=20.2, y=28.2 } }
+		l[18] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="9534ffb2437746db81be96c23182b1b0", px=68.3, py=1.4, w=142.3, h=74.0, x=20.1, y=-32.0 } }
+		l[19] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="650056d26c51405ca0dc9effcd1510da", px=68.3, py=1.4, w=142.3, h=74.0, x=20.1, y=-32.0 } }
+		l[20] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=74, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="2e477c29e6f6411ead7d0462a50f52df", px=71.0, py=0.0, w=138.8, h=123.0, x=18.4, y=10.5 } }
+		l[21] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="fb9b6549e92a4d4c9458b528e85f2020", px=68.3, py=1.4, w=142.3, h=74.0, x=20.1, y=-14.0 } }
+		l[22] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯 · 언데드", textSize=16, nameSize=20, shade=0, art={ image="3543aafac8824087ae7d8170e474ed81", px=59.1, py=0.0, w=140.2, h=131.4, x=19.1, y=-3.3 } }
+		l[23] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="29c9924e3de948c59cdc1036711c1c40", px=68.5, py=1.1, w=141.2, h=89.9, x=19.6, y=-24.1 } }
+		l[24] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="be43b8fca39440dbb685022912791470", px=68.5, py=1.1, w=141.2, h=89.9, x=19.6, y=-6.1 } }
+		l[25] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=56, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="f342359bf3464a2396506a6c1bd53322", px=57.2, py=-35.2, w=114.4, h=123.2, x=18.0, y=-7.4 } }
+		l[26] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="bd4e6ccd0443462eb9a647c913acbfb6", px=60.7, py=0.0, w=138.0, h=149.0, x=18.0, y=5.5 } }
+		l[27] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="ecf4376aa7f44831b940e65a717522b7", px=69.0, py=0.0, w=139.7, h=102.2, x=18.9, y=0.1 } }
+		l[28] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="267336807dd3489392453537df633484", px=77.9, py=0.0, w=139.5, h=92.0, x=18.7, y=-5.0 } }
+		l[29] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="9e00d0b8c9e94634a1d94f0f1691c0d5", px=79.0, py=0.0, w=158.0, h=154.1, x=16.0, y=23.0 } }
+		l[30] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=114, label="버섯", textSize=15, nameSize=20, shade=0.45, art={ image="00763612e00a41ec8574262fbe220f96", px=62.2, py=0.0, w=126.5, h=118.1, x=16.5, y=43.1 } }
+		l[31] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ image="07772e739ef945e1be33c157f168cbc9", px=135.6, py=0.0, w=186.2, h=121.4, x=-4.9, y=32.5 } }
+		l[32] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=93, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ icon="4f30579266774c469f4b867cecb74f10", px=0.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[33] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=74, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="7d3a2e88755046a899f93ad67da05fd3", px=92.8, py=-4.4, w=185.7, h=145.9, x=1.1, y=22.6 } }
+		l[34] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=56, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ icon="4c930291470f4d1490a3bbb31dd09e91", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[35] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=56, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="764564a7ed6842188888e736ee971761", px=245.9, py=53.3, w=178.8, h=199.5, x=0.9, y=13.9 } }
+		l[36] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=74, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="d1c7df04abb54b41ab22d142d605796a", px=207.8, py=7.5, w=176.7, h=114.5, x=0.0, y=23.9 } }
+		l[37] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=56, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ icon="3dbc656ddfc24480939a125ed4758786", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[38] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ image="5ae632831b7b4d3f881f1bc9fb12bad5", px=127.2, py=17.4, w=170.6, h=126.8, x=-0.6, y=32.1 } }
+		l[39] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=56, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="41afaa53dc2f43d2907eefd5271a35ca", px=125.8, py=-3.3, w=196.0, h=176.4, x=0.0, y=11.4 } }
+		l[40] = { bg="e1b538f264a64c8788920c4484cb3357", panel=56, label="전사 스킬", textSize=16, nameSize=19, shade=0, art={ icon="5c61ff8df1544c05a200e598ea9164ce", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[41] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="f4f614bf53c04a59b83d0c9b4cfd7d62", px=57.0, py=0.0, w=140.2, h=131.4, x=19.1, y=-3.3 } }
+		l[42] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="b0c8abcdc2b14e5099cb5d06d79bdcff", px=59.1, py=0.0, w=140.2, h=131.4, x=19.1, y=-3.3 } }
+		l[43] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯 · 언데드", textSize=16, nameSize=17, shade=0, art={ image="20770d8f926944fd83438c546154abbc", px=59.1, py=0.0, w=140.2, h=131.4, x=19.1, y=-3.3 } }
+		l[44] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=93, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="9c9ab6f9465c4b41864c1081e13264d9", px=59.4, py=0.0, w=123.2, h=114.4, x=18.0, y=25.2 } }
+		l[45] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=114, label="버섯", textSize=15, nameSize=20, shade=0.45, art={ image="1b36a00c375c466b8e2bead041c3b5d0", px=62.2, py=0.0, w=126.5, h=118.1, x=16.5, y=43.1 } }
+		l[46] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=93, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="ae99e91c0b23482cb5c3454c6baaee0a", px=54.0, py=0.0, w=144.0, h=104.0, x=21.0, y=20.0 } }
+		l[47] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=56, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="e70ea0c01c0240d3a731d0992969a3f9", px=57.2, py=0.0, w=123.2, h=96.8, x=20.2, y=-20.6 } }
+		l[48] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=56, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="39a17ee2583e422a8c9c0d837fddac24", px=53.9, py=6.5, w=138.0, h=112.1, x=18.0, y=-19.4 } }
+		l[49] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=74, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="0f6eb3327583495e89afad79a1c2741c", px=50.0, py=6.0, w=144.0, h=104.0, x=21.0, y=-5.0 } }
+		l[50] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=74, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="4cb0676d2667497d88faea6c9ca1e7d2", px=84.2, py=46.6, w=200.7, h=164.9, x=11.7, y=-2.6 } }
+		l[51] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=93, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="f173bd57937d4ba784421f522e226bf6", px=56.1, py=0.0, w=138.0, h=112.1, x=18.0, y=24.1 } }
+		l[52] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=93, label="슬라임", textSize=16, nameSize=14, shade=0, art={ image="a2f89f5842294c98ac587809086a5db8", px=60.4, py=-5.5, w=140.1, h=115.3, x=17.7, y=22.9 } }
+		l[53] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=114, label="슬라임", textSize=15, nameSize=20, shade=0.45, art={ image="365720771a6a446d8daa213037b0ab45", px=56.0, py=0.0, w=159.5, h=110.4, x=16.8, y=42.2 } }
+		l[54] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=106, label="슬라임", textSize=16, nameSize=16, shade=0.45, art={ image="843fcbc270794faba57e33a111200d06", px=76.2, py=12.4, w=179.5, h=137.3, x=8.3, y=35.6 } }
+		l[55] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="0d5893d160814ac9ba8fcb0ad74ca696", px=44.0, py=-24.2, w=96.8, h=79.2, x=21.3, y=-11.4 } }
+		l[56] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="d2f0431e01e043c79d3066edee3e3bd5", px=55.0, py=0.0, w=114.4, h=149.6, x=21.3, y=23.8 } }
+		l[57] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=56, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="84fa975e17534829a579e8512f5c3da0", px=70.1, py=0.0, w=144.4, h=127.4, x=21.2, y=-5.3 } }
+		l[58] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=56, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="74744cf4bca94eb9b6ca02ee21249ad1", px=70.1, py=0.0, w=144.4, h=127.4, x=21.2, y=-5.3 } }
+		l[59] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="76d5a530887140e4a08a121684bd8018", px=69.0, py=-31.5, w=141.9, h=118.3, x=20.0, y=8.1 } }
+		l[60] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=56, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="56dd976e63924bce9259b5eb7bdbecda", px=102.7, py=0.0, w=141.4, h=148.1, x=19.7, y=5.0 } }
+		l[61] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="d05f3261a52c40ce8f0e180b45b6fc02", px=101.0, py=0.0, w=139.1, h=159.0, x=19.7, y=28.5 } }
+		l[62] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=114, label="언데드", textSize=15, nameSize=20, shade=0, art={ image="7057a4d09120449982c1d410e52021ec", px=30.8, py=8.1, w=83.2, h=130.3, x=20.3, y=46.0 } }
+		l[63] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="언데드", textSize=16, nameSize=19, shade=0, art={ image="5e4bf2fd4ed44630957d823268426cf1", px=59.4, py=0.0, w=120.9, h=137.0, x=18.5, y=36.5 } }
+		l[64] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="버섯 · 언데드", textSize=15, nameSize=20, shade=0.45, art={ image="71a1eb3aace7417b9f0f40984f1e8932", px=69.1, py=0.0, w=140.6, h=117.2, x=17.2, y=42.6 } }
+		l[65] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="언데드", textSize=15, nameSize=20, shade=0.45, art={ image="4c86d414b1834496a61d96b42a6e71c4", px=42.1, py=0.0, w=89.4, h=116.9, x=16.9, y=42.4 } }
+		l[66] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="261ad27a528042c2a5b97ec41f5b15ec", px=68.1, py=0.0, w=139.8, h=139.8, x=18.9, y=0.9 } }
+		l[67] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=74, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="6f8a1330355c4ab7b5be1fd48135e31b", px=39.6, py=-30.8, w=79.2, h=79.2, x=18.0, y=-11.4 } }
+		l[68] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=74, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="4da7f08d13004b079aedfe130a526737", px=59.7, py=0.0, w=138.0, h=119.4, x=18.0, y=8.7 } }
+		l[69] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=74, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="23e58869df224378b321ebe41229e9af", px=71.0, py=0.0, w=138.8, h=116.7, x=18.4, y=7.4 } }
+		l[70] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="85579d51e8f54683aa49f387b6960d8c", px=71.0, py=0.0, w=138.8, h=119.9, x=18.4, y=-9.1 } }
+		l[71] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=106, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="564c4b8f04494d5cabf93ef153b30f13", px=70.4, py=0.0, w=137.6, h=122.0, x=18.4, y=42.0 } }
+		l[72] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=106, label="골렘", textSize=16, nameSize=20, shade=0.45, art={ image="b9abd1af18124ab68f8f8b66f2a2c01f", px=79.4, py=0.0, w=160.6, h=150.1, x=17.3, y=24.9 } }
+		l[73] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="골렘", textSize=16, nameSize=20, shade=0.45, art={ image="6013c4cdfd0843bab1d56a9cba5e97e8", px=69.6, py=0.0, w=158.0, h=145.5, x=16.0, y=28.3 } }
+		l[74] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="4dc1ca3ae2004d338bc1b34df9a66fea", px=30.8, py=0.0, w=61.6, h=61.6, x=18.0, y=-38.2 } }
+		l[75] = { bg="00d07f19248d467c92b83626022d914c", panel=93, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="5805ad5bb0c94a8a96bbc21e4caea803", px=55.0, py=0.0, w=114.4, h=123.2, x=21.3, y=29.6 } }
+		l[76] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="002bac8f7f65422a834f65a62df1b3d6", px=50.6, py=2.2, w=105.6, h=149.6, x=19.1, y=23.8 } }
+		l[77] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="aaa6eb574a3549dda9466e0b32ebf5cd", px=67.3, py=0.0, w=141.4, h=114.0, x=19.7, y=-12.0 } }
+		l[78] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="92450cdc3b174a9582d7712774f14b3b", px=78.0, py=-5.1, w=140.6, h=137.1, x=19.3, y=-0.4 } }
+		l[79] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=106, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="890da64fbb374f018a722d9ed040098d", px=65.9, py=0.0, w=134.3, h=124.0, x=16.0, y=38.0 } }
+		l[80] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="무종족", textSize=15, nameSize=20, shade=0.45, art={ image="d499c262e40740268c9b4b327d1aecea", px=62.6, py=-6.0, w=142.1, h=166.2, x=16.6, y=17.5 } }
+		l[81] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=74, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="b96b62fd87d9464da52bd6d9d9ae17f2", px=55.1, py=0.0, w=144.7, h=138.4, x=18.4, y=16.2 } }
+		l[82] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=106, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="7aedfa26ba584be7a6c35d975ca55fe8", px=79.0, py=88.7, w=161.2, h=177.3, x=16.8, y=14.6 } }
+		l[83] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="무종족", textSize=15, nameSize=20, shade=0.45, art={ image="e53224e746ef4e59ba046df22370291c", px=80.3, py=2.1, w=162.2, h=162.2, x=16.4, y=19.7 } }
+		l[84] = { bg="e1b538f264a64c8788920c4484cb3357", panel=56, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ icon="a4cbb59314fd4bff89db8ea4f0148fe3", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[85] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=20, shade=0.45, art={ image="6e84144af25e469e94328ff5d7caaa97", px=55.4, py=18.6, w=124.2, h=167.7, x=10.9, y=41.3 } }
+		l[86] = { bg="e1b538f264a64c8788920c4484cb3357", panel=93, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="2b2175df8afe4652907dd01aa7145ce7", px=87.7, py=45.1, w=177.0, h=170.5, x=0.4, y=34.0 } }
+		l[87] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=93, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ icon="e9114903e18e4b83904d163fc9f20791", px=0.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[88] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=106, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="d6b47460e7114801af78fe0b22656d2b", px=81.2, py=-17.3, w=167.1, h=145.0, x=0.8, y=37.2 } }
+		l[89] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=106, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="20f05dcccfc44b0bac7695c40672c1bd", px=71.2, py=2.6, w=135.9, h=141.1, x=1.0, y=36.4 } }
+		l[90] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=114, label="마법사 스킬", textSize=15, nameSize=20, shade=0, art={ image="d8148e8e076b4fec9c426e5f72d94987", px=89.0, py=1.9, w=174.9, h=124.3, x=0.4, y=43.0 } }
+		l[91] = { bg="68e2350c36424443bc4bfca577b77015", panel=93, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="cd594e28996b442eb5450b07c01343ea", px=182.0, py=7.8, w=166.4, h=176.8, x=0.0, y=35.4 } }
+		l[92] = { bg="68e2350c36424443bc4bfca577b77015", panel=56, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ icon="e6d3dba1739e4f45931ef84f21c844e5", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[93] = { bg="68e2350c36424443bc4bfca577b77015", panel=74, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ icon="5a78b6fc281449d08794e132030e258d", px=0.0, py=0.0, size=96, x=0, y=22.0 } }
+		l[94] = { bg="68e2350c36424443bc4bfca577b77015", panel=74, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="30caa2853e5b49d497a67de7a511422c", px=96.3, py=11.8, w=196.0, h=189.2, x=0.0, y=22.0 } }
+		l[95] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=56, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ icon="0946f69d84464df29b24b94c744c868d", px=0.0, py=0.0, size=96, x=0, y=13.0 } }
+		l[96] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ icon="46b22e703399431d9ab0987233cac868", px=0.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[97] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ icon="b2c8721009e24a088730ec6aeb495553", px=0.0, py=0.0, size=96, x=0, y=22.0 } }
+		l[100] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=56, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="3b778fe9d0b64a52a038b1c72cb58454", px=0.0, py=-3.0, size=96, x=0, y=13.0 } }
+		l[101] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="ca3a6ed536d24949b79d3f7b430cb82a", px=59.1, py=0.0, w=140.2, h=131.4, x=19.1, y=-3.3 } }
+		l[102] = { bg="56f4e109f2aa4753a10f2b6efbe3b1f3", panel=56, label="슬라임", textSize=16, nameSize=20, shade=0, art={ image="1b173faff1f3476c8765f6552711a025", px=55.2, py=0.0, w=144.4, h=110.4, x=21.2, y=-13.8 } }
+		l[103] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="4da7f08d13004b079aedfe130a526737", px=59.7, py=0.0, w=138.0, h=119.4, x=18.0, y=-9.3 } }
+		l[104] = { bg="00d07f19248d467c92b83626022d914c", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="1d21eca488494e87b90537d48f720e1e", px=116.4, py=-138.5, w=118.7, h=173.5, x=18.4, y=17.0 } }
+		l[107] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=74, label="무종족", textSize=16, nameSize=18, shade=0.45, art={ image="7276118a6e39454a93e0756c8de4f9d4", px=100.9, py=-5.8, w=159.0, h=153.6, x=16.2, y=23.1 } }
+		l[108] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=74, label="무종족", textSize=16, nameSize=16, shade=0.45, art={ image="62d8be529d4e403cb3713a739e3ddc71", px=57.8, py=-5.8, w=159.0, h=153.6, x=15.8, y=23.1 } }
+		l[109] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=56, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="5708e0523b944548bf17978b344255cc", px=95.2, py=15.7, w=188.4, h=219.8, x=3.8, y=6.8 } }
+		l[98] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=93, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="a2141b1827ab4c148536b5eea3dfac4d", px=102.9, py=24.9, w=224.5, h=245.3, x=16.0, y=12.7 } }
+		l[99] = { bg="a85bcb2e6ffa4c658a72e2db738c1ea1", panel=114, label="무종족", textSize=15, nameSize=20, shade=0.45, art={ image="7cd76628429e432aa2fec12306520b9a", px=52.6, py=-172.9, w=233.0, h=214.2, x=24.0, y=40.8 } }
+		l[125] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=19, shade=0, art={ image="d3f0ac1381154747b30dba9a2f2a5fd8", px=71.8, py=-23.4, w=138.8, h=116.2, x=18.4, y=7.1 } }
+		l[126] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="c2628e6f767f47469010b664a3840fb6", px=55.0, py=-5.6, w=114.3, h=164.5, x=19.0, y=27.0 } }
+		l[110] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=93, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="43163054120541438fd0f83e8d3c6a48", px=89.8, py=-13.8, w=173.6, h=161.8, x=1.5, y=33.0 } }
+		l[111] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=93, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="3adfbe69759e4f55994c4349ed4da49f", px=91.0, py=53.0, w=182.1, h=162.2, x=1.2, y=32.7 } }
+		l[112] = { bg="e1b538f264a64c8788920c4484cb3357", panel=93, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="acc3c33e10fa407199b03cd1ac4fe6fd", px=88.4, py=94.2, w=183.8, h=183.8, x=1.7, y=31.5 } }
+		l[113] = { bg="e1b538f264a64c8788920c4484cb3357", panel=106, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="073a549c33174a9695e7eb32cd9853e0", px=83.6, py=46.3, w=163.0, h=163.0, x=0.7, y=32.5 } }
+		l[114] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="도적 스킬", textSize=16, nameSize=19, shade=0, art={ icon="0784bfbeea6545e3a1dbbbe2aebfa2b2", px=0.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[115] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=106, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ image="c250a865bb5146c98b0e5fa181f17d37", px=73.6, py=35.1, w=140.6, h=140.6, x=1.1, y=39.1 } }
+		l[116] = { bg="68e2350c36424443bc4bfca577b77015", panel=106, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="bd7943d00d214be5a05c5e447c746055", px=83.4, py=96.1, w=161.8, h=182.0, x=0.0, y=34.2 } }
+		l[117] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ icon="0cdc58f4336044e58e07afcd112727d0", px=0.0, py=0.0, size=96, x=0, y=22.0 } }
+		l[118] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=106, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="d3f0ac1381154747b30dba9a2f2a5fd8", px=82.2, py=-26.8, w=158.9, h=133.1, x=16.5, y=35.3 } }
+		l[119] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="도적 스킬", textSize=16, nameSize=20, shade=0, art={ image="8cc9e827105d4c38beac76c252796338", px=117.1, py=71.9, w=182.9, h=156.2, x=-0.3, y=23.3 } }
+		l[120] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=114, label="해적 스킬", textSize=15, nameSize=20, shade=0.45, art={ icon="638b0435ec90403b87f1058057f229af", px=0.0, py=0.0, size=96, x=0, y=42.0 } }
+		l[121] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=106, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="59dc87046442498d92d9fdff1c970171", px=76.4, py=-63.6, w=147.7, h=147.7, x=0.9, y=38.9 } }
+		l[122] = { bg="68e2350c36424443bc4bfca577b77015", panel=106, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="c2628e6f767f47469010b664a3840fb6", px=45.8, py=-4.6, w=95.0, h=136.7, x=16.9, y=36.9 } }
+		l[123] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=114, label="마법사 스킬", textSize=16, nameSize=16, shade=0, art={ image="3a7df10f396242838a1c9f24bc499d81", px=99.2, py=8.7, w=164.0, h=176.0, x=-2.9, y=48.7 } }
+		l[124] = { bg="e1b538f264a64c8788920c4484cb3357", panel=114, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="c6bb6881ec23486e9ebb77f73a69b5c4", px=76.0, py=-165.1, w=156.4, h=139.0, x=0.0, y=48.5 } }
+		l[127] = { bg="e1b538f264a64c8788920c4484cb3357", panel=106, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="0ede9fc8280e499188cfbd8f05f949f1", px=90.4, py=5.3, w=184.4, h=163.1, x=-2.7, y=54.0 } }
+		l[128] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=13, shade=0.45, art={ image="c9809f84c9324848806495c9f8c61d3c", px=87.6, py=16.1, w=178.9, h=178.9, x=5.5, y=44.6 } }
+		l[129] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=114, label="마법사 스킬", textSize=15, nameSize=20, shade=0, art={ image="c28b8fa4513f4ae4a9a6831f88c0f38f", px=65.8, py=0.0, w=141.5, h=179.1, x=0.3, y=27.1 } }
+		l[130] = { bg="07b84d1c05ff455d826c8f544cf28218", panel=93, label="마법사 스킬", textSize=16, nameSize=20, shade=0, art={ image="b779af91a95547ebad11a06fd9f852a3", px=84.1, py=3.9, w=169.3, h=155.9, x=1.1, y=30.4 } }
+		l[131] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=106, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="2f3fc8c5648340018ca19dbd11e613b8", px=56.8, py=0.0, size=96, x=0, y=38.0 } }
+		l[132] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=93, label="무종족", textSize=16, nameSize=16, shade=0.45, art={ image="f464bf6a7a0642949496fd372d4f4a86", px=124.5, py=0.0, w=192.5, h=171.6, x=-0.2, y=41.4 } }
+		l[133] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="358fb90997e84243992bdba43cbf333d", px=4.8, py=7.2, size=96, x=0, y=31.5 } }
+		l[134] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=106, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="20bbfbc014d8401f9b7c2acff4e2b1e1", px=0.0, py=3.0, size=96, x=0, y=38.0 } }
+		l[135] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=106, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="911a2a59ed9f4f92a7e9906a0c1712e7", px=0.0, py=0.0, size=96, x=0, y=38.0 } }
+		l[136] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="301b843fc7b64332bbc2347db41a623d", px=8.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[137] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=19, shade=0, art={ icon="2b7cbf9b74b247408b92e85b20b94996", px=5.3, py=-3.0, size=96, x=0, y=31.5 } }
+		l[138] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="99cd1a6b85fe40ccbda989b57293f619", px=75.3, py=28.2, w=181.9, h=175.6, x=30.5, y=25.8 } }
+		l[139] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=93, label="모두", textSize=16, nameSize=20, shade=0.45, art={ image="11fa8abe351c417d989a78eeec2f267b", px=47.0, py=0.0, w=93.9, h=140.9, x=17.0, y=33.5 } }
+		l[140] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=106, label="무종족", textSize=16, nameSize=20, shade=0.45, art={ image="f684c48144f8488097e7572f824bc3f6", px=75.2, py=0.0, w=131.9, h=126.6, x=14.0, y=39.3 } }
+		l[141] = { bg="52e80a2e9fe34b86b94fc3fa1bb5f420", panel=93, label="공용 스킬", textSize=16, nameSize=20, shade=0, art={ icon="6e238932a4ee406790537130e7835550", px=54.4, py=0.0, size=96, x=0, y=31.5 } }
+		l[142] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=93, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="681bdd0e700340828e922e81dba2164e", px=41.3, py=-5.9, w=77.6, h=135.0, x=18.0, y=35.5 } }
+		l[143] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=114, label="무종족", textSize=15, nameSize=17, shade=0, art={ image="1d40115b9ef54ebfbcc49775992bd7a3", px=29.8, py=0.0, w=62.2, h=114.0, x=18.0, y=46.0 } }
+		l[144] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="72ec5ce568404168819790268c46124f", px=52.0, py=0.0, w=109.9, h=156.9, x=19.0, y=27.5 } }
+		l[145] = { bg="b3f92084abe34ca090e635684d8a4e9a", panel=56, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="bf8942f8b9c14cd0a54c6e0145846111", px=67.9, py=2.2, w=140.2, h=122.7, x=19.1, y=-7.7 } }
+		l[146] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=93, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="1016058cc8e745d4ab552609e4e5c8dc", px=52.8, py=1.6, w=124.1, h=136.6, x=20.3, y=36.3 } }
+		l[147] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=56, label="버섯", textSize=16, nameSize=20, shade=0, art={ image="54a1d3570aac450fa4ef83dde450c292", px=63.8, py=0.0, w=132.0, h=176.0, x=18.0, y=19.0 } }
+		l[148] = { bg="9095a2b6497b4d81961aa4475c917c2b", panel=74, label="버섯", textSize=16, nameSize=20, shade=0.45, art={ image="09057254ca50435a9828e149248cdb3b", px=72.2, py=28.3, w=129.8, h=159.1, x=16.5, y=22.5 } }
+		l[149] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=56, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="47e583a90bb34254b8842f4d546e1339", px=75.6, py=-1.6, w=138.0, h=144.6, x=18.0, y=3.3 } }
+		l[150] = { bg="3ddd10d700a84e3c8cd669e67fe8e9d9", panel=93, label="골렘", textSize=16, nameSize=20, shade=0, art={ image="94c2aef2369846b68f1dadb129abb70e", px=53.7, py=0.0, w=138.5, h=138.5, x=19.7, y=37.2 } }
+		l[151] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=74, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="471137827de7404b9ba89105da1813a2", px=57.1, py=0.0, w=110.7, h=159.2, x=20.6, y=28.6 } }
+		l[152] = { bg="5daa2b4312cf4d3ab0555661027a45d3", panel=93, label="언데드", textSize=16, nameSize=20, shade=0, art={ image="0abc80ac413942d698b74aadc2e29617", px=50.8, py=0.0, w=87.0, h=136.1, x=18.8, y=36.1 } }
+		l[153] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=93, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ image="bab888369da6493da86895e430aa22b0", px=164.6, py=80.6, w=192.0, h=150.9, x=0.0, y=34.1 } }
+		l[154] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=74, label="해적 스킬", textSize=16, nameSize=19, shade=0.45, art={ icon="636bcace53134bc0bdff781f5aab816f", px=0.0, py=0.0, size=96, x=0, y=22.0 } }
+		l[155] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=93, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ icon="77db241e6efb4ce9aebc1b2c19fd4e74", px=0.0, py=0.0, size=96, x=0, y=31.5 } }
+		l[156] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=106, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ icon="1a484cc949e74b119411417422b51cfa", px=0.0, py=0.0, size=96, x=0, y=38.0 } }
+		l[157] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=93, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ image="63919c7fa5df4f8bbbed9164e0f58bed", px=67.3, py=47.1, w=223.8, h=188.6, x=43.7, y=10.4 } }
+		l[158] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=106, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ image="3a10eacd9845403a973f2817d3ca1c60", px=92.8, py=75.6, w=160.8, h=149.3, x=0.0, y=36.1 } }
+		l[159] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=106, label="해적 스킬", textSize=16, nameSize=20, shade=0.45, art={ image="809aef6d23d94c51817e5c9a300467dc", px=90.4, py=7.0, w=182.0, h=134.2, x=0.6, y=38.1 } }
+		l[160] = { bg="15813bef3b5f4f3cbb530361e7be5cbf", panel=93, label="해적 스킬", textSize=16, nameSize=16, shade=0.45, art={ image="8fd2e4975163470a8e8e7ed2503bc6d2", px=82.2, py=76.2, w=156.8, h=154.6, x=-2.7, y=32.0 } }
+		l[161] = { bg="68e2350c36424443bc4bfca577b77015", panel=93, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="56609c4073024d79a371032a372e2a3b", px=138.2, py=52.7, w=196.0, h=115.6, x=0.0, y=33.1 } }
+		l[162] = { bg="68e2350c36424443bc4bfca577b77015", panel=74, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="cc31abc7d1874de1aa2e5960b38fd13b", px=92.3, py=-67.2, w=196.0, h=196.0, x=0.0, y=23.7 } }
+		l[167] = { bg="68e2350c36424443bc4bfca577b77015", panel=106, label="궁수 스킬", textSize=16, nameSize=20, shade=0, art={ image="7848c003625247a4beb4c943017523e5", px=45.8, py=-4.6, w=95.0, h=136.7, x=16.9, y=36.9 } }
+		l[163] = { bg="e1b538f264a64c8788920c4484cb3357", panel=56, label="전사 스킬", textSize=16, nameSize=20, shade=0, art={ image="13ee903a6cce42258b6cf6b5d3f2c6ba", px=118.6, py=74.7, w=188.9, h=149.3, x=0.5, y=9.7 } }
+		l[164] = { bg="e1b538f264a64c8788920c4484cb3357", panel=93, label="전사 스킬", textSize=16, nameSize=19, shade=0, art={ image="c9a5289ee9f14029bcdd7965b4f34d65", px=127.7, py=23.2, w=196.0, h=144.3, x=0.0, y=24.2 } }
+		l[165] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="63919c7fa5df4f8bbbed9164e0f58bed", px=58.8, py=41.2, w=195.5, h=164.7, x=42.2, y=0.1 } }
+		l[166] = { bg="00d07f19248d467c92b83626022d914c", panel=74, label="무종족", textSize=16, nameSize=20, shade=0, art={ image="7848c003625247a4beb4c943017523e5", px=55.0, py=-5.6, w=114.3, h=164.5, x=19.0, y=27.0 } }
+		return l
 	end
 
 	@HideFromInspector
@@ -363,7 +576,9 @@ script CardData extends Logic
 		x.common.big = { r="9dadb8bef6954b6f9bcff0d2a581a938", k=2.66, x=-8, y=-40, v=1, s=0.6 }
 		x.common.shield_break = { r="224122b4e421480881d23acf23bd1e59", k=2.62, x=-3, y=10, v=1, s=0.9 }
 		x.common.heal = { r="93f3cd96f3b1432693e5d2765d396338", k=2.46, x=-15, y=-75, v=1, s=0.8 }
-		x.common.buff = { r="df2d826ed24144f681f9d74473f47991", k=1.88, x=-2, y=-56, v=1, s=0.6 }
+		x.common.buff = { r="a991dc974d594175947df4f2a7e2fe24", k=1.0, x=-12, y=75, v=1, s=0.7 }
+		x.common.up = { r="9442338a45cd49ea9930336cda383d0c", k=2.62, x=-3, y=67, v=1.08, s=1.3 }
+		x.common.fail = { r="9431812f102a414f81bd677701623ce1", k=0.6, x=-1, y=-1, v=1, s=0.9 }
 		x.common.summon = { r="abdf05be0b3e4146a6271c4ee1f3b1b1", k=2.8, x=11, y=-129, v=1, s=0.4 }
 		x.common.legend = { r="64b8f9ee7c4f43ef98f77296c4ef145b", k=0.73, x=0, y=-77, v=1.08, s=1.3 }
 		x.common.revive = { r="64b8f9ee7c4f43ef98f77296c4ef145b", k=0.73, x=0, y=-77, v=1.08, s=1.3 }
@@ -378,7 +593,7 @@ script CardData extends Logic
 		x.common.bounce = { r="abdf05be0b3e4146a6271c4ee1f3b1b1", k=2.8, x=11, y=-129, v=1, s=0.4 }
 		x.common.away = { r="abdf05be0b3e4146a6271c4ee1f3b1b1", k=2.8, x=11, y=-129, v=1, s=0.4 }
 		x.common.merge = { r="254f867ee9f14b958689cf1f6b079fb8", k=2.42, x=-10, y=-149, v=1, s=0.8 }
-		x.common.star = { r="254f867ee9f14b958689cf1f6b079fb8", k=2.42, x=-10, y=-149, v=1, s=0.8 }
+		x.common.star = { r="dd925cd1f07e408a8c72101c13adde8b", k=0.86, x=-20, y=-65, v=1, s=1.3 }
 		x.common.again = { r="372fdc6781974004bfb08edd5b5f9914", k=2.8, x=-32, y=-95, v=1, s=0.6 }
 		x.common.mp = { r="4df81ebbe0fb459c84cb8e75ab864d8a", k=1.6, x=-9, y=-165, v=1, s=1.3 }
 		x.common.dice = { r="55c2825c52914e5fb6aaba46a2b4f2b1", k=1.94, x=-2, y=-70, v=2.23, s=1.3 }
@@ -446,9 +661,22 @@ script CardData extends Logic
 		x.card[128] = { at="mine", cast={ r="e5e9bc52ae374c039173a7fc5ceb81fb", k=1.08, x=-6, y=-263, v=1.85, s=1.3 } }
 		x.card[129] = { at="hero", cast={ r="fce52ddb8a274e529790dc6264283f0a", k=0.96, x=6, y=-140, v=1, s=1.3 }, hit={ r="bba05d790659401eba9f3da4e27dd9a6", k=1.29, x=-3, y=-3, v=1, s=0.6 } }
 		x.card[130] = { at="hero", cast={ r="b79bf157adf9421cbe25942f9003284a", k=0.76, x=-1, y=-113, v=1.08, s=1.3 } }
+		x.card[153] = { at="hero", cast={ r="93e58ddf78674ff396fdc5099df32cbc", k=2.54, x=94, y=8, v=1, s=0.6 }, hit={ r="676e4544810d4b689f3d7f6fd7e0c955", k=2.8, x=15, y=-13, v=1, s=0.4 }, ball={ r="140ad3bc20a842649220a83bb41e8ef0", k=1.9, x=0, y=0, v=1, s=0.35 } }
+		x.card[154] = { at="hero", cast={ r="21f41a81d1e4469091c5bf9cce4db6e7", k=0.6, x=17, y=-22, v=1, s=1.0 }, hit={ r="b146ab23a5304a66a8d99d29e5a9b46f", k=1.23, x=22, y=8, v=1, s=1.0 } }
+		x.card[155] = { at="hero", cast={ r="adcf26324d8c4ca3a49c56cde6974f1d", k=2.03, x=4, y=-127, v=1.08, s=1.3 }, buff={ r="5d91cc2115774a99be03805d46c99a51", k=1.13, x=-21, y=-44, v=1, s=1.0 } }
+		x.card[156] = { at="target", cast={ r="00ae467b50df468b899607774f6015b2", k=0.84, x=16, y=-92, v=1, s=0.9 } }
+		x.card[157] = { at="mine", cast={ r="c6953b770668479ea799285cfe798f06", k=1.86, x=-1, y=4, v=1, s=1.0 } }
+		x.card[158] = { at="hero", cast={ r="ad5d2c3d16784ce88d05a8fd1cef9b38", k=0.6, x=87, y=-33, v=1.15, s=1.3 }, hit={ r="3f648508887e4159b3898a74c92b982d", k=1.69, x=13, y=-3, v=1, s=0.8 } }
+		x.card[159] = { at="mine", cast={ r="703ca6cd54c34e0383e115e84a3b7c36", k=1.26, x=-4, y=-282, v=1, s=1.3 } }
+		x.card[160] = { at="foes", cast={ r="f2193098cb774d9e820a5831e486a6a8", k=2.08, x=12, y=-29, v=1, s=0.8 }, hit={ r="f2193098cb774d9e820a5831e486a6a8", k=1.03, x=6, y=-14, v=1, s=0.8 } }
+		x.card[161] = { at="hero", cast={ r="1edd2a4c515a493c941d8b8fa149c7df", k=0.6, x=148, y=-18, v=1, s=1.0 }, hit={ r="d82277bf7a194d60b7873f5245f005c5", k=0.8, x=66, y=0, v=1, s=0.8 } }
+		x.card[162] = { at="target", cast={ r="029f8f0541db4a5dbb932872dd80a41e", k=1.14, x=-7, y=-165, v=1.31, s=1.3 } }
+		x.card[163] = { at="hero", cast={ r="dee33ecfc0d14dffaedf161434d1ee8e", k=0.6, x=11, y=-44, v=1.38, s=1.3 }, hit={ r="7d4fd3b71abd42d6b37f49652d13a8d7", k=1.32, x=5, y=-45, v=1, s=0.8 } }
+		x.card[164] = { at="hero", cast={ r="04986df343fc4608b5562344b303bc61", k=0.6, x=97, y=-16, v=2.31, s=1.3 }, hit={ r="fa7ef0ffc3a44bbaaf14443774ad79d6", k=1.25, x=-2, y=1, v=1, s=0.6 } }
+		x.card[167] = { at="mine", cast={ r="f9e3b9c8c7fb4375bff42cd429bfeaea", k=3.2, x=14, y=-38, v=1, s=0.6 } }
 		x.card[131] = { at="target", cast={ r="640e702884f9439b8b03910a25fb0cb8", k=2.8, x=6, y=-101, v=1, s=1.2 } }
 		x.card[133] = { at="target", cast={ r="d2a62198312546a8adab638d531164be", k=1.39, x=-14, y=-46, v=1.08, s=1.3 } }
-		x.card[134] = { at="target", cast={ r="254f867ee9f14b958689cf1f6b079fb8", k=2.42, x=-10, y=-149, v=1, s=0.8 } }
+		x.card[134] = { buff={ r="6d5a507b49764376bc71df113c5d7cf2", k=0.6, x=-26, y=-59, v=1, s=0.9 } }
 		x.card[135] = {  }
 		x.card[136] = { at="hero", cast={ r="254f867ee9f14b958689cf1f6b079fb8", k=2.42, x=-10, y=-149, v=1, s=0.8 } }
 		x.card[137] = { at="target", cast={ r="98c6606582d04c44a90b8da572698957", k=1.32, x=3, y=-133, v=1, s=1.2 } }
@@ -605,6 +833,18 @@ script CardData extends Logic
 		s.card[150] = { die="c450be552dba47c88cf1e55ca1e7f109", hurt="fc9be19cb20c4804b9dca70a7de140d9" }
 		s.card[151] = { die="35bd66fd8a5c47baa1178712bc8092b7", hurt="6f39182c7cb1406c9a986ddf44c57fcb", attack="4be8734c531f48e899db39e140c600ba" }
 		s.card[152] = { die="aad98f3649084ee3ac2609f3d1848204", hurt="6e576bff22fb40609123882edfa0d723", attack="8c96726a88bd4cb0bc9e7984b5cf197d", enter="0e3a97f6a83844859166d34a5a56b507" }
+		s.card[153] = { use="1a1a96488cd74c43a2bbad196040ddcf", hit="7699c1d81ffd4c68a52ab0ce55daf2ad" }
+		s.card[154] = { use="5db30acbe1c942648aa9be555baf976d", hit="d724a0d4db6b4f46a98c598b87117040" }
+		s.card[155] = { use="e26b670ccf2c499ca3f8cddc7cd3c6fc" }
+		s.card[156] = { use="9a5a837816bc45a0967a265520f911bd" }
+		s.card[158] = { use="d63d6fa1cae0414fab6a8934e8554248", hit="01ee781056b04083a2fde9d1e9819021" }
+		s.card[159] = { use="64be9fbb29f3414b9df80d29bf640d57" }
+		s.card[160] = { use="cc97905881ba4d538ca219cec50b1a29", hit="24159277f5ae4b53a9f7170ce7dc8c83" }
+		s.card[161] = { use="6f486e77e52e493fb21b54176fe76680", hit="2dfa27ba26594d62bbf5781f84dbe720" }
+		s.card[162] = { use="bb1c25d651204b0d83fde7d66eaf9aea" }
+		s.card[167] = { use="7c24020e68894249ad34bc91651f1e20", hit="49400e991d0b4a1696e83b179c21d1ed" }
+		s.card[163] = { use="d3df4514828f4159a509a7e15a5d5bb2", hit="d621d7a5bffb427cac3f1e00db9d451b" }
+		s.card[164] = { use="099c9e061b414faf9c30f6383d8ff8a4", hit="ff3c82dbc31c43868f87abbfd31ab43f" }
 		return s
 	end
 
@@ -622,98 +862,100 @@ script CardData extends Logic
 	method table BuildHelps()
 		-- 원본: game/cards.json
 		local h = {}
-		h[2] = "등장: 손에서 낼 때 발동해요"
-		h[3] = "보호막: 처음 받는 피해를 한 번 막아요"
-		h[4] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[5] = "드롭: 쓰러질 때 발동해요"
-		h[6] = "드롭: 쓰러질 때 발동해요"
-		h[7] = "등장: 손에서 낼 때 발동해요"
-		h[8] = "등장: 손에서 낼 때 발동해요"
-		h[9] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[10] = "등장: 손에서 낼 때 발동해요"
-		h[11] = "신속: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
-		h[12] = "등장: 손에서 낼 때 발동해요"
-		h[13] = "등장: 손에서 낼 때 발동해요"
-		h[14] = "등장: 손에서 낼 때 발동해요"
-		h[15] = "보호막: 처음 받는 피해를 한 번 막아요"
-		h[16] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[17] = "등장: 손에서 낼 때 발동해요"
-		h[19] = "등장: 손에서 낼 때 발동해요"
-		h[20] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[21] = "등장: 손에서 낼 때 발동해요\n빙결: 다음 공격 기회를 한 번 잃어요"
-		h[22] = "신속: 나온 턴에 적 몬스터를 바로 공격할 수 있어요\n부활: 처음 쓰러지면 HP 1로 다시 일어나요"
-		h[24] = "등장: 손에서 낼 때 발동해요"
-		h[25] = "등장: 손에서 낼 때 발동해요"
-		h[27] = "등장: 손에서 낼 때 발동해요"
-		h[28] = "등장: 손에서 낼 때 발동해요"
-		h[29] = "기습: 나온 턴에 상대 캐릭터까지 공격할 수 있어요\n등장: 손에서 낼 때 발동해요\n“주니어인데도 이만큼 무서워요.”"
-		h[30] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n등장: 손에서 낼 때 발동해요\n“버섯들을 건드리면 엄마가 와요.”"
-		h[31] = "신속: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
-		h[34] = "보호막: 처음 받는 피해를 한 번 막아요"
-		h[36] = "빙결: 다음 공격 기회를 한 번 잃어요"
-		h[41] = "드롭: 쓰러질 때 발동해요"
-		h[42] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요\n보호막: 처음 받는 피해를 한 번 막아요"
-		h[43] = "신속: 나온 턴에 적 몬스터를 바로 공격할 수 있어요\n흡수: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
-		h[44] = "등장: 손에서 낼 때 발동해요"
-		h[45] = "등장: 손에서 낼 때 발동해요\n보호막: 처음 받는 피해를 한 번 막아요"
-		h[46] = "드롭: 쓰러질 때 발동해요"
-		h[47] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[48] = "드롭: 쓰러질 때 발동해요"
-		h[49] = "드롭: 쓰러질 때 발동해요"
-		h[50] = "등장: 손에서 낼 때 발동해요\n보호막: 처음 받는 피해를 한 번 막아요"
-		h[51] = "등장: 손에서 낼 때 발동해요"
-		h[52] = "드롭: 쓰러질 때 발동해요"
-		h[53] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n등장: 손에서 낼 때 발동해요\n드롭: 쓰러질 때 발동해요"
-		h[54] = "등장: 손에서 낼 때 발동해요\n보호막: 처음 받는 피해를 한 번 막아요"
-		h[55] = "드롭: 쓰러질 때 발동해요"
-		h[56] = "드롭: 쓰러질 때 발동해요"
-		h[57] = "부활: 처음 쓰러지면 HP 1로 다시 일어나요"
-		h[58] = "흡수: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
-		h[59] = "은신: 공격하기 전까지 상대가 고를 수 없어요\n드롭: 쓰러질 때 발동해요"
-		h[60] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
-		h[61] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
-		h[62] = "등장: 손에서 낼 때 발동해요\n드롭: 쓰러질 때 발동해요"
-		h[63] = "등장: 손에서 낼 때 발동해요\n신속: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
-		h[64] = "등장: 손에서 낼 때 발동해요"
-		h[65] = "드롭: 쓰러질 때 발동해요"
-		h[66] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
-		h[68] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n드롭: 쓰러질 때 발동해요"
-		h[69] = "등장: 손에서 낼 때 발동해요\n빙결: 다음 공격 기회를 한 번 잃어요"
-		h[70] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n흡수: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
-		h[71] = "등장: 손에서 낼 때 발동해요"
-		h[72] = "등장: 손에서 낼 때 발동해요"
-		h[73] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n드롭: 쓰러질 때 발동해요"
-		h[74] = "은신: 공격하기 전까지 상대가 고를 수 없어요"
-		h[75] = "등장: 손에서 낼 때 발동해요"
-		h[77] = "더블 어택: 한 턴에 두 번 공격할 수 있어요"
-		h[78] = "기습: 나온 턴에 상대 캐릭터까지 공격할 수 있어요"
-		h[79] = "등장: 손에서 낼 때 발동해요"
-		h[80] = "등장: 손에서 낼 때 발동해요\n빙결: 다음 공격 기회를 한 번 잃어요"
-		h[81] = "등장: 손에서 낼 때 발동해요"
-		h[82] = "등장: 손에서 낼 때 발동해요"
-		h[83] = "등장: 손에서 낼 때 발동해요"
-		h[89] = "빙결: 다음 공격 기회를 한 번 잃어요"
-		h[95] = "은신: 공격하기 전까지 상대가 고를 수 없어요"
-		h[104] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[108] = "빙결: 다음 공격 기회를 한 번 잃어요"
-		h[109] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[99] = "등장: 손에서 낼 때 발동해요\n빙결: 다음 공격 기회를 한 번 잃어요"
-		h[126] = "부활: 처음 쓰러지면 HP 1로 다시 일어나요"
-		h[119] = "은신: 공격하기 전까지 상대가 고를 수 없어요"
-		h[124] = "빙결: 다음 공격 기회를 한 번 잃어요"
+		h[2] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[3] = "<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[4] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[5] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[6] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[7] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[8] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[9] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[10] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[11] = "<color=#FFE45C><b>신속</b></color>: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
+		h[12] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[13] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[14] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[15] = "<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[16] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[17] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[19] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[20] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[21] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[22] = "<color=#FFE45C><b>신속</b></color>: 나온 턴에 적 몬스터를 바로 공격할 수 있어요\n<color=#FFE45C><b>부활</b></color>: 처음 쓰러지면 HP 1로 다시 일어나요"
+		h[24] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[25] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[27] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[28] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[29] = "<color=#FFE45C><b>기습</b></color>: 나온 턴에 상대 캐릭터까지 공격할 수 있어요\n<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n“주니어인데도 이만큼 무서워요.”"
+		h[30] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n“버섯들을 건드리면 엄마가 와요.”"
+		h[31] = "<color=#FFE45C><b>신속</b></color>: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
+		h[34] = "<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[36] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[41] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[42] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요\n<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[43] = "<color=#FFE45C><b>신속</b></color>: 나온 턴에 적 몬스터를 바로 공격할 수 있어요\n<color=#FFE45C><b>흡수</b></color>: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
+		h[44] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[45] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[46] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[47] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[48] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[49] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[50] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[51] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[52] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[53] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[54] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>보호막</b></color>: 처음 받는 피해를 한 번 막아요"
+		h[55] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[56] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[57] = "<color=#FFE45C><b>부활</b></color>: 처음 쓰러지면 HP 1로 다시 일어나요"
+		h[58] = "<color=#FFE45C><b>흡수</b></color>: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
+		h[59] = "<color=#FFE45C><b>은신</b></color>: 공격하기 전까지 상대가 고를 수 없어요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[60] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[61] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[62] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[63] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>신속</b></color>: 나온 턴에 적 몬스터를 바로 공격할 수 있어요"
+		h[64] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[65] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[66] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[68] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[69] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[70] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>흡수</b></color>: 공격으로 준 피해만큼 내 캐릭터가 회복해요"
+		h[71] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[72] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[73] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[74] = "<color=#FFE45C><b>은신</b></color>: 공격하기 전까지 상대가 고를 수 없어요"
+		h[75] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[77] = "<color=#FFE45C><b>더블 어택</b></color>: 한 턴에 두 번 공격할 수 있어요"
+		h[78] = "<color=#FFE45C><b>기습</b></color>: 나온 턴에 상대 캐릭터까지 공격할 수 있어요"
+		h[79] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[80] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[81] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[82] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[83] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[89] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[95] = "<color=#FFE45C><b>은신</b></color>: 공격하기 전까지 상대가 고를 수 없어요"
+		h[104] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[108] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[109] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[99] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요\n<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[126] = "<color=#FFE45C><b>부활</b></color>: 처음 쓰러지면 HP 1로 다시 일어나요"
+		h[119] = "<color=#FFE45C><b>은신</b></color>: 공격하기 전까지 상대가 고를 수 없어요"
+		h[124] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
 		h[132] = "“아무것도 안 했는데 벌써 8/32이야..”"
-		h[138] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[139] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
-		h[140] = "등장: 손에서 낼 때 발동해요"
-		h[142] = "길막기: 상대는 이 몬스터부터 공격해야 해요\n드롭: 쓰러질 때 발동해요"
-		h[143] = "등장: 손에서 낼 때 발동해요"
-		h[144] = "드롭: 쓰러질 때 발동해요"
-		h[146] = "등장: 손에서 낼 때 발동해요"
-		h[147] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[138] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[140] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[142] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요\n<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[143] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[144] = "<color=#FFE45C><b>드롭</b></color>: 쓰러질 때 발동해요"
+		h[146] = "<color=#FFE45C><b>등장</b></color>: 손에서 낼 때 발동해요"
+		h[147] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
 		h[148] = "“버섯왕국은 아직 무너지지 않았다! 콜록.”"
-		h[149] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
-		h[150] = "길막기: 상대는 이 몬스터부터 공격해야 해요"
-		h[152] = "파티: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[149] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[150] = "<color=#FFE45C><b>길막기</b></color>: 상대는 이 몬스터부터 공격해야 해요"
+		h[152] = "<color=#FFE45C><b>파티</b></color>: 같은 종족의 다른 내 몬스터가 있으면 발동해요"
+		h[162] = "<color=#FFE45C><b>기습</b></color>: 나온 턴에 상대 캐릭터까지 공격할 수 있어요"
+		h[167] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
+		h[166] = "<color=#FFE45C><b>빙결</b></color>: 다음 공격 기회를 한 번 잃어요"
 		return h
 	end
 

@@ -1,0 +1,565 @@
+@Logic
+script CardSoundData extends Logic
+
+	-- extras/tools/gen_sound.py 가 만든 파일이다. 소리를 바꿀 때는 그 파일의 KIT 과 BGM 을 고치고 다시 만든다
+
+	@HideFromInspector
+	property any kit = nil
+
+	method table Kit()
+		-- 이름으로 찾는 공통 소리
+		if self.kit == nil then
+			self.kit = self:BuildKit()
+		end
+		return self.kit
+	end
+
+	method table BuildKit()
+		return {
+			weak = "c4281ea9144c4827a105105440952926", -- soundeff/urus/softHit
+			mid = "9bb77bea6e7447659a27ade05e7bf6f6", -- skill/21001009/Hit
+			strong = "e3dedc59193f4ca586a1248794391ece", -- skill/1121015/Hit
+			kill = "9f9eb5ebae9946f484146117a9b9314a", -- skill/1111008/Hit
+			hero = "57efe496883a4de5962b6619e634bbba", -- soundeff/urus/userHit
+			swing = "59a1b76d6969408ea71bbc774de87f5d", -- weapon/swordS/Attack
+			click = "972843e759204d3e9ad84e7d3fa94f83", -- ui/BtMouseClick
+			over = "68af15a836b647e2b6e084c3bc5f9b9d", -- ui/BtMouseOver
+			draw = "159bf70a74634bfc8e91a29e527a4be5", -- minigame/monsterPyramid/mouseOver
+			turn = "2401bc5b40bd46c5b5ac2aaab89b1f19", -- minigame/monsterPyramid/myturn
+			start = "baa4d881032346d59882adc0e7815f28", -- minigame/autopvp/start
+			boss = "e278d51fa2d245aa83c673afb6b7f6c0", -- minigame/BattlePvp/Boss
+			swap = "e1959763d333461daf8647305ab0de6c", -- ui/RollUp
+			refuse = "b2e5b238ead54a77960eaad21abcbc24", -- ui/SkillUseFail
+			card = "fe94ee3bd6c64b05adba9538a538f90a", -- ui/DragStart
+			level = "c198d87b06b24707864b1ac73345cca8", -- game/LevelUp
+			win = "661d59d509dd4fca834cac39d33302de", -- field/MobCarnival/Win
+			lose = "5142ceab36f34c9995faa8e89f62b1f5", -- field/MobCarnival/Lose
+			even = "437e84af2aab41959bfb9babd93674d3", -- game/MonsterBattleDraw
+			tomb = "8727e134756141c58bf2f525a1598eee", -- game/Tombstone
+			talk = "5db4f31bbcc243ec8f08713ad78dbe79", -- ui/DlgNotice
+			reward = "92dac9e2ec8f413fb0511e8635cfd187", -- game/mCardGet
+			danger = "2b2288811c534a54bce26ade48529d4d", -- game/gaugeAlert
+			star = "c638b287d5de4200aa9d2aca9593d76d", -- game/EnchantSuccess
+			fail = "7c5cf8cb85d4449a921f21c98e0352af", -- game/EnchantFailure
+			boom = "c5fae4c189e9415eb572ce36dc796690", -- ui/EnchantDestroyed
+			dice = "dfa14423790747df891a1dcb6ba2c0c3", -- field/Yut/ThrowYut
+			rps1 = "9a390a7b184f4c91b21fb05b1fbafcf6", -- ui/rpsRock
+			rps2 = "b1ca275b6f7b42e4848e49c03bcf5e95", -- ui/rpsPaper
+			rps3 = "eb6622bd28dc420fab11c4f6af4a3f13", -- ui/rpsScissors
+		}
+	end
+
+	@HideFromInspector
+	property any mix = nil
+
+	method table Mix()
+		-- 소리마다의 크기(v)와 세게 울리기까지 걸리는 초(l)
+		if self.mix == nil then
+			self.mix = self:BuildMix()
+		end
+		return self.mix
+	end
+
+	method table BuildMix()
+		local m = {}
+		m["0f213b255ab34a0e8ed258c89f3b62fe"] = { v = 0.53, l = 0.08 }
+		m["30e5a789e9204111924cafc1bc1ce33f"] = { v = 1, l = 0.09 }
+		m["892c25924e3f49f4a42dcb9a39525800"] = { v = 0.53, l = 0.08 }
+		m["e704d4ea59f4457ca1833423aef36340"] = { v = 1, l = 0.09 }
+		m["bbec511b4ba4460ea0e2f03c71695053"] = { v = 0.53, l = 0.08 }
+		m["c1e92a26ba3444e8a4a7c414995267be"] = { v = 1, l = 0.09 }
+		m["b5430bb5b1da4095a3033a408bdbffe3"] = { v = 0.58, l = 0.08 }
+		m["5a1056a232dd422d933f7e9714c24de5"] = { v = 0.67, l = 0.135 }
+		m["30401595b3734c6e9d00ddd299d2a459"] = { v = 0.53, l = 0.08 }
+		m["8fb5827f7c0b48c29d9dace900d7fe75"] = { v = 1, l = 0.125 }
+		m["620db8ccc4024c298dfc0a4acdb2dae9"] = { v = 0.64, l = 0.1 }
+		m["6632a9daa4e14fd49fbcbdcf7d01c500"] = { v = 1, l = 0.085 }
+		m["70cbe9c5803b4b029d97fb9fd3162f8c"] = { v = 0.31, l = 0.085 }
+		m["0909185a3a4245e184e9f33d6fd4d718"] = { v = 0.53, l = 0.08 }
+		m["9d6373709f0e413aa563464c7be583e5"] = { v = 1, l = 0.08 }
+		m["4bd1c1fa96a84ac3858457732ffe9c9c"] = { v = 0.53, l = 0.08 }
+		m["cafd34c902ba4af2a8747736465a8fb8"] = { v = 1, l = 0.19 }
+		m["0d7e09281e0047318ba7832299328f77"] = { v = 0.38, l = 0.08 }
+		m["0eddcb1bca304e7197cf1449dcedf463"] = { v = 0.67, l = 0.135 }
+		m["876c6bd9ed0a4606a184ff1c9ade7049"] = { v = 0.53, l = 0.08 }
+		m["de99395544a84b3095e60e7e020c05d3"] = { v = 1, l = 0.08 }
+		m["99a644b128b347e892a23011eca61cde"] = { v = 0.53, l = 0.08 }
+		m["d0dc707313934804b4c2c50942154382"] = { v = 0.41, l = 0.135 }
+		m["6eb2ef8a783c4393bd7ee6a2c199bda7"] = { v = 0.53, l = 0.08 }
+		m["c49646f7299e4c6e81e953c96e20b294"] = { v = 1, l = 0.08 }
+		m["60993c4a0c30445f8f2664d6d1cd9d92"] = { v = 0.53, l = 0.08 }
+		m["099a5f1fb2314c3fb43e38115747e7c3"] = { v = 0.37, l = 0.12 }
+		m["b5bc1177f5a44e868195ff2f38287e97"] = { v = 0.53, l = 0.08 }
+		m["79bfbaa52940459fa25d4329389fd895"] = { v = 1, l = 0.19 }
+		m["b5794d2885614ef4bc482ea6ea1ee75b"] = { v = 0.53, l = 0.095 }
+		m["f2dfb743f9f84037a74c904bc9ba34a0"] = { v = 1, l = 0.18 }
+		m["bcc1777320e547d092985fea3ebff559"] = { v = 0.58, l = 0.08 }
+		m["21d2706d79c04c8e97a65bb4cebb9006"] = { v = 0.67, l = 0.135 }
+		m["590b667674334ad1aa86eb17e509fbdd"] = { v = 0.53, l = 0.08 }
+		m["5deff8b7062042b0a0f87da58c43fba5"] = { v = 1, l = 0.2 }
+		m["ba58289ca17a4b469673f6be1adda40d"] = { v = 0.53, l = 0.08 }
+		m["1b56d2ac97464de7bbefa792366ec1e5"] = { v = 1, l = 0.329 }
+		m["bd517ccd5d074dfa988b9615088c2d19"] = { v = 0.53, l = 0.08 }
+		m["cd02ae7dfd5d423cba5bd0d1a00e6cb5"] = { v = 0.52, l = 0.11 }
+		m["10038a014c684fe88bc8550a8b60ecf8"] = { v = 0.53, l = 0.08 }
+		m["8d2fe6cfaa48476abc57f2f6b570e02f"] = { v = 0.53, l = 0.08 }
+		m["5e13b3b194d94f40b93f3f4447564f65"] = { v = 0.53, l = 0.08 }
+		m["ae5e7ae00b6c4a6781868f8e80c523a7"] = { v = 1, l = 0.08 }
+		m["8984a2486dd744fc86f1b9773bca9005"] = { v = 0.53, l = 0.08 }
+		m["a348380e90394b6abff2cf351288c2fe"] = { v = 0.34, l = 0.594 }
+		m["9674cf39456b4f5f993cfd26437efb5e"] = { v = 0.99, l = 0.14 }
+		m["9663a50fd91e40b5b2fe9fce52b3923d"] = { v = 0.53, l = 0.08 }
+		m["05db1837f8b94d35b80e39bf8198e445"] = { v = 0.57, l = 0.085 }
+		m["eaacedad1bc14f0b899fd1bc2def289e"] = { v = 0.56, l = 0.12 }
+		m["8d7768b65023498ab947eebce2e6e0fc"] = { v = 0.43, l = 0.484 }
+		m["5d2e0231e89943809cb3d0948de96050"] = { v = 1, l = 0.09 }
+		m["54af99d4282f423d8d2b211366090cb1"] = { v = 0.73, l = 0.11 }
+		m["d83b6b6db5ce485797e1667098d8a7ca"] = { v = 0.98, l = 0.678 }
+		m["a4fa84597fe8427c8183ada7478eabd1"] = { v = 0.47, l = 0.16 }
+		m["dd3108a49bb44549a7d0ba53cb2dbd7d"] = { v = 0.53, l = 0.08 }
+		m["c8d2adaa391548378d340f5ff469c64b"] = { v = 0.42, l = 0.299 }
+		m["8e72515d990942819990b3baf9336d45"] = { v = 0.47, l = 0.314 }
+		m["fb2922e0445f48b68a201e2c2e47b923"] = { v = 0.58, l = 0.195 }
+		m["53886556ff3e4d1c95e326a3ac4bbf1e"] = { v = 0.67, l = 0.085 }
+		m["55c2fbeec8ae477cac8297cd77a586b0"] = { v = 1, l = 0.085 }
+		m["b020753389f94f39abc29826528508a5"] = { v = 0.66, l = 0.08 }
+		m["ba51f048210d4c9bb0326dbbc6da2e84"] = { v = 0.57, l = 0.14 }
+		m["21ac666399fd4adf8a1bfc197c2a20bd"] = { v = 0.83, l = 1.282 }
+		m["5d70c04f900a4a4ba95ca1ecad8f5767"] = { v = 0.73, l = 0.135 }
+		m["dbc755c0609e45f39f6b76a5ed119921"] = { v = 0.73, l = 0.135 }
+		m["464157c2cc2346ecb161e9e874aed48b"] = { v = 1, l = 0.18 }
+		m["ebdc6045118f43b78f4d607cebaa58bc"] = { v = 0.53, l = 0.08 }
+		m["5426f991bb464ae9af69332eeab59a71"] = { v = 0.84, l = 0.12 }
+		m["f135fc39ffe94be18ef9c0f82d3669c5"] = { v = 1, l = 1.352 }
+		m["7c8e5f1ef0b549c59aec820909458d4f"] = { v = 1, l = 0.09 }
+		m["c611ae50c5d84814a6d2ccfad8a472c5"] = { v = 0.53, l = 0.08 }
+		m["d48ec1cc57a247028f390041fc89c97f"] = { v = 0.71, l = 0.374 }
+		m["5da7bb48092947f395e9f76f601323ca"] = { v = 0.76, l = 0.374 }
+		m["64795afda95e4b7dbdbdfe731e7d405a"] = { v = 0.81, l = 0.484 }
+		m["4b30c20fe39447409fd6a13d5a792669"] = { v = 0.66, l = 0.05 }
+		m["a1a425ae3c1c49afa068ee212676c5dc"] = { v = 1, l = 0.15 }
+		m["b2d0d0fc18c3441ca40a3d784cbfbfec"] = { v = 0.35, l = 0.554 }
+		m["54da9a7be69645a0a75fd4e738020a2b"] = { v = 1, l = 1.212 }
+		m["7e62c74fe418413cb5b85d191fcc1f53"] = { v = 0.68, l = 0.07 }
+		m["a70995b9142d41b5aa76586053bc49be"] = { v = 0.34, l = 0.404 }
+		m["768c8b964e154866b2c79dafc1215d17"] = { v = 0.67, l = 0.035 }
+		m["2e9dbbaf840b41c5a3385e23c6c16b4e"] = { v = 0.52, l = 0.584 }
+		m["a3146f52002b422bb0cdb29a49023448"] = { v = 0.44, l = 0.369 }
+		m["d02ad2c1950846cc865dc2d041036564"] = { v = 0.26, l = 0.055 }
+		m["f56f8b7a7679423ca9e5481febd1e669"] = { v = 0.45, l = 0.28 }
+		m["200b85bd0ce54b65abce48573540faf1"] = { v = 0.53, l = 0.08 }
+		m["096c50e7e8e048539fd3be0ca229b3fa"] = { v = 1, l = 0.08 }
+		m["869aea67272b44b7a2b12e9249432f87"] = { v = 0.53, l = 0.08 }
+		m["6783b7baa93d49eba29b4d56332f0a7f"] = { v = 1, l = 0.08 }
+		m["d372ec233f8f4628b633092a2c81d473"] = { v = 0.53, l = 0.08 }
+		m["7dfabece349c4f7482bea41ab7af7acb"] = { v = 1, l = 0.08 }
+		m["918eee0db98e4c1ba39030cf029f94c1"] = { v = 0.53, l = 0.08 }
+		m["731cc3a78a4242759082970dd35457c0"] = { v = 1, l = 0.08 }
+		m["f66c0778e3af47ea924c835f29054ffb"] = { v = 1, l = 1.352 }
+		m["7851e9ef3c0b4a91aad4570b797b111c"] = { v = 1, l = 0.09 }
+		m["5e8b557430cf44e8a045a546a33dc889"] = { v = 0.53, l = 0.08 }
+		m["d3daf7285d1b4cf2a7839135ac1663ae"] = { v = 1, l = 0.105 }
+		m["b71af5ae557346a4a8336a26cdde0c54"] = { v = 0.76, l = 0.374 }
+		m["0230435a9ffb45c382b1c5fb8acc12c2"] = { v = 0.53, l = 0.08 }
+		m["a18ad389cdbc4e53aebf55c12e35ea28"] = { v = 1, l = 0.105 }
+		m["103a5386119f44538d83e2b1ce379d26"] = { v = 0.72, l = 0.08 }
+		m["0dda34255e074695abc871bf84ae14b9"] = { v = 0.72, l = 0.08 }
+		m["4ddc2ca276044793a173ac8cddffbb6e"] = { v = 0.72, l = 0.08 }
+		m["b6565ead75e04f9893b2af09657e91d9"] = { v = 1, l = 0.08 }
+		m["2e6c24317d454c0a9ede4d2673f8802a"] = { v = 1, l = 0.08 }
+		m["2ebe8c3825ee495f886bdea919c520ed"] = { v = 0.42, l = 0.04 }
+		m["cec23c4127b14b6da4246eda704d5c85"] = { v = 0.41, l = 0.21 }
+		m["c6c985e5ea634b859092ae3d96ac5c42"] = { v = 0.42, l = 0.04 }
+		m["f211f356c7e346e2911ff490944b8c42"] = { v = 0.34, l = 0.035 }
+		m["66876f291cd849a98fcda1adcf548682"] = { v = 0.42, l = 0.04 }
+		m["7ad64c5a30964136a694bcfc52a48618"] = { v = 0.64, l = 0.1 }
+		m["34549c9bbcd046abb89fec06e0ee761d"] = { v = 1, l = 0.085 }
+		m["cf2cad54348046a1b74a6c9739ed42b5"] = { v = 0.69, l = 0.953 }
+		m["c1454cc8daef4357911bb396db53f3f6"] = { v = 0.54, l = 0.075 }
+		m["505a3b78a5e14dfe980cc63ca8fad370"] = { v = 0.47, l = 0.085 }
+		m["3002e1077f4b4db590bc7c7d82f28976"] = { v = 0.59, l = 0.145 }
+		m["94b721bcc6d2404cbb1c0b1e13878eeb"] = { v = 0.67, l = 1.033 }
+		m["6444bd2181fe43c487d52677f2ab1040"] = { v = 0.77, l = 0.18 }
+		m["d635ceac3bf54f13891b268db8f2e565"] = { v = 1, l = 0.09 }
+		m["aac446a979e54f3cbe81274561fd62e3"] = { v = 1, l = 0.085 }
+		m["e35d980959fe4cd3b8302331cfa742c3"] = { v = 0.89, l = 0.439 }
+		m["fe21c9f0eff348028577e5be813b2853"] = { v = 0.31, l = 0.234 }
+		m["088ea24ea32146b5ba7bcbe2bdf9ea0a"] = { v = 0.36, l = 0.449 }
+		m["080d049df59b43678aaff6aa45109599"] = { v = 0.31, l = 0.294 }
+		m["5b862c8125ff400092c938c96b6bd678"] = { v = 0.34, l = 0.464 }
+		m["bf225c105f9f4de683be802b91d912d9"] = { v = 0.45, l = 0.269 }
+		m["eb5c7e3e2f204d9a8f75cbe6ae413dc1"] = { v = 0.38, l = 0.165 }
+		m["2a9081ba90374118b54c6a78cdfcf33e"] = { v = 0.43, l = 0.878 }
+		m["f514da81d3254db482941e3023a03a19"] = { v = 0.3, l = 0.349 }
+		m["8d052a6ca6a64550a8b8ddd2927fca5f"] = { v = 0.52, l = 0.254 }
+		m["ed092eee37cf4eb7971880700727024c"] = { v = 0.98, l = 0.185 }
+		m["d8e8c92a348b47a78cddd55b79de7599"] = { v = 0.41, l = 0.105 }
+		m["ab58f6fd99974343bd1a5f71268e780a"] = { v = 0.33, l = 0.075 }
+		m["2dce8f92b97c42049d9cf6de03081e8c"] = { v = 0.36, l = 0.11 }
+		m["5412c134c4e743e0bb20d5fad50157c1"] = { v = 1, l = 0.095 }
+		m["4e9c63a1a380426987dde38a099cd81e"] = { v = 1, l = 0.155 }
+		m["1be7a0a705ee45dea337c9d0ceda28c9"] = { v = 1, l = 0.08 }
+		m["5490ef0a18ab4ddf8222ccc13dae39c9"] = { v = 0.63, l = 0.095 }
+		m["f4adcd9009a642d3ab065f8ffa9fdee2"] = { v = 0.53, l = 0.08 }
+		m["4ba44ff83cb3471b84f9035c9a8ee64f"] = { v = 1, l = 0.269 }
+		m["0b650a06ee004e3085ad68ebcfd03cd4"] = { v = 0.4, l = 0.09 }
+		m["9f58aa5fb1cf4dbe9b998646b4038a74"] = { v = 0.48, l = 0.08 }
+		m["f953084aff1e45cda271d6db4f95c050"] = { v = 0.4, l = 0.085 }
+		m["09ecbff8403c45a89b1d51921ac7ac17"] = { v = 0.46, l = 0.08 }
+		m["fa97b21bee354e1180b779c5ef0b3066"] = { v = 1, l = 0.095 }
+		m["7cd858dff40e4c97acaf007455237e38"] = { v = 0.65, l = 0.14 }
+		m["8f98d393b90e4fa99ad44984ea372489"] = { v = 0.28, l = 0.065 }
+		m["002df6bfe5a14b6091ba140b53dbde8a"] = { v = 0.28, l = 0.07 }
+		m["78fb15cfb622489293a78f213a55ee31"] = { v = 0.36, l = 0.075 }
+		m["e5ea72de40dd471fa531d948cb521026"] = { v = 0.63, l = 0.16 }
+		m["21a3c66b164d47c4a67c95c2980c0eff"] = { v = 0.28, l = 0.065 }
+		m["94cd6d5f795e4398b667728bf636b091"] = { v = 0.28, l = 0.07 }
+		m["67d5a0ced2bc43aea41be192960e6d14"] = { v = 0.35, l = 0.075 }
+		m["045e0fad1fce4f0f804d2ee4718742c3"] = { v = 0.74, l = 0.439 }
+		m["8a16cff8b0554dea89b86191e77f4761"] = { v = 0.34, l = 0.07 }
+		m["0471444e506944119f2af5fda1060b2d"] = { v = 0.64, l = 0.09 }
+		m["1f090d5af37e4aa29dab84de51fea755"] = { v = 0.99, l = 0.145 }
+		m["fdeaf163a6224255b9c52871d9ba0a01"] = { v = 0.32, l = 0.07 }
+		m["2155e76eda034a6b87d65b189ffd9355"] = { v = 0.45, l = 0.1 }
+		m["c7849311e89d4a59a3b1204f177443ad"] = { v = 0.71, l = 0.374 }
+		m["9e26a5386c514d90bf86dc6913e2b75b"] = { v = 0.37, l = 0.085 }
+		m["106b18a499774e6086993008b50edca1"] = { v = 0.56, l = 0.1 }
+		m["545c60960d8d476a84c5e1f330a0a8d4"] = { v = 0.71, l = 0.374 }
+		m["14534b2c2d0843efac1b3e75cced88da"] = { v = 0.76, l = 0.374 }
+		m["9ee7ed885dc1475ea6373313e79ff7d9"] = { v = 0.92, l = 0.524 }
+		m["1672763305dc4ce5b07a22f2f14229f6"] = { v = 0.49, l = 0.768 }
+		m["22e3ca5e2e6c469bada451a0ea33219d"] = { v = 0.42, l = 1.167 }
+		m["a2071b7564334b619485fae67a44ebb4"] = { v = 0.66, l = 0.075 }
+		m["4bb3a91d99e54ea1951199756a6079b1"] = { v = 0.37, l = 0.07 }
+		m["5827be9e5da74c83aa45baddf4ac611f"] = { v = 0.53, l = 0.07 }
+		m["acd6ea5e601a4fafbdec9845dffc563b"] = { v = 1, l = 0.13 }
+		m["d8fcff7c8bd54d37bee9aa474b6ca66d"] = { v = 0.31, l = 1.427 }
+		m["81aae2c5587e45a89cc60dc8df74dcfa"] = { v = 0.25, l = 0.085 }
+		m["fce24d054d444fd4b2d5777d121a501c"] = { v = 0.48, l = 0.125 }
+		m["7d18aca0a42a4395b12b6d0162c81f30"] = { v = 0.86, l = 1.347 }
+		m["37bd7b6d330e4ceaa70eb6f3e822a11e"] = { v = 0.65, l = 0.1 }
+		m["4ecb8d8f0a5d412f9e2901c55d849847"] = { v = 0.52, l = 0.07 }
+		m["24961c1bc7f7437fabe44352a5ea4a24"] = { v = 0.73, l = 0.464 }
+		m["41aec657c9bd4980ae6524912e78a3d5"] = { v = 0.5, l = 0.09 }
+		m["e94940cdd84d40e8b2abf781f2d0e5a9"] = { v = 0.47, l = 0.125 }
+		m["fd670bffc74f4b9e88499c14e3a6630f"] = { v = 0.53, l = 0.08 }
+		m["2d7d750260204873bd8e0f1f8d6c946b"] = { v = 0.53, l = 0.08 }
+		m["5f543a3840b04e08a701a9957f02cd09"] = { v = 0.62, l = 0.414 }
+		m["2965518287be4e528f7a3e46ed13ca85"] = { v = 0.53, l = 0.08 }
+		m["cc0c897de50243b4918e26338ff7ce51"] = { v = 0.62, l = 0.414 }
+		m["05c2c35cb8d14ad59a0de03e6bd891fc"] = { v = 0.29, l = 1.048 }
+		m["01c18b475d034421a49eceb0e8177dab"] = { v = 0.59, l = 0.918 }
+		m["87191102a92f4ee88c2ac991d98309b1"] = { v = 0.48, l = 0.075 }
+		m["fc5c3ac974714a9597105879e36c791e"] = { v = 0.81, l = 0.13 }
+		m["38584ee025144ddaa0de1d529928a949"] = { v = 0.41, l = 0.095 }
+		m["4c3420d74b6e4ef59493d09ec1edc5ca"] = { v = 0.47, l = 0.095 }
+		m["767b7de0d1e9447b91edbaeed49e7c2b"] = { v = 0.59, l = 0.918 }
+		m["cfcbfc411dd24728a16c95e16534c093"] = { v = 0.5, l = 0.09 }
+		m["b8d8403e475a4fcb81b9ce80e7ca36eb"] = { v = 0.57, l = 0.12 }
+		m["fe85652078c143c69255af4edddad33a"] = { v = 0.53, l = 0.08 }
+		m["53e057d84eb143e4a2cf517b7ccc52d7"] = { v = 1, l = 0.125 }
+		m["33584656c11a427692fe55ddbb09f4c3"] = { v = 1, l = 0.08 }
+		m["4937ec25bb66454a970387b05f588ca6"] = { v = 0.63, l = 0.095 }
+		m["d59798371a874edd8e55be01d94b5df4"] = { v = 0.53, l = 0.08 }
+		m["7c5609b8efc34e7687c35316201a1672"] = { v = 0.6, l = 0.21 }
+		m["13da6f49640c4f4ba2e2d6cfd2602c4a"] = { v = 0.6, l = 0.324 }
+		m["c2d3ac5bd0604ff4a82f2ecc495fc03d"] = { v = 0.27, l = 0.075 }
+		m["28d4afab8cb04880b883bcf4135653de"] = { v = 0.37, l = 0.08 }
+		m["6188671d8309446eab0909d7ee5bee70"] = { v = 1, l = 0.239 }
+		m["944d1dec5b2c460fad905801f1d0f7b4"] = { v = 0.52, l = 0.115 }
+		m["edc925f885a34abe88a349136351a2e2"] = { v = 0.45, l = 0.125 }
+		m["3809f1026ba34b2ea000f8ad0b3b86d4"] = { v = 0.35, l = 0.155 }
+		m["5f5b1643713a48529308e970f526b6fa"] = { v = 0.57, l = 0.085 }
+		m["1139eab8a97d44448c516147bbc2117b"] = { v = 0.6, l = 0.19 }
+		m["2579264c00b14586ad112da3a2041311"] = { v = 0.32, l = 0.738 }
+		m["dc36bd5a545a44ad95a4ac6dbeec1fea"] = { v = 0.42, l = 0.15 }
+		m["c27a12c3d9a64fc384b27d145d00b00b"] = { v = 0.3, l = 0.175 }
+		m["05574c57999246129e699b3632eb3d8a"] = { v = 0.81, l = 0.075 }
+		m["4a3587eb4f094e3786b214e5b5f3f360"] = { v = 0.39, l = 0.07 }
+		m["1fb82cb13b2a45cdbff74772e3958b9b"] = { v = 0.5, l = 0.065 }
+		m["0cca47ebc8d446288fb54669d90cd711"] = { v = 1, l = 0.489 }
+		m["6de4a479bd344a3688d8c28a8b46c0f2"] = { v = 0.51, l = 0.06 }
+		m["ba4aab7d12af410ea2cc7e3fbc97ec54"] = { v = 0.62, l = 0.06 }
+		m["e1fee594c7c643a79f2de2bf9b02b350"] = { v = 0.69, l = 0.229 }
+		m["0dc99e83905746639700b7b3df6b7374"] = { v = 0.44, l = 1.297 }
+		m["f8ed030a9a014ce28158c7c02ac5fcd0"] = { v = 0.53, l = 1.347 }
+		m["db76961ec5a24e7c9a9c8f2ca12630d9"] = { v = 0.36, l = 1.277 }
+		m["7cd7d35982884284912615d6ac8f0ea6"] = { v = 0.51, l = 1.073 }
+		m["c36929cb92e74cbebdbb9bd024253038"] = { v = 0.9, l = 0.1 }
+		m["653bf199b75e48bd88f5bc931bb19145"] = { v = 1, l = 0.105 }
+		m["f303ac2fc79f4799b78129e7eba141ec"] = { v = 0.59, l = 0.1 }
+		m["744bde06e34c4793a60adb5af8c00e27"] = { v = 0.33, l = 0.1 }
+		m["c714efd306fa475e8a985b66365849cf"] = { v = 0.54, l = 0.125 }
+		m["44cac8c416224a89a0b2b2c0bbe0b971"] = { v = 0.4, l = 0.364 }
+		m["462bab718e984714933f0c8027959965"] = { v = 0.63, l = 0.589 }
+		m["fa669170a0154d54917a2809807f6ed4"] = { v = 0.56, l = 0.559 }
+		m["e8eb5cd27a23405291097222ceeca628"] = { v = 0.24, l = 0.574 }
+		m["041d3e3913e84b03b47d241bbe409dff"] = { v = 0.45, l = 1.112 }
+		m["c028008006ae4a738fafc5a2f02c8a06"] = { v = 0.3, l = 0.08 }
+		m["558d850416b9432195c1888935581bb1"] = { v = 0.37, l = 0.095 }
+		m["9370a59aae5341d2862fc1ab2c17f2fa"] = { v = 0.53, l = 0.993 }
+		m["28ee6e0eac4249d38385510c04463f96"] = { v = 0.42, l = 0.793 }
+		m["84d7716f2e6d42c098c8c20f2831cd88"] = { v = 0.4, l = 2.03 }
+		m["d6581acb36774325ac9b7cb46845628a"] = { v = 1, l = 0.145 }
+		m["e10624eda4e8474293344cf2d3533235"] = { v = 0.76, l = 0.888 }
+		m["7a3299a3def642e399dc3816073fcf0a"] = { v = 0.63, l = 0.863 }
+		m["e5a76e1ebdc340d7aa41f79d25f49973"] = { v = 0.95, l = 0.05 }
+		m["4df79da5edb9456889d7f19f1c19faae"] = { v = 0.55, l = 1.976 }
+		m["25375e7f22194aec804cecf4dec78eb6"] = { v = 0.24, l = 0.958 }
+		m["dd26516e124d49d78fadf2cd3f6366d5"] = { v = 0.27, l = 1.063 }
+		m["50c02cd512ee41468915f8385103708a"] = { v = 0.9, l = 0.1 }
+		m["9a56b7f08fcc4688bc182d6889f9b905"] = { v = 1, l = 0.105 }
+		m["2c72486556354ed7b69aed54e7ff3d0b"] = { v = 1, l = 0.105 }
+		m["d2bbcafc5e5f436f88e86307be02d0c3"] = { v = 0.34, l = 0.105 }
+		m["a6646bf10a874b8c88a2ea823fce6ded"] = { v = 0.49, l = 0.254 }
+		m["5585f53a7e4349a0b512aa4379ae1d2d"] = { v = 0.59, l = 0.105 }
+		m["8681f7ce333f49be932b9fe10e3ab31c"] = { v = 0.28, l = 0.743 }
+		m["40ffc2ab97de4a2b8de32fe72486ff06"] = { v = 0.75, l = 0.988 }
+		m["5bbba8eec093474cb91c0a70b81667f9"] = { v = 0.67, l = 1.596 }
+		m["8257cc62a72149e09abc7bd4daa69bf5"] = { v = 0.76, l = 0.838 }
+		m["a270e3388573455cbd6ae5bfb67a44a0"] = { v = 0.47, l = 0.22 }
+		m["7dd03981265b4d9a8c638bf0b18649cc"] = { v = 1, l = 0.324 }
+		m["73b2c07354d14d15bfa27b8629d1a98b"] = { v = 0.45, l = 0.229 }
+		m["fda4b4350ef14f07b2de294974efe1aa"] = { v = 0.72, l = 0.1 }
+		m["039d09d0013640b182a7588ac2d34553"] = { v = 0.36, l = 0.06 }
+		m["d07011d88da0400e8018379396e564b9"] = { v = 0.3, l = 0.215 }
+		m["956ddfb53d7845ce972acab3e51b05e1"] = { v = 0.73, l = 0.06 }
+		m["8faeed3b8ca64163a5121864db093e7a"] = { v = 0.63, l = 0.265 }
+		m["46cbe217704949a5b570100f6648a2d1"] = { v = 0.71, l = 0.16 }
+		m["81a8c21eaf31429aa21ccaa63afc1b35"] = { v = 0.53, l = 0.06 }
+		m["384e71cfc38a4ab1b8a10963cae6365f"] = { v = 0.48, l = 0.145 }
+		m["be18b6cf4ef54178b6bd2bde33bddd27"] = { v = 0.66, l = 0.085 }
+		m["48c2f4049db54b3b88b9144320d3d41a"] = { v = 1, l = 0.06 }
+		m["879c81c8fc274aea87dc673de48ab5d1"] = { v = 1, l = 0.244 }
+		m["dd41b59fa6dd4ade95b786ba67119eeb"] = { v = 0.29, l = 0.419 }
+		m["cd25381c04e84ba08d2249da27c7adf9"] = { v = 0.97, l = 0.584 }
+		m["ea53581592644250a0012f1056b1f48d"] = { v = 0.65, l = 0.105 }
+		m["f7c422ca8b6a4a2791b78f5e17c05521"] = { v = 0.34, l = 0.105 }
+		m["15dbe85bfdff4d88a7c5a1bfb29530d0"] = { v = 0.88, l = 0.319 }
+		m["e82a141e03a64a3aa435aa436e2f8778"] = { v = 0.31, l = 1.676 }
+		m["6dfb6e7b79ce4fe0894149da0ff080a0"] = { v = 0.5, l = 0.309 }
+		m["a0cda3bb612a454bb115f3fa1f7c8ecb"] = { v = 0.5, l = 0.309 }
+		m["340727d0eb1b4fa19f2467aad22aaa88"] = { v = 0.84, l = 0.075 }
+		m["85d8d1c88ba542ba95b63e7aa65a02e5"] = { v = 0.38, l = 0.08 }
+		m["ff0b09aea3e44e46af28ad1a61ce78d0"] = { v = 0.38, l = 0.08 }
+		m["b0513adf3c9240aba4bb65312c776127"] = { v = 0.75, l = 0.065 }
+		m["a38344c9fff9422ea94c2159fbf5c292"] = { v = 0.53, l = 0.07 }
+		m["6ecfc12265544c9d86c4cfcefaf8dee5"] = { v = 0.33, l = 0.075 }
+		m["38b3746642b14a46ad1469afa3401287"] = { v = 0.43, l = 0.978 }
+		m["95b29152ff9e470eb976a8c3af2b6ec3"] = { v = 0.4, l = 0.279 }
+		m["cae94cebfe594e7d9da3788475d0126e"] = { v = 1, l = 0.075 }
+		m["8db78f79ff624859b2499cd225e4366d"] = { v = 1, l = 0.11 }
+		m["3f57147ef5f64f769dd812d79dc5f314"] = { v = 0.75, l = 0.065 }
+		m["cbcde0e889a5455a81fd384127985832"] = { v = 0.53, l = 0.07 }
+		m["e6d3ac8b97964467982ec02d0d1740bc"] = { v = 0.33, l = 0.075 }
+		m["83028a3eca784a8589d8a787e03a2f14"] = { v = 0.41, l = 0.03 }
+		m["d83cac705e0f47b9a3810eca1afcfedb"] = { v = 0.61, l = 0.045 }
+		m["d69b1c54ee234444830610df07f6e68b"] = { v = 0.2, l = 0.843 }
+		m["e8302c3f8c954b9286ef4f3a4e1fe443"] = { v = 0.3, l = 0.06 }
+		m["4c795c386e384c72ba6dc4246e0725f3"] = { v = 0.24, l = 0.175 }
+		m["190d037bdd5f4f5da286bb9342256a82"] = { v = 0.28, l = 0.03 }
+		m["c801564dcebf4ff19bcd514a643b2141"] = { v = 0.68, l = 0.025 }
+		m["cdf9f5cb3ff94ccfab4bc3ca893833da"] = { v = 0.22, l = 0.843 }
+		m["7cbde981408342e6aa99de572b660424"] = { v = 0.29, l = 0.155 }
+		m["de8d2ad4304a49d2be1ec5f69fcdd16c"] = { v = 0.24, l = 0.09 }
+		m["a17ef76bb7374282b2424cd1eb07ccc3"] = { v = 0.24, l = 0.1 }
+		m["08f2d97922a949fab3f4908e93dd69ae"] = { v = 0.48, l = 0.06 }
+		m["6bce57f488af4d85b75d6a99e36f6764"] = { v = 0.34, l = 0.085 }
+		m["c8cfd1b44a4342fbb8dc86d6a93d6893"] = { v = 0.25, l = 0.998 }
+		m["9b8af43d2fed44669e93b6dfd6ff0809"] = { v = 1, l = 0.0 }
+		m["03fb6e29796a499f8b64ddf0d5f13e75"] = { v = 1, l = 0.0 }
+		m["cfe75ab23e694f868b6a6268d92e2347"] = { v = 1, l = 0.0 }
+		m["98ee0fca0e024ab8be710fe1add1f070"] = { v = 1, l = 0.0 }
+		m["0a64e7620ece4abd8655aedfe4f9a720"] = { v = 1, l = 0.0 }
+		m["6366f30d5f594e1aa1509c7d31b54417"] = { v = 1, l = 0.095 }
+		m["0338dd67e57046cf87387ca3fb0c1707"] = { v = 1, l = 0.165 }
+		m["cb7ea49078d24d98aed70f4b55dc389a"] = { v = 0.8, l = 0.115 }
+		m["7fab3ee80377412fbbcfd5991a9e909b"] = { v = 1, l = 0.0 }
+		m["c534acfc4c42425e989ae54bdb1e6ba0"] = { v = 1, l = 0.0 }
+		m["19fe3a3213a34428b670018a25d3997f"] = { v = 1, l = 0.279 }
+		m["916eaee772684014a704ba375cfe2ffc"] = { v = 1, l = 0.0 }
+		m["623b5455f5ad408ab236f0f6e0c20cc4"] = { v = 1, l = 0.0 }
+		m["3859035f89b043cb937939722fda44fe"] = { v = 1, l = 0.0 }
+		m["2dac51717a994d3cabf9adc9c9d9485a"] = { v = 1, l = 0.0 }
+		m["91e790a77cd04c4c9fff56b35e90e6c0"] = { v = 1, l = 0.075 }
+		m["30c7567e4a0043a1aa5bf7b00a2d3cc2"] = { v = 1, l = 0.0 }
+		m["cd055444b4544e6db714dcfb9f37ae93"] = { v = 1, l = 0.0 }
+		m["380a5356414c4ce3b6c88c470281ca81"] = { v = 1, l = 0.0 }
+		m["0c37a62ded6640f6a77cf612aaee453a"] = { v = 1, l = 0.0 }
+		m["16d23f5963f34365a673096bf73d235e"] = { v = 1, l = 0.045 }
+		m["8dcc51f9e6fc49cfb4336d799a658cc5"] = { v = 1, l = 0.06 }
+		m["8cc5a60b63894dd188d2f895e5c204e7"] = { v = 0.51, l = 1.956 }
+		m["03b77e655194444b9d1ddffaf0bd9128"] = { v = 0.4, l = 0.614 }
+		m["19af147f851745b5b41be665d6b00ffc"] = { v = 1, l = 0.319 }
+		m["8a4f9aa58b3f4ad9b222f48a6a6c7c40"] = { v = 0.81, l = 0.439 }
+		m["5381b0b31a524910917dea06408ee58f"] = { v = 0.88, l = 0.624 }
+		m["154f797432104a0b9de86cdb7c9e7a6a"] = { v = 0.65, l = 0.09 }
+		m["5044fe5629044efd8da504d153fae348"] = { v = 0.36, l = 0.075 }
+		m["f283e65591c744da86b634b23f511b54"] = { v = 0.38, l = 0.065 }
+		m["27144cdcb71e40fba845e2f084b257ab"] = { v = 0.4, l = 0.424 }
+		m["08e38d11bd3442929a74fded2a73c788"] = { v = 0.44, l = 0.04 }
+		m["98fbeec0bc974243bcd6625b5e3adf8a"] = { v = 0.28, l = 0.175 }
+		m["2cc05078af454fa3a7856b9fb65ed61f"] = { v = 1, l = 0.08 }
+		m["aa96c1117c634a23b56440be8de39037"] = { v = 0.62, l = 1.661 }
+		m["126c6c38b607458f81a9b49f16ece310"] = { v = 0.42, l = 0.05 }
+		m["5be65b82737a47dca7e0d1330e8f9175"] = { v = 0.25, l = 0.07 }
+		m["acb0f70275b7422dbcc8a395cbbd9d28"] = { v = 1, l = 0.07 }
+		m["6c7c28167b9049419435cc53001cef0c"] = { v = 0.79, l = 0.254 }
+		m["7cd226c20ed540dd80e5cad6f49229e5"] = { v = 1, l = 0.065 }
+		m["5be2bfc98ac5406485fd89dac2278ad4"] = { v = 1, l = 0.065 }
+		m["ad63f4c64f304b6c876fb68511addb87"] = { v = 1, l = 0.085 }
+		m["8428eead61ca45c18cd8eb7644fe5f0b"] = { v = 0.43, l = 2.265 }
+		m["76df240846e844de88b0e5a1bb6936f0"] = { v = 0.46, l = 1.806 }
+		m["fbc82c9f2524497c81aea0a647043ab9"] = { v = 0.51, l = 0.07 }
+		m["eb7f504670a14802a48cc94f4eb66848"] = { v = 0.35, l = 0.364 }
+		m["f8d207ec26bf412a85d6ef004c0ae597"] = { v = 0.64, l = 0.165 }
+		m["5522ad3f293a4ad5a28ff3137ab54d02"] = { v = 0.45, l = 2.679 }
+		m["d915b6a011fc4ea289569625906f4b8b"] = { v = 0.36, l = 2.21 }
+		m["6bc060e746fc4c98b744d31ae3c2926e"] = { v = 0.64, l = 0.165 }
+		m["2759282e7fce4abfa3960aa05c17b04a"] = { v = 0.36, l = 2.21 }
+		m["cd790a500e8d47fe9cb694d501a07432"] = { v = 0.45, l = 2.679 }
+		m["407686b2ad2f419cb2e282c459e28232"] = { v = 0.32, l = 0.22 }
+		m["6083bbc3fc344f91a4da269728840d01"] = { v = 0.51, l = 0.808 }
+		m["25437e68eaf242169adeaf80c027b68c"] = { v = 0.68, l = 0.155 }
+		m["c0ed29030ffb425bb438a0f45cece263"] = { v = 0.56, l = 0.13 }
+		m["3cfe15e5a5dd4e9bbedecfef7fdc4e2a"] = { v = 0.33, l = 0.509 }
+		m["505f047f3dbc435484ead6ca2cf89dae"] = { v = 0.62, l = 0.259 }
+		m["dd395ffe894049ce82e09e6f06646cec"] = { v = 0.53, l = 0.08 }
+		m["dfd3feba7b654d089daec5c584f857bf"] = { v = 1, l = 0.09 }
+		m["75ac7a6e2e9b48f08bf5b188993db36e"] = { v = 0.43, l = 0.484 }
+		m["d93970b7506e4896a8552b67b2db4ba4"] = { v = 1, l = 0.09 }
+		m["9dcb7932a7d64778856b1169ad2b0820"] = { v = 0.73, l = 0.11 }
+		m["b95f1c447882480f874f4b45ddb0f33b"] = { v = 0.82, l = 0.703 }
+		m["03b8999f54b84d42881bdab653a676b9"] = { v = 0.56, l = 0.18 }
+		m["a61715af6a6e417c85e3549335fdbe11"] = { v = 1, l = 0.095 }
+		m["1a7d9c71ef7942538f3eba92d3451b0c"] = { v = 0.3, l = 0.085 }
+		m["ea9758dec7514448a180d14aae3bb461"] = { v = 0.86, l = 0.429 }
+		m["fc9be19cb20c4804b9dca70a7de140d9"] = { v = 0.34, l = 0.08 }
+		m["c450be552dba47c88cf1e55ca1e7f109"] = { v = 0.79, l = 0.085 }
+		m["4be8734c531f48e899db39e140c600ba"] = { v = 0.69, l = 0.205 }
+		m["5e2953cabfed48dc8679840ed23424df"] = { v = 1, l = 0.654 }
+		m["2c30d39ced5d411e924a7458af9f9e44"] = { v = 0.43, l = 0.07 }
+		m["4d8f53fc0ee54873a05eb1a86d4e726e"] = { v = 0.74, l = 0.254 }
+		m["6f39182c7cb1406c9a986ddf44c57fcb"] = { v = 0.4, l = 0.065 }
+		m["35bd66fd8a5c47baa1178712bc8092b7"] = { v = 0.75, l = 0.534 }
+		m["8c96726a88bd4cb0bc9e7984b5cf197d"] = { v = 1, l = 0.489 }
+		m["2aabf3819d5b4eb9a69a5144c27e5090"] = { v = 0.56, l = 0.09 }
+		m["6e576bff22fb40609123882edfa0d723"] = { v = 0.46, l = 0.09 }
+		m["aad98f3649084ee3ac2609f3d1848204"] = { v = 0.53, l = 0.09 }
+		m["0e3a97f6a83844859166d34a5a56b507"] = { v = 0.87, l = 0.649 }
+		m["c4281ea9144c4827a105105440952926"] = { v = 0.38, l = 0.03 }
+		m["9bb77bea6e7447659a27ade05e7bf6f6"] = { v = 0.44, l = 0.05 }
+		m["e3dedc59193f4ca586a1248794391ece"] = { v = 0.46, l = 0.05 }
+		m["9f9eb5ebae9946f484146117a9b9314a"] = { v = 0.6, l = 0.065 }
+		m["57efe496883a4de5962b6619e634bbba"] = { v = 0.64, l = 0.03 }
+		m["59a1b76d6969408ea71bbc774de87f5d"] = { v = 0.58, l = 0.115 }
+		m["972843e759204d3e9ad84e7d3fa94f83"] = { v = 1, l = 0.075 }
+		m["68af15a836b647e2b6e084c3bc5f9b9d"] = { v = 0.3, l = 0.06 }
+		m["159bf70a74634bfc8e91a29e527a4be5"] = { v = 0.71, l = 0.06 }
+		m["2401bc5b40bd46c5b5ac2aaab89b1f19"] = { v = 0.45, l = 0.115 }
+		m["baa4d881032346d59882adc0e7815f28"] = { v = 0.53, l = 0.244 }
+		m["e278d51fa2d245aa83c673afb6b7f6c0"] = { v = 0.3, l = 2.2 }
+		m["e1959763d333461daf8647305ab0de6c"] = { v = 1, l = 0.075 }
+		m["b2e5b238ead54a77960eaad21abcbc24"] = { v = 0.3, l = 0.05 }
+		m["fe94ee3bd6c64b05adba9538a538f90a"] = { v = 0.94, l = 0.22 }
+		m["c198d87b06b24707864b1ac73345cca8"] = { v = 0.43, l = 0.16 }
+		m["661d59d509dd4fca834cac39d33302de"] = { v = 0.76, l = 0.269 }
+		m["5142ceab36f34c9995faa8e89f62b1f5"] = { v = 0.82, l = 0.12 }
+		m["437e84af2aab41959bfb9babd93674d3"] = { v = 0.5, l = 0.045 }
+		m["8727e134756141c58bf2f525a1598eee"] = { v = 1, l = 0.08 }
+		m["5db4f31bbcc243ec8f08713ad78dbe79"] = { v = 0.73, l = 0.16 }
+		m["92dac9e2ec8f413fb0511e8635cfd187"] = { v = 0.61, l = 0.294 }
+		m["2b2288811c534a54bce26ade48529d4d"] = { v = 0.77, l = 0.09 }
+		m["c638b287d5de4200aa9d2aca9593d76d"] = { v = 0.79, l = 0.389 }
+		m["7c5cf8cb85d4449a921f21c98e0352af"] = { v = 0.79, l = 0.274 }
+		m["c5fae4c189e9415eb572ce36dc796690"] = { v = 0.41, l = 0.05 }
+		m["dfa14423790747df891a1dcb6ba2c0c3"] = { v = 0.41, l = 0.349 }
+		m["9a390a7b184f4c91b21fb05b1fbafcf6"] = { v = 0.86, l = 0.1 }
+		m["b1ca275b6f7b42e4848e49c03bcf5e95"] = { v = 0.41, l = 0.08 }
+		m["eb6622bd28dc420fab11c4f6af4a3f13"] = { v = 1, l = 0.155 }
+		return m
+	end
+
+	@HideFromInspector
+	property any body = nil
+
+	method table Body()
+		-- 몬스터가 캐릭터를 때렸을 때 나는 소리. 카드 번호로 찾는다
+		if self.body == nil then
+			self.body = self:BuildBody()
+		end
+		return self.body
+	end
+
+	method table BuildBody()
+		local b = {}
+		b[24] = "9674cf39456b4f5f993cfd26437efb5e" -- 레드 드레이크
+		b[26] = "5d2e0231e89943809cb3d0948de96050" -- 예티
+		b[28] = "53886556ff3e4d1c95e326a3ac4bbf1e" -- 타우로스피어
+		b[30] = "7c8e5f1ef0b549c59aec820909458d4f" -- 머쉬맘
+		b[45] = "7851e9ef3c0b4a91aad4570b797b111c" -- 블루머쉬맘
+		b[53] = "6444bd2181fe43c487d52677f2ab1040" -- 킹슬라임
+		b[56] = "5490ef0a18ab4ddf8222ccc13dae39c9" -- 좀비루팡
+		b[60] = "8f98d393b90e4fa99ad44984ea372489" -- 스켈레톤 사병
+		b[61] = "21a3c66b164d47c4a67c95c2980c0eff" -- 스켈레톤 장교
+		b[62] = "8a16cff8b0554dea89b86191e77f4761" -- 소울 테니
+		b[64] = "9e26a5386c514d90bf86dc6913e2b75b" -- 좀비머쉬맘
+		b[65] = "a2071b7564334b619485fae67a44ebb4" -- 리치
+		b[67] = "37bd7b6d330e4ceaa70eb6f3e822a11e" -- 스톤볼
+		b[72] = "87191102a92f4ee88c2ac991d98309b1" -- 스텀피
+		b[75] = "4937ec25bb66454a970387b05f588ca6" -- 루팡
+		b[76] = "c2d3ac5bd0604ff4a82f2ecc495fc03d" -- 월묘
+		b[77] = "edc925f885a34abe88a349136351a2e2" -- 샤크
+		b[78] = "c27a12c3d9a64fc384b27d145d00b00b" -- 레드 와이번
+		b[80] = "c36929cb92e74cbebdbb9bd024253038" -- 파풀라투스
+		b[83] = "50c02cd512ee41468915f8385103708a" -- 자쿰
+		b[104] = "ea53581592644250a0012f1056b1f48d" -- 자쿰의 팔
+		b[107] = "340727d0eb1b4fa19f2467aad22aaa88" -- 혼테일 왼쪽 머리
+		b[108] = "cae94cebfe594e7d9da3788475d0126e" -- 혼테일 오른쪽 머리
+		b[144] = "d93970b7506e4896a8552b67b2db4ba4" -- 예티와 페페
+		b[151] = "2c30d39ced5d411e924a7458af9f9e44" -- 마이너 좀비
+		b[152] = "2aabf3819d5b4eb9a69a5144c27e5090" -- 파우스트
+		return b
+	end
+
+	@HideFromInspector
+	property any bgm = nil
+
+	method table Bgm()
+		-- 장소나 보스 이름으로 찾는 배경음악
+		if self.bgm == nil then
+			self.bgm = self:BuildBgm()
+		end
+		return self.bgm
+	end
+
+	method table BuildBgm()
+		local b = {}
+		b["lobby"] = { { r = "654017d34f30461dbfaaa766a573d1ba", v = 0.43 } } -- bgmevent2/Newtro_Login
+		b["battle"] = { { r = "600862822cd145c4872d4c70c6db5750", v = 0.41 }, { r = "e33075f1d6bf472d9492968653858697", v = 0.35 } } -- bgm24/battleBGMTypeB, bgm24/monsterPark
+		b["grass"] = { { r = "ae1e81ea94f5421580ecbdf1b0fddfaf", v = 0.91 }, { r = "d83b666f06394f3eba52ce5e19ecc711", v = 0.32 } } -- bgm00/GoPicnic, bgmevent2/Newtro_Henesys
+		b["desert"] = { { r = "b61f3fa5871841ba9a44ac7681f86817", v = 0.38 }, { r = "cc16343374894dd49ad90233a394c78d", v = 0.41 } } -- bgm14/HotDesert, bgm15/SunsetDesert
+		b["snow"] = { { r = "9eda2cba0a0d4348b994ab35ed764b8a", v = 0.43 }, { r = "f55c87404bd84c2cace3e894bb7d84fd", v = 0.76 } } -- bgm04/WhiteChristmas, bgm34/GlacierAdventure
+		b["city"] = { { r = "bbbf2616f2064d658f4d53af5faf9d3e", v = 0.62 }, { r = "d4ec17cbdcb9481ca5218c8dbb82571e", v = 0.33 } } -- bgm01/BadGuys, bgm21/KerningSquareField
+		b["boss"] = { { r = "5d44a32c7ab441c6aeddb5ead453ffc1", v = 0.3 } } -- bgm28/citadelofTyrant
+		b["pvp"] = { { r = "7db5650cb8264508ba5a78e32a8a72b8", v = 0.37 } } -- bgmevent2/unionArena
+		b["머쉬맘"] = { { r = "39a29fa9c3c9458ead609e6040a04aa4", v = 0.38 } } -- bgm38/WarMushCastle
+		b["블루머쉬맘"] = { { r = "39a29fa9c3c9458ead609e6040a04aa4", v = 0.38 } } -- bgm38/WarMushCastle
+		b["좀비머쉬맘"] = { { r = "39a29fa9c3c9458ead609e6040a04aa4", v = 0.38 } } -- bgm38/WarMushCastle
+		b["머쉬킹"] = { { r = "f5bb92d91e134c699e7bb2cf1aaca8e6", v = 0.51 } } -- bgm38/MushroomCastle
+		b["킹슬라임"] = { { r = "7f73d3afe48a4d618dcda18f741731b5", v = 0.49 } } -- bgmmultitrack/BossGuardianSlime/GuardianSlimeBattle
+		b["가디언 엔젤 슬라임"] = { { r = "ff5c0a90d4c8455faee0f6507055a075", v = 0.38 } } -- bgmmultitrack/BossGuardianSlime/GuardianSlimeWave
+		b["주니어 발록"] = { { r = "eabdc2ee5dfc4c238104ab9607c3bb11", v = 0.73 } } -- bgm05/HellGate
+		b["파풀라투스"] = { { r = "37c1ae3991fb47d29225209e97dcd6cb", v = 0.49 } } -- bgm09/TimeAttack
+		b["자쿰"] = { { r = "949ee1aace064a74bb72069f6126bfbd", v = 0.61 } } -- bgm26/FinalFight
+		b["혼테일"] = { { r = "34f722580dd045a59744517143e875d6", v = 0.37 } } -- bgm14/HonTale
+		b["핑크빈"] = { { r = "e7294fefc4ca42e282b8dfa9ddb9fd52", v = 0.42 } } -- bgm16/FightingPinkBeen
+		b["스우"] = { { r = "764aa2962eda4610ad5351a1fc2a3199", v = 0.33 } } -- bgm41/Gravity Lord
+		b["루시드"] = { { r = "ba829ea56b4c48c6862b3ba04ffabd91", v = 0.4 } } -- bgm46/BrokenDream
+		b["검은 마법사"] = { { r = "76c04a20cb924c17960b4c2f72db9473", v = 0.28 } } -- bgm50/ThroneOfDarkness
+		b["win"] = { { r = "087646b059894dc0b68448d8ea41da1d", v = 0.38 } } -- bgm36/HappyTimeLong
+		b["lose"] = { { r = "fbc4290f54894595a3e507c2cdad4117", v = 1 } } -- bgm52/JourneyMusicBox
+		return b
+	end
+
+end

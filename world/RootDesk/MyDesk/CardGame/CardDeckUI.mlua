@@ -1,0 +1,609 @@
+@Logic
+script CardDeckUI extends Logic
+
+	-- 로비의 덱 고르기와 덱 만들기 화면. 화면 도구는 CardBattleUI 의 것을 함께 쓴다
+	-- decks 는 서버에 저장된 내 덱 { slot, name, job, cards } 목록이다
+	property table decks = {}
+
+	-- 저장된 덱을 받았는지. 받기 전에는 내 덱을 비었다고 하지 않는다
+	property boolean loaded = false
+
+	-- 로비에서 내 덱을 보는 중인지
+	property boolean mine = false
+
+	-- 지금 고치는 덱. count 는 카드 번호로 찾는 장수, size 는 모두 몇 장인지
+	property integer slot = 1
+
+	property string job = ""
+
+	property table count = {}
+
+	property integer size = 0
+
+	property boolean changed = false
+
+	-- 두 번 눌러야 하는 버튼(나가기, 지우기, 모두 빼기) 가운데 한 번 누른 것
+	property string sure = ""
+
+	property boolean waiting = false
+
+	-- 목록에서 고른 조건과 보고 있는 쪽
+	property integer kind = 1
+
+	property integer cost = 1
+
+	property integer page = 1
+
+	property integer back = 0
+
+	-- 화면에 보이는 카드 번호. shown 은 왼쪽 열두 장, rows 는 오른쪽 덱 목록이다
+	property table shown = {}
+
+	property table rows = {}
+
+	-- ---------- 준비 ----------
+	@ExecSpace("ClientOnly")
+	method void Setup()
+		-- CardBattleUI 가 화면을 켠 뒤 한 번 부른다
+		local ui = _CardBattleUI
+		self.decks, self.count, self.shown, self.rows = {}, {}, {}, {}
+		ui:Click("Lobby/Base", function() self:Tab(false) end)
+		ui:Click("Lobby/Mine", function() self:Tab(true) end)
+		ui:Click("Lobby/Edit", function() self:Open(ui.deck - 100) end)
+		for i = 1, 8 do
+			local n = i
+			ui:Click("Deck/K" .. n, function() self:Filter(n, self.cost) end)
+			ui:Click("Deck/C" .. n, function() self:Filter(self.kind, n) end)
+		end
+		for i = 1, 12 do
+			local n = i
+			ui:Click("Deck/G" .. n, function() self:Add(n) end)
+			ui:Hover("Deck/G" .. n, function() self:Look(n) end)
+		end
+		for i = 1, 15 do
+			local n = i
+			ui:Click("Deck/L" .. n, function() self:Remove(n) end)
+			ui:Hover("Deck/L" .. n, function()
+				if self.rows[n + self.back] ~= nil then
+					ui:Detail(self.rows[n + self.back], 240, 60)
+				end
+			end)
+		end
+		for i, name in ipairs(_CardData:Cards().jobs) do
+			local job = name
+			ui:Text("Deck/J" .. i .. "/Label", name)
+			ui:Click("Deck/J" .. i, function() self:PickJob(job) end)
+		end
+		ui:Click("Deck/Prev", function() self:Turn(self.page - 1) end)
+		ui:Click("Deck/Next", function() self:Turn(self.page + 1) end)
+		ui:Click("Deck/Up", function() self:Scroll(self.back - 6) end)
+		ui:Click("Deck/Down", function() self:Scroll(self.back + 6) end)
+		ui:Click("Deck/Back", function() self:Leave() end)
+		ui:Click("Deck/Fill", function() self:Fill() end)
+		ui:Click("Deck/Fix", function() self:Fix() end)
+		ui:Click("Deck/Clear", function() self:Clear() end)
+		ui:Click("Deck/Delete", function() self:Delete() end)
+		ui:Click("Deck/Save", function() self:Save() end)
+		self:Tab(false)
+		self:Pick(1)
+		_CardDeck:RequestDecks()
+	end
+
+	@ExecSpace("Client")
+	method void ReceiveDecks(table decks, integer slot, string message)
+		-- slot 은 방금 저장한(지운) 자리다. 0 이면 알림만, -1 이면 불러오지 못한 것이다
+		local ui = _CardBattleUI
+		self.waiting = false
+		slot = math.floor(slot)
+		if slot >= 0 then
+			self.loaded = true
+			-- 통신을 거치면 정수가 소수로 바뀌어 올 수 있다
+			for _, d in ipairs(decks) do
+				d.slot = math.floor(d.slot)
+				for i, id in ipairs(d.cards) do
+					d.cards[i] = math.floor(id)
+				end
+			end
+			self.decks = decks
+		end
+		if message ~= "" then
+			ui:Toast(message)
+		end
+		if slot > 0 then
+			self.changed = false
+			self:Tab(true)
+			if self:Saved(slot) ~= nil then
+				ui:PickDeck(100 + slot)
+			end
+			ui:GoLobby()
+		end
+		self:DrawLobby()
+	end
+
+	-- ---------- 로비 ----------
+	@ExecSpace("ClientOnly")
+	method any Saved(integer slot)
+		for _, d in ipairs(self.decks) do
+			if d.slot == slot then
+				return d
+			end
+		end
+		return nil
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tab(boolean mine)
+		self.mine = mine
+		if mine and not self.loaded then
+			_CardDeck:RequestDecks()
+		end
+		self:DrawLobby()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Pick(integer n)
+		-- 로비에서 n 번째 덱을 골랐다. 빈 자리면 새 덱을 만든다
+		if not self.mine then
+			_CardBattleUI:PickDeck(n)
+		elseif not self.loaded then
+			_CardBattleUI:Toast("내 덱을 불러오는 중이에요")
+			_CardDeck:RequestDecks()
+		elseif self:Saved(n) ~= nil then
+			_CardBattleUI:PickDeck(100 + n)
+		else
+			self:Open(n)
+			return
+		end
+		self:DrawLobby()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawLobby()
+		local ui = _CardBattleUI
+		-- 고른 덱이 지워졌으면 기본 덱으로 돌아간다
+		if ui.deck > 100 and self:Saved(ui.deck - 100) == nil then
+			ui:PickDeck(1)
+		end
+		ui:Show("Lobby/Base/On", not self.mine)
+		ui:Show("Lobby/Mine/On", self.mine)
+		ui:Show("Lobby/Edit", self.mine and ui.deck > 100)
+		for i = 1, 5 do
+			local path, d, id = "Lobby/D" .. i, _CardData:Cards().decks[i], i
+			if self.mine then
+				d, id = self:Saved(i), 100 + i
+			end
+			ui:Show(path .. "/On", ui.deck == id)
+			ui:Show(path .. "/Tag/On", ui.deck == id)
+			ui:Show(path .. "/Shadow", d ~= nil)
+			ui:Show(path .. "/Mon", d ~= nil)
+			ui:Show(path .. "/Plus", d == nil)
+			if d == nil then
+				ui:Text(path .. "/Name", "빈 자리")
+				ui:Image(path .. "/Sky", "25389e8f87234dbea142e49cac898468")
+				local text = "눌러서 새 덱 만들기"
+				if not self.loaded then
+					text = "불러오는 중"
+				end
+				ui:Text(path .. "/Info", text)
+			else
+				local name, info, face = d.name, d.info or "", d.face
+				if self.mine then
+					face = self:Face(d.cards)
+					info = d.job .. " 덱"
+					local why = _CardCore:Engine():CheckDeck(d.cards, d.job)
+					if why ~= nil then
+						info = "고쳐야 해요\n" .. why
+					end
+				else
+					name = name .. " 덱"
+					info = (d.job or "모든 직업") .. "\n" .. info
+				end
+				ui:Text(path .. "/Name", name)
+				ui:Text(path .. "/Info", info)
+				local art = _CardData:Art()[face]
+				ui:Show(path .. "/Mon", art ~= nil and art.stand ~= nil)
+				if art ~= nil and art.stand ~= nil then
+					ui:Image(path .. "/Sky", ui:Look(face).bg)
+					ui:Monster(path .. "/Mon", art, art, -32, math.min(1.6, 250 / art.vw, 200 / art.vh), false)
+				end
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Face(table cards)
+		-- 덱의 얼굴은 가장 비싼 몬스터다
+		local best, cost = 0, -1
+		for _, id in ipairs(cards) do
+			local c = _CardBattleUI:Card(id)
+			if c ~= nil and c.type == "monster" and c.cost > cost then
+				best, cost = id, c.cost
+			end
+		end
+		return best
+	end
+
+	-- ---------- 덱 만들기 ----------
+	@ExecSpace("ClientOnly")
+	method void Open(integer slot)
+		-- 저장된 덱이면 그대로, 빈 자리면 빈 덱으로 연다
+		local d = self:Saved(slot)
+		self.slot, self.count, self.size = slot, {}, 0
+		self.job = _CardData:Cards().jobs[1]
+		local name = "내 덱 " .. tostring(slot)
+		if d ~= nil then
+			name, self.job = d.name, d.job
+			for _, id in ipairs(d.cards) do
+				-- 없어진 카드는 건너뛴다
+				if _CardBattleUI:Card(id) ~= nil then
+					self.count[id] = (self.count[id] or 0) + 1
+					self.size = self.size + 1
+				end
+			end
+		end
+		_CardBattleUI:Ent("Deck/Name").TextGUIRendererInputComponent.Text = name
+		self.changed, self.sure, self.waiting = false, "", false
+		self.back = 0
+		_CardBattleUI:Screen("Deck")
+		_CardBattleUI:Show("Deck/Delete", d ~= nil)
+		self:Filter(1, 1)
+		self:DrawBook()
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Ids()
+		-- 덱에 든 카드 번호를 MP 가 낮은 것부터 늘어놓는다
+		local ids = {}
+		for _, c in ipairs(_CardData:Cards().cards) do
+			for _ = 1, self.count[c.id] or 0 do
+				ids[#ids + 1] = c.id
+			end
+		end
+		table.sort(ids, function(a, b) return self:Before(a, b) end)
+		return ids
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Before(integer a, integer b)
+		local x, y = _CardBattleUI:Card(a), _CardBattleUI:Card(b)
+		if x.cost ~= y.cost then
+			return x.cost < y.cost
+		end
+		return a < b
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Most(integer id)
+		-- 이 카드를 몇 장까지 넣을 수 있는지
+		return _CardData:Cards().rarity[_CardBattleUI:Card(id).rarity].copies
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Match(table c, table ids)
+		-- 지금 고른 조건에 맞는 카드인지
+		if c.token or not (_CardCore:Engine():Fits(c.id, self.job, ids) or (self.count[c.id] or 0) > 0) then
+			return false
+		end
+		if self.cost == 2 and c.cost > 1 or self.cost > 2 and self.cost < 8 and c.cost ~= self.cost - 1 or self.cost == 8 and c.cost < 7 then
+			return false
+		end
+		if self.kind == 2 then
+			return c.type == "monster"
+		elseif self.kind == 3 then
+			return c.type == "skill"
+		elseif self.kind == 8 then
+			return c.rarity == "legendary"
+		elseif self.kind > 3 then
+			local want = ({ "버섯", "슬라임", "언데드", "골렘" })[self.kind - 3]
+			for _, tribe in ipairs(c.tribes or {}) do
+				if tribe == want or tribe == "모두" then
+					return true
+				end
+			end
+			return false
+		end
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Found()
+		local list, ids = {}, self:Ids()
+		for _, c in ipairs(_CardData:Cards().cards) do
+			if self:Match(c, ids) then
+				list[#list + 1] = c.id
+			end
+		end
+		table.sort(list, function(a, b) return self:Before(a, b) end)
+		return list
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Filter(integer kind, integer cost)
+		self.kind, self.cost = kind, cost
+		for i = 1, 8 do
+			_CardBattleUI:Show("Deck/K" .. i .. "/On", i == kind)
+			_CardBattleUI:Show("Deck/C" .. i .. "/On", i == cost)
+		end
+		self:Turn(1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Turn(integer page)
+		-- 카드 목록의 page 쪽을 그린다
+		local ui, list = _CardBattleUI, self:Found()
+		local last = math.max(1, math.ceil(#list / 12))
+		self.page = math.max(1, math.min(last, page))
+		self.shown = {}
+		ui:Show("Detail", false)
+		ui:Text("Deck/Page", tostring(self.page) .. " / " .. tostring(last))
+		ui:Text("Deck/Found", tostring(#list) .. "종")
+		for i = 1, 12 do
+			local id = list[(self.page - 1) * 12 + i]
+			ui:Show("Deck/G" .. i, id ~= nil)
+			if id ~= nil then
+				self.shown[i] = id
+				ui:DrawCard("Deck/G" .. i, id, 0)
+			end
+		end
+		self:DrawHave()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawHave()
+		-- 카드마다 넣은 장수를 적는다. 더 넣을 수 없으면 흐리게 보인다
+		for i, id in pairs(self.shown) do
+			local have, most = self.count[id] or 0, self:Most(id)
+			_CardBattleUI:Text("Deck/G" .. i .. "/Have", tostring(have) .. " / " .. tostring(most))
+			local alpha = 1
+			if have >= most then
+				alpha = 0.5
+			end
+			_CardBattleUI:Alpha("Deck/G" .. i, alpha)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Look(integer n)
+		-- 마우스를 올린 카드를 옆에 크게 보여 준다
+		if self.shown[n] == nil then
+			return
+		end
+		local col = (n - 1) % 6
+		local x = -818 + col * 222 + 290
+		if col > 3 then
+			x = x - 580
+		end
+		_CardBattleUI:Detail(self.shown[n], x, 60)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Add(integer n)
+		local id = self.shown[n]
+		if id == nil then
+			return
+		end
+		if self.size >= _CardCore:Engine().RULES.deckSize then
+			_CardBattleUI:Toast("덱이 가득 찼어요")
+			return
+		elseif (self.count[id] or 0) >= self:Most(id) then
+			_CardBattleUI:Toast("이 카드는 " .. tostring(self:Most(id)) .. "장까지 넣을 수 있어요")
+			return
+		end
+		_CardBattleUI:Sfx("draw")
+		self:Put(id, 1)
+		self:Changed()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Remove(integer n)
+		local id = self.rows[n + self.back]
+		if id == nil then
+			return
+		end
+		_CardBattleUI:Sfx("click")
+		self:Put(id, -1)
+		self:Changed()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Put(integer id, integer more)
+		local n = (self.count[id] or 0) + more
+		self.size = self.size + more
+		if n > 0 then
+			self.count[id] = n
+		else
+			self.count[id] = nil
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Changed()
+		self.changed, self.sure = true, ""
+		self:DrawBook()
+		self:Turn(self.page)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickJob(string job)
+		self.job = job
+		self.changed, self.sure = true, ""
+		self:DrawBook()
+		self:Turn(1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Scroll(integer back)
+		self.back = back
+		self:DrawBook()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawBook()
+		-- 오른쪽 덱 목록. 직업에 맞지 않는 카드는 붉게 보인다
+		local ui, ids = _CardBattleUI, self:Ids()
+		self.rows = {}
+		for _, id in ipairs(ids) do
+			if self.rows[#self.rows] ~= id then
+				self.rows[#self.rows + 1] = id
+			end
+		end
+		self.back = math.max(0, math.min(#self.rows - 15, self.back))
+		ui:Text("Deck/Count", tostring(self.size) .. " / " .. tostring(_CardCore:Engine().RULES.deckSize))
+		local color = Color.FromHexCode("#D9480F")
+		if self.size == _CardCore:Engine().RULES.deckSize then
+			color = Color.FromHexCode("#3F8A16")
+		end
+		ui:Ent("Deck/Count").TextGUIRendererComponent.FontColor = color
+		for i, job in ipairs(_CardData:Cards().jobs) do
+			ui:Show("Deck/J" .. i .. "/On", job == self.job)
+		end
+		for i = 1, 15 do
+			local id = self.rows[i + self.back]
+			local path = "Deck/L" .. i
+			ui:Show(path, id ~= nil)
+			if id ~= nil then
+				local c = ui:Card(id)
+				ui:Ent(path .. "/Rare").SpriteGUIRendererComponent.Color = Color.FromHexCode(_CardData:Cards().rarity[c.rarity].color)
+				ui:Dye(path .. "/Dark", _CardData:Cards().rarity[c.rarity].dark)
+				ui:Thumb(path, id, 110, 31)
+				ui:Num(path .. "/Cost", c.cost)
+				ui:Text(path .. "/N", "x" .. tostring(self.count[id]))
+				local ink = Color(1, 1, 1, 1)
+				if not _CardCore:Engine():Fits(id, self.job, ids) then
+					ink = Color(1, 0.45, 0.4, 1)
+					ui:Text(path .. "/Name", c.name .. " (" .. c.job .. ")")
+				else
+					ui:Text(path .. "/Name", c.name)
+				end
+				ui:Ent(path .. "/Name").TextGUIRendererComponent.FontColor = ink
+			end
+		end
+		local bad = self:Misfits() > 0
+		ui:Show("Deck/Fix", bad)
+		ui:Show("Deck/Fill", not bad)
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Misfits()
+		-- 직업에 맞지 않는 카드 종류 수. 전학생을 빼면 생길 수 있다
+		local n, ids = 0, self:Ids()
+		for id, _ in pairs(self.count) do
+			if not _CardCore:Engine():Fits(id, self.job, ids) then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fix()
+		-- 직업에 맞지 않는 카드를 모두 뺀다
+		local ids = self:Ids()
+		for _, id in ipairs(ids) do
+			if not _CardCore:Engine():Fits(id, self.job, ids) then
+				self:Put(id, -1)
+			end
+		end
+		self:Changed()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fill()
+		-- 남은 자리를 채운다. MP 마다 모자란 만큼 넣고, 이미 넣은 종족과 같은 종족을 먼저 고른다
+		local ui, want = _CardBattleUI, { 5, 7, 6, 5, 3, 2, 2 }
+		local tribes, ids = {}, self:Ids()
+		for _, id in ipairs(ids) do
+			local c = ui:Card(id)
+			for _, tribe in ipairs(c.tribes or {}) do
+				tribes[tribe] = (tribes[tribe] or 0) + 1
+			end
+			local at = math.max(1, math.min(7, c.cost))
+			want[at] = want[at] - 1
+		end
+		local pool = {}
+		for _, c in ipairs(_CardData:Cards().cards) do
+			if not c.token and _CardCore:Engine():Fits(c.id, self.job, ids) then
+				local score = _UtilLogic:RandomIntegerRange(1, 100)
+				for _, tribe in ipairs(c.tribes or {}) do
+					score = score + math.min(80, (tribes[tribe] or 0) * 15)
+				end
+				if c.type == "skill" and c.job == self.job then
+					score = score + 25
+				end
+				pool[#pool + 1] = { id = c.id, at = math.max(1, math.min(7, c.cost)), score = score }
+			end
+		end
+		table.sort(pool, function(a, b)
+			if a.score ~= b.score then
+				return a.score > b.score
+			end
+			return a.id < b.id
+		end)
+		-- 첫 번째는 MP 를 맞추고, 두 번째는 남은 자리를 아무거나로 채운다
+		for round = 1, 2 do
+			for _, p in ipairs(pool) do
+				while self.size < _CardCore:Engine().RULES.deckSize and (self.count[p.id] or 0) < self:Most(p.id) and (round == 2 or want[p.at] > 0) do
+					self:Put(p.id, 1)
+					want[p.at] = want[p.at] - 1
+				end
+			end
+		end
+		self:Changed()
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Sure(string what, string ask)
+		-- 되돌릴 수 없는 일은 한 번 더 눌러야 한다
+		if self.sure == what then
+			self.sure = ""
+			return true
+		end
+		self.sure = what
+		_CardBattleUI:Toast(ask)
+		return false
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Clear()
+		if self.size > 0 and self:Sure("clear", "한 번 더 누르면 카드를 모두 빼요") then
+			self.count, self.size = {}, 0
+			self:Changed()
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Leave()
+		if self.changed and not self:Sure("leave", "저장하지 않았어요. 한 번 더 누르면 나가요") then
+			return
+		end
+		_CardBattleUI:GoLobby()
+		self:DrawLobby()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Delete()
+		if not self.waiting and self:Sure("delete", "한 번 더 누르면 이 덱을 지워요") then
+			self.waiting = true
+			_CardDeck:RequestSave(self.slot, "", "", "")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Save()
+		if self.waiting then
+			return
+		end
+		local ids = self:Ids()
+		local why = _CardCore:Engine():CheckDeck(ids, self.job)
+		if why ~= nil then
+			if self.size < _CardCore:Engine().RULES.deckSize then
+				why = "카드를 " .. tostring(_CardCore:Engine().RULES.deckSize - self.size) .. "장 더 넣어 주세요"
+			end
+			_CardBattleUI:Toast(why)
+			return
+		end
+		self.waiting = true
+		_CardDeck:RequestSave(self.slot, _CardBattleUI:Ent("Deck/Name").TextGUIRendererInputComponent.Text, self.job, table.concat(ids, ","))
+	end
+
+end

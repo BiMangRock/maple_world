@@ -1,0 +1,80 @@
+@Logic
+script CardDamageSkinData extends Logic
+
+	-- damageskin/tools/gen.py 가 만든 파일이다. 스킨을 고칠 때는 tools/skins.json, 뒷면을 고칠 때는 tools/backs.json 을 고치고 다시 만든다
+	-- free 가 true 면 누구나 쓰고, false 면 가진 사람만 쓴다
+	@HideFromInspector
+	property any list = nil
+
+	@HideFromInspector
+	property any heal = nil
+
+	@HideFromInspector
+	property any backs = nil
+
+	method table List()
+		-- 고를 수 있는 스킨. 설정 화면에 이 순서로 나온다. digits[1] 이 숫자 0 이다
+		if self.list == nil then
+			self.list = self:BuildList()
+		end
+		return self.list
+	end
+
+	method any Find(string id)
+		for _, s in ipairs(self:List()) do
+			if s.id == id then
+				return s
+			end
+		end
+		return nil
+	end
+
+	method table Heal()
+		-- 회복에만 쓰는 초록 숫자
+		if self.heal == nil then
+			self.heal = { { r = "19d6ef4aa5524930a24f00bb377442f5", w = 50, h = 50, x = 2, y = 0, v = 46 }, { r = "342be45607ef4e8aa81c7e8e4ce3a6cd", w = 43, h = 50, x = 2, y = 1, v = 39 }, { r = "367518d537474667a293fa15444815d6", w = 50, h = 50, x = 2, y = 0, v = 43 }, { r = "0b0fd052af3e497591276fa9e73edfa0", w = 43, h = 50, x = 0, y = 0, v = 43 }, { r = "10e144463b17499497087c8bf592666f", w = 50, h = 50, x = 2, y = 1, v = 46 }, { r = "2c8ad917dfb247fc99114e5a818b071e", w = 50, h = 50, x = 1, y = 1, v = 45 }, { r = "cbaa796baedb4c499c94f4f706bfbae2", w = 50, h = 50, x = 3, y = 0, v = 45 }, { r = "7cd3a54eb3644158b72c6ab5cc1d259f", w = 50, h = 50, x = 3, y = 1, v = 45 }, { r = "4d02641db13b47a7840e5d1da384fe98", w = 50, h = 50, x = 3, y = 0, v = 45 }, { r = "5299c4c936884a759bbf092d6efb8d96", w = 50, h = 50, x = 3, y = 0, v = 45 } }
+		end
+		return self.heal
+	end
+
+	method table Backs()
+		-- 고를 수 있는 카드 뒷면. 200x280 카드 기준이고, 전투 화면의 작은 카드는 조각이 적은 small 을 쓴다
+		if self.backs == nil then
+			self.backs = self:BuildBacks()
+		end
+		return self.backs
+	end
+
+	method any FindBack(string id)
+		for _, back in ipairs(self:Backs()) do
+			if back.id == id then
+				return back
+			end
+		end
+		return nil
+	end
+
+	method table BuildList()
+		local d = {}
+		d[1] = { id = "orange", name = "기본 주황", free = true, digits = { { r = "73744301d9d04dd1bb48152bf9a63279", w = 67, h = 67, x = 3, y = 2, v = 60 }, { r = "8d193573b2e14550a97b9223995ed8f1", w = 47, h = 67, x = 3, y = 2, v = 42 }, { r = "ac13f380d3124774952e82a506652eb0", w = 60, h = 67, x = 2, y = 3, v = 54 }, { r = "89f397078f334c7480e78c427b567f73", w = 60, h = 67, x = 3, y = 2, v = 54 }, { r = "a891918f77f545bdb3f28a9f0aab470b", w = 60, h = 67, x = 1, y = 3, v = 59 }, { r = "e07437d3def449cb9661b3f8cd0429fa", w = 60, h = 67, x = 1, y = 3, v = 55 }, { r = "33593fb79609473094d99ef21927b86f", w = 60, h = 67, x = -1, y = 3, v = 59 }, { r = "bfc546e729b44aa387833a81d4240629", w = 60, h = 67, x = 2, y = 2, v = 54 }, { r = "89d97bbe4ef54b80b17bcebadeb96902", w = 60, h = 67, x = 0, y = 1, v = 57 }, { r = "7310e008206947ce887b6ca5272ad870", w = 60, h = 67, x = -1, y = 3, v = 59 } } }
+		d[2] = { id = "flame", name = "불꽃", free = false, digits = { { r = "0d0ef9b2aa9f454abf5e5d48dd4d3126", w = 77, h = 77, x = 2, y = 0, v = 58 }, { r = "27a655eec2e642c3ac4b53b4e0e7725e", w = 65, h = 77, x = 2, y = 1, v = 46 }, { r = "9274be12359e489dbc88577a33c905c4", w = 71, h = 77, x = 0, y = 0, v = 56 }, { r = "8f1a1195a73e40ef8c631c71c284721a", w = 71, h = 77, x = 1, y = 0, v = 53 }, { r = "68a306d10cd04ec18838e652883c1bb7", w = 77, h = 77, x = 1, y = 1, v = 59 }, { r = "d14cc6d905a44c559da143376b42a667", w = 71, h = 77, x = 0, y = 1, v = 56 }, { r = "94c977fb002a438986cdd883f2cfde8e", w = 71, h = 77, x = 0, y = 0, v = 56 }, { r = "596c6a067d074c6d880c90af32a49fd8", w = 71, h = 77, x = 1, y = 1, v = 55 }, { r = "32ff57f0d26843c8ba2fa7783dbf3902", w = 71, h = 77, x = 0, y = 0, v = 56 }, { r = "de2e8d4e9af84ac4ba15d57690bdb3d4", w = 71, h = 77, x = 1, y = 0, v = 55 } } }
+		d[3] = { id = "pink", name = "분홍 노을", free = true, digits = { { r = "b721e9a6933e4e319664d5865c2d4d31", w = 61, h = 66, x = 1, y = -1, v = 59 }, { r = "18c17b83030d4e5ba5c407f87cf0d0a1", w = 44, h = 61, x = 2, y = 0, v = 40 }, { r = "f71f9cc97ca8446e8c070e38043a96f1", w = 55, h = 66, x = 1, y = 2, v = 54 }, { r = "35cfa137f8b84acb807733fe5f80aa8f", w = 55, h = 66, x = 0, y = 1, v = 52 }, { r = "3431676d43dc4c008fba88a64abf6757", w = 61, h = 66, x = 1, y = 2, v = 58 }, { r = "495c35e0bd2f4f14a29bb96a0448ca4a", w = 55, h = 66, x = 1, y = 2, v = 54 }, { r = "bddc2e6a804f47fd8990ba5537ea78a8", w = 61, h = 66, x = 1, y = 2, v = 59 }, { r = "788927f6d6784db8b82dbaaf676fe841", w = 55, h = 66, x = 0, y = 3, v = 52 }, { r = "f397409df3034b9a86a37a2f2c87b77f", w = 61, h = 66, x = 2, y = 1, v = 56 }, { r = "ea5d5f44afc546628ec21366a04c83d6", w = 61, h = 66, x = 1, y = 1, v = 58 } } }
+		d[4] = { id = "red", name = "검붉은", free = false, digits = { { r = "aee8b3652a094223a2532a2d5fc99649", w = 65, h = 65, x = 1, y = 0, v = 62 }, { r = "01b023122a6f4a5789e1d4c61ff8f430", w = 43, h = 65, x = -1, y = 1, v = 42 }, { r = "57ff71d1b9eb471b9feb1c15348770c9", w = 59, h = 65, x = 2, y = 1, v = 55 }, { r = "cab92837798a42ad9143c67e93f999e1", w = 59, h = 65, x = 0, y = 0, v = 57 }, { r = "256992d0eb254e26b86f8281d19d2f98", w = 65, h = 65, x = 3, y = 1, v = 59 }, { r = "5c7a6ad38491466aa84bf450e0fdcf25", w = 59, h = 65, x = 1, y = 1, v = 55 }, { r = "7d82a6838e1b4f4a8a0f7420db34c985", w = 65, h = 65, x = 1, y = 2, v = 62 }, { r = "b1c5ba60db9845078f077ccb1856cad7", w = 59, h = 65, x = 1, y = 2, v = 55 }, { r = "1a0010ea19424bf38659bb93d2863621", w = 65, h = 65, x = 1, y = -1, v = 59 }, { r = "4b6d271e15304790afe3b1d4f5eaa87a", w = 65, h = 65, x = 2, y = 0, v = 61 } } }
+		d[5] = { id = "rose", name = "장미", free = true, digits = { { r = "76775b3080ad4d488e39956bb538b768", w = 65, h = 65, x = 1, y = 2, v = 60 }, { r = "1fdc697bb1874e0ba53d513aceb30780", w = 46, h = 65, x = 1, y = 2, v = 41 }, { r = "b8e8534c74ab4b7da44f0111572cfe85", w = 59, h = 65, x = 1, y = 1, v = 54 }, { r = "cd0375dc70a34d50b83debdf6e705ff0", w = 59, h = 65, x = 2, y = 2, v = 55 }, { r = "29bd89a000ce48498cafbfefcbfb9e0e", w = 65, h = 65, x = 2, y = 2, v = 57 }, { r = "372b988a07954462977f4846df1ae50d", w = 59, h = 65, x = 1, y = 2, v = 54 }, { r = "9c003dd3d53540fab02fc312008bc134", w = 65, h = 65, x = 2, y = 2, v = 62 }, { r = "08b1cbe4cebf4555976e9aa7fa16af48", w = 59, h = 65, x = 2, y = 2, v = 55 }, { r = "2565e4a1d4114e41900ceea87e7d4f88", w = 65, h = 65, x = 3, y = 2, v = 59 }, { r = "892703cb728740f9a8b3b1123f80ec37", w = 65, h = 65, x = 2, y = 2, v = 59 } } }
+		d[6] = { id = "violet", name = "보라", free = false, digits = { { r = "d3c403723ea6489b9957234b8119c1e5", w = 67, h = 67, x = 3, y = 2, v = 60 }, { r = "29c0108d7d8a46ae99fe96e3b2aeefbc", w = 47, h = 67, x = 3, y = 2, v = 42 }, { r = "e962eb1166d646a7b6cb0417890d470d", w = 60, h = 67, x = 2, y = 3, v = 54 }, { r = "845e708e631f477390b564c7624f28cd", w = 60, h = 67, x = 3, y = 2, v = 54 }, { r = "a0291766f0ee41fa8f52c65b2bc1cb1d", w = 60, h = 67, x = 1, y = 3, v = 59 }, { r = "75e6b752f27f45ea87e2c5e190403766", w = 60, h = 67, x = 1, y = 3, v = 55 }, { r = "ac7bfcf9115a4e588bcf46df2fc51cf7", w = 60, h = 67, x = -1, y = 3, v = 59 }, { r = "ebbaa7a43fd6440d8826fb76601e94f6", w = 60, h = 67, x = 2, y = 2, v = 54 }, { r = "b35ee9ca2f9b4efea1fd83d644f9fd7f", w = 60, h = 67, x = 0, y = 1, v = 57 }, { r = "c60b2ac9b4d74bc4888711edee79d4c0", w = 60, h = 67, x = -1, y = 3, v = 59 } } }
+		d[7] = { id = "blue", name = "파랑", free = true, digits = { { r = "41ea688b43494082b1c18f8ac2275d11", w = 67, h = 67, x = 3, y = 2, v = 60 }, { r = "1fbf88a67faf48c3befa338b6d027656", w = 47, h = 67, x = 3, y = 2, v = 42 }, { r = "02de60e21b124196ba603a2c73425c06", w = 60, h = 67, x = 2, y = 3, v = 54 }, { r = "5be21efdd6be4ab7b1a71309ed9dc951", w = 60, h = 67, x = 3, y = 2, v = 54 }, { r = "78643463563c491f999bdacbbff38bfc", w = 60, h = 67, x = 1, y = 3, v = 59 }, { r = "963aff78368743c98fb317399d4da23a", w = 60, h = 67, x = 1, y = 3, v = 55 }, { r = "a553a48a290248d7ad967eff454a52bb", w = 60, h = 67, x = -1, y = 3, v = 59 }, { r = "309f9af50d734f8ca409095f12f8309f", w = 60, h = 67, x = 2, y = 2, v = 54 }, { r = "cf772c1505154cc6970875023471a892", w = 60, h = 67, x = 0, y = 1, v = 57 }, { r = "e1de8fdfb2bd42ffaa7a997a266e7e2b", w = 60, h = 67, x = -1, y = 3, v = 59 } } }
+		d[8] = { id = "ice", name = "얼음", free = true, digits = { { r = "6e7ac1ae79f2446092d46c2f3f46b03c", w = 53, h = 64, x = 1, y = 1, v = 49 }, { r = "1e7fe8a653da433bbf5532a6b6ad3bad", w = 45, h = 64, x = 0, y = 1, v = 43 }, { r = "58c38b79317841cf9fd6c87c53d5a874", w = 53, h = 60, x = 0, y = 0, v = 50 }, { r = "7feeb8391ad640cf9f497fe2ddccc84b", w = 53, h = 60, x = 0, y = 0, v = 52 }, { r = "0739376b9d2f42b9b84a873465059e32", w = 53, h = 64, x = 0, y = 1, v = 50 }, { r = "5465493ed8cd420eac1996cb30cb0295", w = 53, h = 60, x = 0, y = 0, v = 50 }, { r = "c489e788cc4b44379683f7f819d6a12f", w = 53, h = 64, x = 1, y = 1, v = 50 }, { r = "d4c79a1ff26f4a96b57f67223171ec26", w = 45, h = 64, x = 0, y = 1, v = 43 }, { r = "ae0ab4a3e8f04a5fa85797ddacc382bb", w = 53, h = 64, x = 1, y = 1, v = 49 }, { r = "364cc9ae044d45269a8a7968fc43f10e", w = 53, h = 64, x = 2, y = 1, v = 49 } } }
+		d[9] = { id = "frost", name = "물방울", free = true, digits = { { r = "7938b25cd4c84aeea5dca43d09d5b015", w = 65, h = 77, x = 1, y = 1, v = 51 }, { r = "ffea67bc1450422ca9c18d386cd8e389", w = 49, h = 73, x = 2, y = 0, v = 34 }, { r = "4ddc55257e614c469655e084ca3c9c6c", w = 65, h = 77, x = 1, y = 2, v = 54 }, { r = "619515779a62405c94ca8716ecc4f6a9", w = 65, h = 77, x = 1, y = 1, v = 52 }, { r = "40b31d570dfc4e0a8574f03156989528", w = 61, h = 73, x = 1, y = 0, v = 50 }, { r = "06939ef8811e4c5fb046a4dae381abac", w = 65, h = 77, x = 1, y = 2, v = 51 }, { r = "fc803831b9d341b3aa85900356cc2f5c", w = 61, h = 77, x = 0, y = 2, v = 49 }, { r = "9bca9ceeb9de4c668c3a9002c02a1dd6", w = 65, h = 73, x = 2, y = 0, v = 51 }, { r = "fd1188b1056c45b3962bc482a59558bc", w = 65, h = 77, x = 2, y = 1, v = 51 }, { r = "5abfe02080f24436a5d243b0e92b995e", w = 61, h = 77, x = 1, y = 2, v = 50 } } }
+		d[10] = { id = "silver", name = "은빛", free = false, digits = { { r = "8572918a3b504fc4ad36246c302a3f84", w = 46, h = 65, x = 0, y = 1, v = 45 }, { r = "f8d2162daa844360a232b3fd2beb358a", w = 38, h = 61, x = 1, y = 0, v = 35 }, { r = "8fedca1eded34f11848de4951cc6d8d9", w = 46, h = 65, x = 1, y = 2, v = 42 }, { r = "9fc60c280ecc4146b41f29cc7f3b47a4", w = 42, h = 65, x = 0, y = 1, v = 41 }, { r = "91e41aa448ee4ed685d59f595cc107b3", w = 53, h = 61, x = 1, y = 0, v = 51 }, { r = "f600ee3eff2e4af2996c46ce9e872393", w = 42, h = 65, x = 0, y = 1, v = 42 }, { r = "1231f5bfcf844b7b93a12fba9a2f8a63", w = 46, h = 65, x = 1, y = 1, v = 44 }, { r = "976758e347834655982a73256948ed4e", w = 46, h = 61, x = 0, y = 0, v = 43 }, { r = "f59506a39c2b4c7b8a55647ba3fb2a96", w = 46, h = 65, x = 0, y = 1, v = 45 }, { r = "606c4aaea13a44a68a3ff2021373d33e", w = 46, h = 65, x = 1, y = 1, v = 44 } } }
+		d[11] = { id = "pumpkin", name = "호박", free = true, digits = { { r = "673aa9ab3a7a4cb1b52f083f652776fa", w = 50, h = 61, x = 1, y = 0, v = 47 }, { r = "019aea0789c84816adb29c664585ffc9", w = 29, h = 65, x = 0, y = 1, v = 28 }, { r = "483517150aa347028b9760f523f80560", w = 47, h = 65, x = 1, y = 1, v = 42 }, { r = "58c977e1791d4f8583b7c9ee8fb812cc", w = 43, h = 65, x = 1, y = 0, v = 40 }, { r = "a124c5c919634d7facf62bb8d0be81cc", w = 43, h = 65, x = 0, y = 0, v = 42 }, { r = "afca7839de4c4c39a39208876f3d6fb0", w = 43, h = 61, x = 0, y = 1, v = 43 }, { r = "74f55872ee3a4f1a9faf0f69aabce38c", w = 47, h = 65, x = 0, y = 2, v = 45 }, { r = "e18e856416b5472888e2dd62b68517f7", w = 43, h = 65, x = 1, y = 1, v = 40 }, { r = "782543c2604843d0bc1963449e81ba83", w = 47, h = 65, x = 2, y = 2, v = 43 }, { r = "c70c65137edc4a2ead446b18f13ba306", w = 47, h = 61, x = 0, y = 1, v = 44 } } }
+		return d
+	end
+
+	method table BuildBacks()
+		local d = {}
+		d[1] = { id = "maple", name = "단풍 문장", free = true, big = { edge = Color(0.102, 0.071, 0.125, 1), boxes = { { x = 0, y = 0, w = 192, h = 272, c = Color(1.000, 0.914, 0.741, 1) }, { x = 0, y = 0, w = 172, h = 252, c = Color(0.102, 0.071, 0.125, 1) }, { x = 0, y = 0, w = 166, h = 246, c = Color(0.784, 0.141, 0.184, 1) }, { x = 0, y = 0, w = 150, h = 230, c = Color(0.949, 0.690, 0.118, 1) }, { x = 0, y = 0, w = 144, h = 224, c = Color(0.784, 0.141, 0.184, 1) }, { x = 0, y = 78, w = 166, h = 90, c = Color(1.000, 1.000, 1.000, 0.13) } }, sprites = { { r = "40649ff27bba4787bb9e9a600564a614", x = -54, y = 94.5, w = 24, h = 23, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 54, y = 94.5, w = 24, h = 23, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = -54, y = -93.5, w = 24, h = 23, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 54, y = -93.5, w = 24, h = 23, c = Color(1.000, 0.839, 0.361, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 132, h = 132, c = Color(0.102, 0.071, 0.125, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 124, h = 124, c = Color(0.949, 0.690, 0.118, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 108, h = 108, c = Color(0.541, 0.059, 0.118, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 0, y = 0.5, w = 100, h = 95, c = Color(1.000, 0.839, 0.361, 1) } } }, small = { edge = Color(0.102, 0.071, 0.125, 1), boxes = { { x = 0, y = 0, w = 192, h = 272, c = Color(1.000, 0.914, 0.741, 1) }, { x = 0, y = 0, w = 166, h = 246, c = Color(0.784, 0.141, 0.184, 1) }, { x = 0, y = 0, w = 150, h = 230, c = Color(0.949, 0.690, 0.118, 1) }, { x = 0, y = 0, w = 138, h = 218, c = Color(0.784, 0.141, 0.184, 1) } }, sprites = { { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 132, h = 132, c = Color(0.102, 0.071, 0.125, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 124, h = 124, c = Color(0.949, 0.690, 0.118, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 108, h = 108, c = Color(0.541, 0.059, 0.118, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 0, y = 0.5, w = 100, h = 95, c = Color(1.000, 0.839, 0.361, 1) } } } }
+		d[2] = { id = "time", name = "시간의 문양", free = true, big = { edge = Color(0.102, 0.071, 0.125, 1), boxes = { { x = 0, y = 0, w = 192, h = 272, c = Color(0.949, 0.812, 0.478, 1) }, { x = 0, y = 0, w = 172, h = 252, c = Color(0.102, 0.071, 0.125, 1) }, { x = 0, y = 0, w = 166, h = 246, c = Color(0.227, 0.165, 0.478, 1) }, { x = 0, y = 0, w = 150, h = 230, c = Color(0.561, 0.839, 0.949, 1) }, { x = 0, y = 0, w = 144, h = 224, c = Color(0.227, 0.165, 0.478, 1) }, { x = 0, y = 78, w = 166, h = 90, c = Color(1.000, 1.000, 1.000, 0.13) } }, sprites = { { r = "40649ff27bba4787bb9e9a600564a614", x = -54, y = 94.5, w = 20, h = 19, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 54, y = 94.5, w = 20, h = 19, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = -54, y = -93.5, w = 20, h = 19, c = Color(1.000, 0.839, 0.361, 1) }, { r = "40649ff27bba4787bb9e9a600564a614", x = 54, y = -93.5, w = 20, h = 19, c = Color(1.000, 0.839, 0.361, 1) }, { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 136, h = 136, c = Color(0.102, 0.071, 0.125, 1) }, { r = "e7129dcec3c0496fb4b863a09500ee14", x = 0, y = 0.5, w = 126, h = 135, c = Color(1.000, 1.000, 1.000, 1) } } }, small = { edge = Color(0.102, 0.071, 0.125, 1), boxes = { { x = 0, y = 0, w = 192, h = 272, c = Color(0.949, 0.812, 0.478, 1) }, { x = 0, y = 0, w = 166, h = 246, c = Color(0.227, 0.165, 0.478, 1) }, { x = 0, y = 0, w = 150, h = 230, c = Color(0.561, 0.839, 0.949, 1) }, { x = 0, y = 0, w = 138, h = 218, c = Color(0.227, 0.165, 0.478, 1) } }, sprites = { { r = "09705c32052c47ce8decadc669dfa9e5", x = 0, y = 0, w = 136, h = 136, c = Color(0.102, 0.071, 0.125, 1) }, { r = "e7129dcec3c0496fb4b863a09500ee14", x = 0, y = 0.5, w = 126, h = 135, c = Color(1.000, 1.000, 1.000, 1) } } } }
+		return d
+	end
+
+end

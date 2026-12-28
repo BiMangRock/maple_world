@@ -1,0 +1,389 @@
+@Logic
+script CardFun extends Logic
+
+	-- 장소에 맞는 배경음악, 기록 화면, 이기고 질 때의 연출. 화면에서만 돈다. 화면 조각은 extras/tools/ui_extras.cjs 에 있다
+	-- 지금 판의 종류. place 는 배경음악 이름(맵이나 보스), foe 는 상대 그림으로 쓸 카드 번호(0 이면 보통 상대)
+	property string place = "grass"
+
+	property integer foe = 0
+
+	property string screen = ""
+
+	-- 결과 연출. show 는 새로 시작할 때마다 바뀌는 번호라, 늦게 온 연출이 다음 화면을 건드리지 않는다
+	property integer show = 0
+
+	property boolean raining = false
+
+	property table leaves = {}
+
+	property string back = "Lobby"
+
+	-- ---------- 준비 ----------
+	@ExecSpace("ClientOnly")
+	method void Setup()
+		-- CardBattleUI 가 준비를 마칠 때 한 번 부른다
+		self.leaves = {}
+		local ui = _CardBattleUI
+		ui:Click("Setting/Sound", function() ui:ToggleMute() self:DrawToggles() end)
+		ui:Click("Setting/Talk", function() self:ToggleTalk() end)
+		ui:Click("Lobby/Mode4", function() self:Open() end)
+		ui:Show("Lobby/Mode4", true)
+		ui:Click("Record/Close", function() self:Close() end)
+		self:DrawToggles()
+		_CardRecord:Request()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Scene(string place, string speaker, integer foe)
+		-- 판이 벌어지는 곳과 상대
+		-- place 는 배경음악 이름, speaker 는 대사 주인("" 보통, 보스 이름, "off" 말 없음), foe 는 결과 화면에 설 상대의 카드 번호(0 이면 보통)
+		self.place = place
+		self.foe = foe
+		_CardTalk.speaker = speaker
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Look()
+		-- 지금 판이 모험인지, 유저 대전인지, 연습 판인지 보고 곡과 대사를 고른다. 사람과 하는 판과 연습 판에서는 상대가 말하지 않는다
+		local view = _CardBattleUI.view
+		if view == nil or view.pvp then
+			-- 끊겼다 돌아온 유저 대전에서는 전투 화면이 상태보다 먼저 열린다
+			self:Scene("pvp", "off", 0)
+		elseif view.boss ~= nil then
+			local b = _CardAdventure:Rules().BOSSES[view.boss]
+			self:Scene(b.name, b.name, b.card)
+		elseif _CardTutorial.active then
+			self:Scene("grass", "off", 0)
+		else
+			-- 판마다 정해진 맵(view.map 1~4)에 어울리는 곡
+			self:Scene(({ "grass", "grass", "desert", "city" })[view.map or 1], "", 0)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnScreen(string name)
+		-- 화면이 바뀔 때마다 불린다. 전투 중에는 같은 이름으로 여러 번 온다
+		if name == self.screen then
+			return
+		end
+		self.screen = name
+		if name ~= "Result" then
+			self:EndShow()
+		end
+		if name == "Mull" or name == "Battle" then
+			self:Look()
+		end
+		if name == "Lobby" then
+			_CardTalk:Hide()
+			_CardSound:Music("lobby")
+			_CardBattleUI:Show("Record", false)
+		elseif name == "Mull" then
+			_CardSound:Music(self.place)
+			if self.foe == 0 then
+				_CardSound:Say("start") -- 보스가 나오는 소리는 모험이 낸다
+			end
+		elseif name == "Battle" then
+			_CardSound:Music(self.place)
+			_CardTalk:Begin()
+		end
+	end
+
+	-- ---------- 켜고 끄기 ----------
+	@ExecSpace("ClientOnly")
+	method void ToggleTalk()
+		_CardTalk.on = not _CardTalk.on
+		if not _CardTalk.on then
+			_CardTalk:Hide()
+		end
+		_CardRecord:SetTalk(_CardTalk.on)
+		_CardSound:Say("click")
+		self:DrawToggles()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawToggles()
+		local sound, talk = "소리 끄기", "대사 끄기"
+		if _CardBattleUI.mute then
+			sound = "소리 켜기"
+		end
+		if not _CardTalk.on then
+			talk = "대사 켜기"
+		end
+		_CardBattleUI:Text("Setting/Sound/Label", sound)
+		_CardBattleUI:Text("Setting/Talk/Label", talk)
+	end
+
+	-- ---------- 기록 화면 ----------
+	@ExecSpace("ClientOnly")
+	method void Open()
+		-- 로비의 기록 버튼이 부른다
+		_CardBattleUI:Show("Record", true)
+		self:DrawRecord()
+		if _CardRecord.mine == nil then
+			_CardRecord:Request()
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Close()
+		_CardBattleUI:Show("Record", false)
+		_CardSound:Say("click")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnRecord()
+		-- 서버에서 전적이 왔다
+		local data = _CardRecord.mine
+		self:Whole(data)
+		_CardTalk.on = data.talk
+		self:DrawToggles()
+		self:DrawRecord()
+		if self.screen == "Result" then
+			_CardBattleUI:Text("Result/Record", self:Line())
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Whole(table t)
+		-- 통신을 거치며 소수가 된 수를 정수로 되돌린다
+		for k, v in pairs(t) do
+			if type(v) == "table" then
+				self:Whole(v)
+			elseif type(v) == "number" then
+				t[k] = math.floor(v)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Percent(table r)
+		-- 이긴 비율. 무승부는 빼고 센다
+		if r.w + r.l == 0 then
+			return 0
+		end
+		return math.floor(r.w * 100 / (r.w + r.l) + 0.5)
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Score(table r)
+		local text = tostring(r.w) .. "승 " .. tostring(r.l) .. "패"
+		if r.d > 0 then
+			text = text .. " " .. tostring(r.d) .. "무"
+		end
+		return text
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Line()
+		-- 결과 화면에 적을 한 줄
+		local r = _CardRecord.mine
+		if r == nil then
+			return ""
+		end
+		local text = "통산 " .. self:Score(r)
+		if r.streak >= 2 then
+			text = text .. ", " .. tostring(r.streak) .. "연승 중!"
+		end
+		return text
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Row(string path, string name, any r)
+		-- 이름, 승패, 이긴 비율 막대 한 줄. r 이 없으면 숨긴다
+		local ui = _CardBattleUI
+		ui:Show(path, r ~= nil)
+		if r == nil then
+			return
+		end
+		local p = self:Percent(r)
+		ui:Text(path .. "/Name", name)
+		ui:Text(path .. "/Score", self:Score(r))
+		ui:Text(path .. "/Rate", tostring(p) .. "%")
+		ui:Show(path .. "/Fill", p > 0)
+		local long = 180 * p / 100
+		ui:Ent(path .. "/Fill").UITransformComponent.RectSize = Vector2(long, 18)
+		ui:Place(path .. "/Fill", 82 + long / 2, 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawRecord()
+		local ui, r = _CardBattleUI, _CardRecord.mine
+		local ready = r ~= nil
+		ui:Show("Record/Wait", not ready or r.w + r.l + r.d == 0)
+		if ready then
+			ui:Text("Record/Wait", "아직 끝낸 판이 없어요. 한 판 하고 오세요!")
+		else
+			ui:Text("Record/Wait", "전적을 불러오고 있어요")
+			r = { w = 0, l = 0, d = 0, streak = 0, best = 0, fast = 0, decks = {}, modes = {} }
+		end
+		ui:Text("Record/T1/Value", self:Score(r))
+		ui:Text("Record/T2/Value", tostring(self:Percent(r)) .. "%")
+		ui:Text("Record/T3/Value", tostring(r.streak) .. " / " .. tostring(r.best))
+		local fast = "없음"
+		if r.fast > 0 then
+			fast = tostring(r.fast) .. "턴"
+		end
+		ui:Text("Record/T4/Value", fast)
+		local none = { w = 0, l = 0, d = 0 }
+		for i, m in ipairs({ { "easy", "AI 쉬움" }, { "normal", "AI 보통" }, { "adventure", "모험" }, { "pvp", "유저 대전" } }) do
+			self:Row("Record/M" .. i, m[2], r.modes[m[1]] or none)
+		end
+		for i = 1, 6 do
+			local d = r.decks[i]
+			local name = ""
+			if d ~= nil then
+				name = d.n
+			end
+			self:Row("Record/K" .. i, name, d)
+		end
+	end
+
+	-- ---------- 이기고 질 때 ----------
+	@ExecSpace("ClientOnly")
+	method void After(number sec, any fn)
+		-- sec 초 뒤에 fn 을 한다. 그 사이 결과 화면을 떠났으면 하지 않는다
+		local now = self.show
+		_TimerService:SetTimerOnce(function()
+			if self.show == now then
+				fn()
+			end
+		end, sec)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Move(number a, number b, number sec, any ease, any fn)
+		-- a 에서 b 로 움직인다. 그 사이 결과 화면을 떠났으면 멈춘다
+		local now = self.show
+		_TweenLogic:PlayTween(a, b, sec, ease, function(v)
+			if self.show == now then
+				fn(v)
+			end
+		end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnResult(table view)
+		-- 결과 화면이 뜬 직후에 부른다
+		self:EndShow()
+		_CardTalk:Hide()
+		local ui = _CardBattleUI
+		ui:Text("Result/Record", self:Line())
+		self:Speak(_CardTalk:Last(view))
+		if view.winner == 1 then
+			self:Win()
+		elseif view.winner == 2 then
+			self:Lose()
+		else
+			_CardSound:Finish("even")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Speak(string line)
+		-- 상대가 옆에 서서 한마디 한다
+		local ui = _CardBattleUI
+		if line == "" then
+			return
+		end
+		local art = _CardData:Art()[self.foe]
+		if art ~= nil and art.stand ~= nil then
+			local k = math.min(1.4, 300 / art.vw, 260 / art.vh)
+			ui:Monster("Result/Foe/Mon", art, art, -120, k, false)
+		end
+		ui:Text("Result/Foe/Say/Text", line)
+		ui:Show("Result/Foe/Say", false)
+		ui:Show("Result/Foe", true)
+		self:Move(300, 0, 0.35, EaseType.QuadEaseOut, function(v) ui:Place("Result/Foe", 740 + v, -40) end)
+		self:After(1.1, function()
+			ui:Show("Result/Foe/Say", true)
+			_CardSound:Say("talk")
+			self:Move(0.6, 1, 0.16, EaseType.QuadEaseOut, function(v) ui:Scale("Result/Foe/Say", v) end)
+		end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Win()
+		-- 내 캐릭터가 후광 앞에 뛰어오르고, 레벨업 빛과 불꽃놀이, 단풍잎이 쏟아진다
+		local ui = _CardBattleUI
+		_CardSound:Finish("win")
+		self:Move(2.2, 1, 0.3, EaseType.QuadEaseIn, function(v) ui:Scale("Result/Title", v) end)
+		ui:Show("Result/Halo", true)
+		ui:Show("Result/Hero", true)
+		self:Move(0, 1, 0.5, EaseType.QuadEaseOut, function(v)
+			ui:Scale("Result/Halo", math.max(0.05, v))
+			ui:Place("Result/Hero", 0, 300 + 90 * v + 320 * v * (1 - v))
+		end)
+		self:After(0.45, function()
+			_CardSound:Say("level")
+			ui:Show("Result/Star", true)
+		end)
+		self:After(2.6, function() ui:Show("Result/Star", false) end)
+		for i = 1, 4 do
+			self:After(0.3 + i * 0.35, function() ui:Show("Result/Fire" .. i, true) end)
+		end
+		for i = 1, 18 do
+			self.leaves[i] = { x = _UtilLogic:RandomIntegerRange(-940, 940) + 0.0, y = _UtilLogic:RandomIntegerRange(560, 1700) + 0.0, v = _UtilLogic:RandomIntegerRange(150, 290) + 0.0, a = _UtilLogic:RandomIntegerRange(0, 360) + 0.0 }
+			ui:Place("Result/Leaf" .. i, self.leaves[i].x, self.leaves[i].y)
+			ui:Show("Result/Leaf" .. i, true)
+		end
+		self.raining = true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Lose()
+		-- 묘비가 떨어져 쿵 박히고, 그 위에 비구름이 낀다
+		local ui = _CardBattleUI
+		_CardSound:Finish("lose")
+		ui:Place("Result/Tomb", 0, 900)
+		ui:Show("Result/Tomb", true)
+		self:Move(900, 376, 0.42, EaseType.QuadEaseIn, function(v) ui:Place("Result/Tomb", 0, v) end)
+		self:After(0.44, function()
+			ui:Place("Result/Tomb", 0, 376)
+			_CardSound:Say("tomb")
+			_CardSound:Say("strong")
+			ui:Show("Result/Dust", true)
+			self:Move(0, 1, 0.3, EaseType.QuadEaseOut, function(v) ui:Place("Result/Title", 0, 160 + math.sin(v * 25) * 10 * (1 - v)) end)
+		end)
+		self:After(1.4, function()
+			ui:Show("Result/Dust", false)
+			ui:Show("Result/Cloud", true)
+		end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 단풍잎이 흔들리며 떨어지고, 바닥에 닿으면 위에서 다시 떨어진다
+		if not self.raining then
+			return
+		end
+		local ui = _CardBattleUI
+		for i, l in ipairs(self.leaves) do
+			l.y = l.y - l.v * delta
+			l.a = l.a + l.v * 0.4 * delta
+			if l.y < -580 then
+				l.y = 600
+			end
+			ui:Place("Result/Leaf" .. i, l.x + math.sin(l.y / 90) * 40, l.y)
+			ui:Ent("Result/Leaf" .. i).UITransformComponent.UIRotation = Vector3(0, 0, l.a)
+		end
+		ui:Ent("Result/Halo").UITransformComponent.UIRotation = Vector3(0, 0, _UtilLogic.ElapsedSeconds * 25 % 360)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void EndShow()
+		-- 결과 연출을 모두 치운다
+		local ui = _CardBattleUI
+		self.show = self.show + 1
+		self.raining = false
+		for _, name in ipairs({ "Halo", "Hero", "Star", "Tomb", "Cloud", "Dust", "Foe", "Fire1", "Fire2", "Fire3", "Fire4" }) do
+			ui:Show("Result/" .. name, false)
+		end
+		for i = 1, 18 do
+			ui:Show("Result/Leaf" .. i, false)
+		end
+		ui:Scale("Result/Title", 1)
+		ui:Place("Result/Title", 0, 160)
+		ui:Monster("Result/Foe/Mon", { r = "fb911e3df47b4b54997950df0726285a", w = 88, h = 167 }, { x = 0, y = 0 }, -120, 1.3, false)
+	end
+
+end

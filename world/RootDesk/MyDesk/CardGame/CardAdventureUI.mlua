@@ -1,0 +1,670 @@
+@Logic
+script CardAdventureUI extends Logic
+
+	-- 모험 모드의 화면. 화면 조각은 CardGame.ui 안에 있고(adventure/tools/connect.py 가 넣는다) 그리는 도구는 CardBattleUI 의 것을 쓴다
+	property any state = nil
+
+	-- 덱 고르기에서 고른 덱, 보상에서 고른 카드, 설명을 보고 있는 보스
+	property integer deck = 1
+
+	property integer pick = 0
+
+	property integer look = 1
+
+	-- 고른 단계(1 노멀, 2 하드, 3 카오스, 4 익스트림)와, 익스트림에서 고른 특성 수
+	property integer tier = 1
+
+	property integer rank = 1
+
+	-- 이번 판의 보스 특성을 보여 줬는지, 몇 장까지 뒤집었는지, 다음 장을 뒤집을 타이머
+	property boolean shown = false
+
+	property integer turned = 0
+
+	property integer flip = 0
+
+	-- 유물에서 고른 것
+	property integer relic = 0
+
+	-- 단 칭호의 번호(rules 의 GIFTS). 없으면 0
+	property integer wear = 0
+
+	-- 포기는 두 번 눌러야 한다
+	property boolean sure = false
+
+	-- fighting 이면 CardBattleUI:StartGame 이 보통 판 대신 보스 판을 부탁한다. going 은 지도에서 막 도전을 눌렀다는 뜻
+	property boolean fighting = false
+
+	property boolean going = false
+
+	-- 보통 상대의 그림. 보스 판이 끝나면 되돌린다
+	property any plain = nil
+
+	property boolean dressed = false
+
+	@ExecSpace("ClientOnly")
+	method void Setup()
+		-- CardBattleUI 가 준비를 마친 뒤 한 번 부른다
+		local U = _CardBattleUI
+		U:Click("Lobby/Adventure", function() self:Open() end)
+		U:Click("Adventure/Back", function() U:Show("Adventure", false) end)
+		U:Click("Adventure/Go", function() self:Go() end)
+		U:Click("Adventure/GiveUp", function() self:GiveUp() end)
+		U:Click("Adventure/Reward/Ok", function() self:Take() end)
+		U:Click("Adventure/Relic/Ok", function() self:TakeRelic() end)
+		U:Click("Adventure/Gifts", function() self:OpenGifts() end)
+		U:Click("Adventure/Gift/Close", function() U:Show("Adventure/Gift", false) end)
+		for i = 1, 3 do
+			local n = i
+			U:Click("Adventure/Relic/R" .. n, function() self:ChooseRelic(n) end)
+		end
+		for i = 1, 2 do
+			local n = i
+			self:Tip("Adventure/Y" .. n, function()
+				local r = _CardAdventure:Rules():Relic(self.state.relics[n] or "")
+				if r ~= nil then
+					U:Text("Adventure/RuleName", r.name)
+					U:Text("Adventure/Rule", r.text)
+					U:Text("Adventure/RuleGold", "유물")
+				end
+			end, function() self:Look(self.look) end)
+			self:Tip("Battle/Relic/R" .. n, function()
+				local r = _CardAdventure:Rules():Relic((U.view ~= nil and U.view.relics or {})[n] or "")
+				if r ~= nil then
+					U:Text("Battle/Relic/Tip/Text", r.name .. "\n" .. r.text)
+					U:Show("Battle/Relic/Tip", true)
+				end
+			end, function() U:Show("Battle/Relic/Tip", false) end)
+		end
+		for i = 1, 6 do
+			local n = i
+			U:Click("Adventure/B" .. n, function() self:Look(n) end)
+		end
+		for i = 1, 10 do
+			local n = i
+			U:Click("Adventure/K" .. n, function() self:PickDeck(n) end)
+		end
+		for i = 1, 3 do
+			local n = i
+			U:Click("Adventure/Reward/R" .. n, function() self:Choose(n) end)
+		end
+		for i = 1, 4 do
+			local n = i
+			U:Click("Adventure/T" .. n, function() self:PickTier(n) end)
+		end
+		U:Click("Adventure/Rank/Down", function() self:PickRank(self.rank - 1) end)
+		U:Click("Adventure/Rank/Up", function() self:PickRank(self.rank + 1) end)
+		U:Click("Traits/Ok", function() self:Turn(true) end)
+		for i = 1, 6 do
+			local n = i
+			self:Tip("Battle/Boss/S" .. n, function()
+				local v = U.view
+				local t = _CardAdventure:Rules():Trait((v ~= nil and v.traits or {})[n] or "")
+				if t ~= nil then
+					U:Text("Battle/Boss/Rule", "특성 「" .. t.name .. "」\n" .. t.text)
+				end
+			end, function()
+				local v = U.view
+				if v ~= nil and v.boss ~= nil then
+					U:Text("Battle/Boss/Rule", _CardAdventure:Rules():Boss(v.boss, v.tier).rule)
+				end
+			end)
+		end
+		for i = 1, 5 do
+			local n = i
+			U:Hover("Adventure/G" .. n, function()
+				local id = self.state.got[n]
+				if id ~= nil then
+					U:Detail(id, -430, 120)
+				end
+			end)
+		end
+		local mon = U:Ent("Battle/HeroF/Mon")
+		local size, at = mon.UITransformComponent.RectSize, mon.UITransformComponent.anchoredPosition
+		self.plain = { r = mon.SpriteGUIRendererComponent.ImageRUID.DataId, w = size.x, h = size.y, x = at.x, y = at.y }
+		self.dressed = false
+		self.fighting = false
+		self.going = false
+		self:SetupGifts()
+		U:Show("Battle/HeroM/Title", false)
+		_CardAdventure:RequestTitle()
+		local R = _CardAdventure:Rules()
+		for i, b in ipairs(R.BOSSES) do
+			local art = _CardData:Art()[b.card]
+			U:Text("Adventure/B" .. i .. "/Name", b.name)
+			-- 창(238 x 218)을 넘지 않는 가장 큰 크기로 세운다
+			U:Monster("Adventure/B" .. i .. "/Mon", art, art, -62, math.min(1.15, 206 / art.vw, 184 / art.vh), false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tip(string path, any enter, any leave)
+		-- 마우스가 올라오면 enter, 나가면 leave 를 부른다
+		local U = _CardBattleUI
+		local e = U:Ent(path)
+		U.links[#U.links + 1] = { entity = e, kind = UITouchEnterEvent, link = e:ConnectEvent(UITouchEnterEvent, enter) }
+		U.links[#U.links + 1] = { entity = e, kind = UITouchExitEvent, link = e:ConnectEvent(UITouchExitEvent, leave) }
+	end
+
+	-- ---------- 기념품 ----------
+	@ExecSpace("ClientOnly")
+	method void SetupGifts()
+		-- 기념품 칸의 이름, 그림, 받는 법을 적는다
+		local U, R = _CardBattleUI, _CardAdventure:Rules()
+		for i, g in ipairs(R.GIFTS) do
+			local n, path = i, "Adventure/Gift/G" .. i
+			U:Text(path .. "/How", R.TIERS[g.tier].name .. " " .. R.BOSSES[g.boss].name .. " 격파")
+			if g.title ~= nil then
+				U:Text(path .. "/Name", g.title)
+				self:Icon(path .. "/Icon", g.icon, 1.6)
+				U:Click(path, function() self:Wear(n) end)
+			else
+				local skin = _CardDamageSkinData:Find(g.skin)
+				U:Text(path .. "/Name", skin.name)
+				_CardDamageSkin:Lay(path .. "/Show", skin.digits, "123", 0)
+				U:Click(path, function() U:Toast("얻은 데미지 스킨은 설정에서 골라요") end)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Icon(string path, string ruid, number scale)
+		-- 아이템 그림은 크기가 저마다 다르다. 원래 크기에 맞춰 늘린다
+		local s, U = _CardAdventure:Rules().ICONS[ruid], _CardBattleUI
+		U:Image(path, ruid)
+		U:Ent(path).UITransformComponent.RectSize = Vector2(s[1] * scale, s[2] * scale)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OpenGifts()
+		local U, R = _CardBattleUI, _CardAdventure:Rules()
+		for i, g in ipairs(R.GIFTS) do
+			local path = "Adventure/Gift/G" .. i
+			U:Show(path .. "/Lock", self.state.top[g.tier] < g.boss)
+			U:Show(path .. "/On", i == self.wear)
+		end
+		U:Show("Adventure/Gift", true)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Wear(integer n)
+		local g = _CardAdventure:Rules().GIFTS[n]
+		if self.state.top[g.tier] < g.boss then
+			_CardBattleUI:Toast("아직 얻지 못한 칭호예요")
+			return
+		end
+		_CardAdventure:RequestWear(n)
+	end
+
+	@ExecSpace("Client")
+	method void Worn(integer n)
+		-- 서버가 알려 준, 지금 달고 있는 칭호. 전투 화면의 내 캐릭터 아래에 보인다
+		local U, g = _CardBattleUI, _CardAdventure:Rules().GIFTS[n]
+		self.wear = n
+		U:Show("Battle/HeroM/Title", g ~= nil)
+		if g ~= nil then
+			U:Text("Battle/HeroM/Title/Label", g.title)
+		end
+		if self.state ~= nil and U:Ent("Adventure/Gift").Enable then
+			self:OpenGifts()
+		end
+	end
+
+	-- ---------- 모험 지도 ----------
+	@ExecSpace("ClientOnly")
+	method void Open()
+		-- 지도는 서버의 답이 오면 열린다
+		_CardBattleUI:GoLobby()
+		_CardAdventure:RequestOpen()
+	end
+
+	@ExecSpace("Client")
+	method void Refuse(string message)
+		_CardBattleUI.waiting = false
+		_CardBattleUI:Toast(message)
+	end
+
+	@ExecSpace("Client")
+	method void Receive(table state, string message)
+		_CardBattleUI:Whole(state)
+		self.state = state
+		self.sure = false
+		self.pick = 0
+		self.deck = math.min(self.deck, math.max(1, #state.decks))
+		self:Draw()
+		_CardBattleUI:Show("Adventure", true)
+		if message ~= "" then
+			_CardBattleUI:Toast(message)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Draw()
+		local U, s = _CardBattleUI, self.state
+		local on = s.stage > 0
+		if on then
+			self.tier = s.tier
+			self.rank = s.rank
+		else
+			self.tier = math.min(self.tier, s.open)
+			-- 새 특성 수가 열리면 그것부터 고른다
+			self.rank = s.ranks
+		end
+		for i = 1, 6 do
+			local path = "Adventure/B" .. i
+			U:Show(path .. "/Win", on and i < s.stage)
+			U:Show(path .. "/Now", i == math.max(1, s.stage))
+			U:Show(path .. "/Lock", i > math.max(1, s.stage))
+		end
+		U:Show("Adventure/Tray", on)
+		for i = 1, 4 do
+			U:Show("Adventure/T" .. i, not on)
+			U:Show("Adventure/T" .. i .. "/Lock", i > s.open)
+		end
+		self:PickTier(self.tier)
+		self:Look(math.max(1, s.stage))
+		for i = 1, 10 do
+			U:Show("Adventure/K" .. i, not on and s.decks[i] ~= nil)
+			if s.decks[i] ~= nil then
+				local name = s.decks[i]
+				-- 끝까지 깬 덱에는 단계만큼 별을 붙인다
+				for _, d in ipairs(s.stars) do
+					if d.name == s.decks[i] then
+						name = string.rep("★", d.tier) .. " " .. name
+					end
+				end
+				U:Text("Adventure/K" .. i .. "/Label", name)
+			end
+		end
+		U:Show("Adventure/Got", on)
+		U:Show("Adventure/GiveUp", on)
+		U:Text("Adventure/GiveUp/Label", "포기하기")
+		if on then
+			U:Text("Adventure/Got", s.name .. " 덱으로 " .. _CardAdventure:Rules().TIERS[s.tier].name .. " 모험 중이에요")
+			if _CardAdventure:Rules().TIERS[s.tier].traits then
+				U:Text("Adventure/Got", s.name .. " 덱으로 익스트림 모험 중이에요 (특성 " .. tostring(math.floor(s.rank)) .. "개)")
+			end
+			for i = 1, 5 do
+				U:Show("Adventure/G" .. i .. "/Art", s.got[i] ~= nil)
+				if s.got[i] ~= nil then
+					self:Picture("Adventure/G" .. i .. "/Art", s.got[i], 92)
+				end
+			end
+			U:Text("Adventure/Sub", "보스를 이기면 카드를, 가끔은 유물도 얻어요. 져도 다시 도전할 수 있어요")
+			U:Text("Adventure/Go/Label", "도전하기")
+		else
+			local text = "모험에 들고 갈 덱과 단계를 골라 주세요"
+			if s.clears > 0 then
+				text = "모험 성공 " .. tostring(math.floor(s.clears)) .. "번! 다른 덱이나 더 어려운 단계로도 깨 보세요"
+			end
+			U:Text("Adventure/Sub", text)
+			U:Text("Adventure/Go/Label", "모험 시작")
+			self:PickDeck(self.deck)
+		end
+		U:Show("Adventure/Reward", #s.offer > 0)
+		for i = 1, 3 do
+			local path = "Adventure/Reward/R" .. i
+			U:Show(path, s.offer[i] ~= nil)
+			if s.offer[i] ~= nil then
+				U:DrawCard(path, s.offer[i], _CardAdventure:Rules().CUT)
+			end
+		end
+		self:Choose(0)
+		-- 카드를 먼저 고르고, 그다음에 유물을 고른다
+		U:Show("Adventure/Relic", #s.offer == 0 and #s.choice > 0)
+		local R = _CardAdventure:Rules()
+		for i = 1, 3 do
+			local r = R:Relic(s.choice[i] or "")
+			U:Show("Adventure/Relic/R" .. i, r ~= nil)
+			if r ~= nil then
+				self:Icon("Adventure/Relic/R" .. i .. "/Icon", r.icon, 4)
+				U:Text("Adventure/Relic/R" .. i .. "/Name", r.name)
+				U:Text("Adventure/Relic/R" .. i .. "/Text", r.text)
+			end
+		end
+		self:ChooseRelic(0)
+		for i = 1, 2 do
+			local r = R:Relic(s.relics[i] or "")
+			U:Show("Adventure/Y" .. i .. "/Art", r ~= nil)
+			if r ~= nil then
+				self:Icon("Adventure/Y" .. i .. "/Art", r.icon, 2)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void ChooseRelic(integer n)
+		self.relic = n
+		for i = 1, 3 do
+			_CardBattleUI:Show("Adventure/Relic/On" .. i, i == n)
+		end
+		_CardBattleUI:Show("Adventure/Relic/Ok", n > 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void TakeRelic()
+		if self.relic > 0 then
+			if _CardSound ~= nil then
+				_CardSound:Say("reward")
+			end
+			_CardAdventure:RequestRelic(self.relic)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Look(integer n)
+		-- 이 보스의 특별 규칙을 보여 준다
+		self.look = n
+		local R = _CardAdventure:Rules()
+		local b, t = R:Boss(n, self.tier), R.TIERS[self.tier]
+		for i = 1, 6 do
+			_CardBattleUI:Show("Adventure/B" .. i .. "/On", i == n)
+		end
+		_CardBattleUI:Text("Adventure/RuleName", t.name .. " " .. b.name)
+		local rule, first, rank = b.rule, n > self.state.top[self.tier], math.floor(self.rank)
+		if t.traits then
+			rule = rule .. ". 싸울 때마다 특성을 " .. tostring(rank) .. "개 새로 뽑아요"
+			first = first and rank == self.state.ranks
+		end
+		_CardBattleUI:Text("Adventure/Rule", rule)
+		local when = "다시 깨면 "
+		if first then
+			when = "처음 깨면 "
+		end
+		_CardBattleUI:Text("Adventure/RuleGold", when .. tostring(R:Gold(self.tier, n, first, rank)) .. "골드")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickTier(integer n)
+		-- 단계를 고른다. 보스의 HP 와 규칙이 그 단계의 것으로 바뀐다
+		local R = _CardAdventure:Rules()
+		if n > self.state.open then
+			_CardBattleUI:Toast(R.TIERS[n - 1].name .. " 모험을 끝까지 깨면 열려요")
+			return
+		end
+		self.tier = n
+		-- 익스트림을 고르면 시작 단추 위에 특성 수를 고르는 줄이 나온다
+		local extreme = R.TIERS[n].traits == true and self.state.stage == 0
+		_CardBattleUI:Show("Adventure/Rank", extreme)
+		if extreme then
+			_CardBattleUI:Place("Adventure/Go", 680, -434)
+		else
+			_CardBattleUI:Place("Adventure/Go", 680, -402)
+		end
+		_CardBattleUI:Text("Adventure/Rank/Label", "보스 특성 " .. tostring(math.floor(self.rank)) .. "개")
+		for i = 1, 4 do
+			_CardBattleUI:Show("Adventure/T" .. i .. "/On", i == n)
+		end
+		for i = 1, #R.BOSSES do
+			_CardBattleUI:Text("Adventure/B" .. i .. "/Hp", tostring(R:Boss(i, n).hp))
+		end
+		self:Look(self.look)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickRank(integer n)
+		if n < 1 then
+			return
+		end
+		if n > self.state.ranks then
+			if n <= #_CardAdventure:Rules().POWER then
+				_CardBattleUI:Toast("특성 " .. tostring(n - 1) .. "개인 모험을 끝까지 깨면 열려요")
+			end
+			return
+		end
+		self.rank = n
+		self:PickTier(self.tier)
+	end
+
+	-- ---------- 보스 특성 뽑기 ----------
+	@ExecSpace("ClientOnly")
+	method void Reveal(table view)
+		-- 판이 시작되기 전에 뽑은 특성을 한 장씩 뒤집어 보여 준다. 석 장씩 두 줄로 놓는다
+		local U, R, n = _CardBattleUI, _CardAdventure:Rules(), #view.traits
+		self.shown = true
+		self.turned = 0
+		U:Text("Traits/Title", R.BOSSES[view.boss].name .. "의 특성")
+		for i = 1, 6 do
+			local path, t = "Traits/C" .. i, R:Trait(view.traits[i] or "")
+			U:Show(path, t ~= nil)
+			U:Show(path .. "/Front", false)
+			U:Show(path .. "/Back", true)
+			if t ~= nil then
+				local row = math.ceil(i / 3)
+				local wide, y = math.min(3, n - (row - 1) * 3), 10
+				if n > 3 then
+					y = 330 - row * 215
+				end
+				U:Place(path, (((i - 1) % 3) - (wide - 1) / 2) * 420, y)
+				U:Image(path .. "/Front/Icon", t.icon)
+				U:Text(path .. "/Front/Name", t.name)
+				U:Text(path .. "/Front/Text", t.text)
+			end
+		end
+		U:Text("Traits/Ok/Label", "모두 보기")
+		U:Show("Traits", true)
+		self:Later()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Later()
+		self.flip = _TimerService:SetTimerOnce(function()
+			self.flip = 0
+			self:Turn(false)
+		end, 0.6)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Turn(boolean all)
+		-- 다음 장을 뒤집는다. all 은 단추를 눌렀다는 뜻으로, 남은 것을 모두 뒤집고, 이미 다 뒤집었으면 싸움으로 넘어간다
+		local U, v = _CardBattleUI, _CardBattleUI.view
+		if self.flip ~= 0 then
+			_TimerService:ClearTimer(self.flip)
+			self.flip = 0
+		end
+		if v == nil or v.traits == nil or (all and self.turned >= #v.traits) then
+			U:Show("Traits", false)
+			return
+		end
+		local upto = self.turned + 1
+		if all then
+			upto = #v.traits
+		end
+		for i = self.turned + 1, upto do
+			U:Show("Traits/C" .. i .. "/Back", false)
+			U:Show("Traits/C" .. i .. "/Front", true)
+		end
+		self.turned = upto
+		if _CardSound ~= nil then
+			_CardSound:Say("swap")
+		end
+		if upto >= #v.traits then
+			U:Text("Traits/Ok/Label", "싸우기")
+		else
+			self:Later()
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Picture(string path, integer id, number size)
+		-- 카드 그림만 size 크기의 칸 가운데에 넣는다
+		local U, art = _CardBattleUI, _CardData:Art()[id]
+		if art == nil then
+			U:Show(path, false)
+		elseif art.stand == nil then
+			local k = size / math.max(art.iw, art.ih)
+			U:Image(path, art.icon)
+			U:Ent(path).UITransformComponent.RectSize = Vector2(art.iw * k, art.ih * k)
+			U:Place(path, (art.ix - art.iw / 2) * k, (art.iy - art.ih / 2) * k)
+		else
+			U:Monster(path, art, art, -size / 2, size / math.max(art.vw, art.vh), false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickDeck(integer n)
+		self.deck = n
+		for i = 1, 10 do
+			_CardBattleUI:Show("Adventure/K" .. i .. "/On", i == n)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Go()
+		-- 모험을 시작하거나 다음 보스에게 도전한다
+		if self.state.stage == 0 then
+			_CardAdventure:RequestBegin(self.deck, self.tier, self.rank)
+			return
+		end
+		if _CardBattleUI.waiting then
+			return
+		end
+		self.going = true
+		_CardBattleUI:StartGame()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void GiveUp()
+		if not self.sure then
+			self.sure = true
+			_CardBattleUI:Text("Adventure/GiveUp/Label", "정말 포기?")
+			_CardBattleUI:Toast("한 번 더 누르면 첫 보스부터 다시 시작해요")
+			return
+		end
+		_CardAdventure:RequestGiveUp()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Choose(integer n)
+		-- 보상 카드를 고른다
+		self.pick = n
+		for i = 1, 3 do
+			_CardBattleUI:Show("Adventure/Reward/On" .. i, i == n)
+		end
+		_CardBattleUI:Show("Adventure/Reward/Ok", n > 0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Take()
+		if self.pick > 0 then
+			if _CardSound ~= nil then
+				_CardSound:Say("reward")
+			end
+			_CardAdventure:RequestPick(self.pick)
+		end
+	end
+
+	-- ---------- CardBattleUI 가 부르는 것 ----------
+	@ExecSpace("ClientOnly")
+	method boolean Again()
+		-- StartGame 이 맨 먼저 부른다. 참을 돌려주면 새 판을 시작하지 않는다
+		local v = _CardBattleUI.view
+		if v ~= nil and v.boss ~= nil then
+			if v.phase == "over" and v.winner == 1 then
+				self:Open()
+				return true
+			end
+			self.fighting = true
+		else
+			self.fighting = self.going
+		end
+		self.going = false
+		self.shown = false
+		return false
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Dress(table view)
+		-- 전투 화면을 그릴 때마다 부른다. 보스 판이면 상대 캐릭터를 보스로 바꾸고 규칙을 적는다
+		local U = _CardBattleUI
+		local boss = view.boss ~= nil
+		U:Show("Battle/Boss", boss)
+		U:Show("Battle/Relic", boss and #view.relics > 0)
+		U:Show("Battle/Relic/Tip", false)
+		if boss then
+			for i = 1, 2 do
+				local r = _CardAdventure:Rules():Relic(view.relics[i] or "")
+				U:Show("Battle/Relic/R" .. i, r ~= nil)
+				if r ~= nil then
+					self:Icon("Battle/Relic/R" .. i .. "/Art", r.icon, 1.2)
+				end
+			end
+		end
+		if boss then
+			U:Show("Adventure", false)
+			local R = _CardAdventure:Rules()
+			local b = R:Boss(view.boss, view.tier)
+			local art = _CardData:Art()[b.card]
+			U:Text("Battle/Boss/Name", R.TIERS[view.tier].name .. " " .. b.name)
+			U:Text("Battle/Boss/Rule", b.rule)
+			for i = 1, 6 do
+				local t = R:Trait(view.traits[i] or "")
+				U:Show("Battle/Boss/S" .. i, t ~= nil)
+				if t ~= nil then
+					U:Image("Battle/Boss/S" .. i .. "/Icon", t.icon)
+				end
+			end
+			if view.phase == "mulligan" and #view.traits > 0 and not self.shown then
+				self:Reveal(view)
+			end
+			U:Monster("Battle/HeroF/Mon", art, art, -70, 1.15, false)
+			-- 소리 스크립트(CardSound)가 월드에 있으면 보스 곡을 튼다. 같은 곡이면 이어서 흐른다
+			if _CardSound ~= nil and view.phase ~= "over" then
+				if view.phase == "mulligan" then
+					_CardSound:Say("boss")
+				end
+				_CardSound:Music(b.name)
+			end
+			self.dressed = true
+		elseif self.dressed then
+			U:Image("Battle/HeroF/Mon", self.plain.r)
+			U:Ent("Battle/HeroF/Mon").UITransformComponent.RectSize = Vector2(self.plain.w, self.plain.h)
+			U:Place("Battle/HeroF/Mon", self.plain.x, self.plain.y)
+			self.dressed = false
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Result(table view)
+		-- 결과 화면의 글과 버튼을 보스 판에 맞춘다
+		local U = _CardBattleUI
+		local again, lobby = "다시 하기", "덱 고르기"
+		if view.boss ~= nil then
+			local R = _CardAdventure:Rules()
+			local name = R.BOSSES[view.boss].name
+			again, lobby = "다시 도전", "로비로"
+			local prize = ""
+			if view.prize ~= nil and view.prize.gold > 0 then
+				prize = " " .. tostring(math.floor(view.prize.gold)) .. "골드를 얻었어요"
+			end
+			if view.winner == 1 and view.boss == #R.BOSSES then
+				local open = ""
+				if view.prize ~= nil and view.prize.open > 0 then
+					open = ". " .. R.TIERS[view.prize.open].name .. " 단계가 열렸어요!"
+				elseif view.prize ~= nil and view.prize.ranks > 0 then
+					open = ". 이제 특성 " .. tostring(math.floor(view.prize.ranks)) .. "개에 도전할 수 있어요!"
+				end
+				U:Text("Result/Info", name .. " 격파!" .. prize .. open)
+				if prize == "" and open == "" then
+					U:Text("Result/Info", name .. " 격파! 모험을 끝까지 해냈어요")
+				end
+				again = "모험 지도"
+			elseif view.winner == 1 then
+				U:Text("Result/Info", name .. " 격파!" .. prize .. " 카드도 한 장 고르세요")
+				again = "보상 받기"
+			else
+				U:Text("Result/Info", name .. "에게 다시 도전할 수 있어요")
+			end
+		end
+		-- 처음 깬 보스의 기념품은 아래쪽에 한 줄로 알린다
+		local gifts = {}
+		if view.boss ~= nil and view.prize ~= nil then
+			gifts = view.prize.gifts
+		end
+		U:Show("Result/Gift", #gifts > 0)
+		U:Text("Result/Gift/Label", "기념품: " .. table.concat(gifts, ", "))
+		U:Text("Result/Again/Label", again)
+		U:Text("Result/Lobby/Label", lobby)
+	end
+
+end

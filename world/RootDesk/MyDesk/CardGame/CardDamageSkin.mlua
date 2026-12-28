@@ -1,0 +1,553 @@
+@Logic
+script CardDamageSkin extends Logic
+
+	-- 피해와 회복 숫자를 메이플 데미지 스킨으로 보여 주고, 카드 뒷면을 그린다. 둘 다 설정 화면에서 고르고 서버가 저장한다
+	-- 고를 수 있는 목록은 CardDamageSkinData 에 있다. 보이는 모양만 바꾸고 판의 규칙에는 닿지 않는다
+
+	-- ---------- 화면 ----------
+	property string skin = "orange"
+
+	property string back = "maple"
+
+	-- 가진 스킨과 뒷면의 id 목록. 모두에게 열린 것은 들어 있지 않다
+	property table owned = {}
+
+	property table ownedBacks = {}
+
+	-- 사용자가 이번에 직접 골랐는지. 골랐으면 늦게 온 저장값으로 되돌리지 않는다
+	property boolean touched = false
+
+	property boolean touchedBack = false
+
+	-- 숫자 자리마다 { tween, x, y, at(뜬 때) }
+	property table slots = {}
+
+	-- 설정 화면에서 보고 있는 것. 1 은 데미지 스킨, 2 는 카드 뒷면
+	property integer tab = 1
+
+	-- 지금 상대 카드에 칠해져 있는 뒷면
+	property string foeBack = ""
+
+	property integer battleAt = 0
+
+	property integer previewAt = 0
+
+	-- ---------- 서버 ----------
+	-- users[userId] = { skin, back, saved 와 savedBack(저장소에 있는 것), owned, backs(가진 뒷면), code(프로필 코드), timer(저장 예약, 없으면 0) }
+	property table users = {}
+
+	property any leaveHandler = nil
+
+	method boolean Usable(any item, table owned)
+		-- 이 스킨이나 뒷면을 쓸 수 있는지. 화면과 서버가 같이 쓴다. 목록에 없는 것은 nil 로 온다
+		if item == nil then
+			return false
+		end
+		if item.free then
+			return true
+		end
+		for _, have in pairs(owned) do
+			if have == item.id then
+				return true
+			end
+		end
+		return false
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		self.users = {}
+		self.leaveHandler = _UserService:ConnectEvent(UserLeaveEvent, function(event) self:Leave(event.UserId) end)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		if self.leaveHandler ~= nil then
+			_UserService:DisconnectEvent(UserLeaveEvent, self.leaveHandler)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method any Load(string userId)
+		-- 저장된 스킨과 뒷면을 읽어 온다. 읽지 못하면 nil 이고, 그때는 저장도 하지 않아 있던 값을 지우지 않는다
+		if self.users[userId] ~= nil then
+			return self.users[userId]
+		end
+		local entity = _UserService:GetUserEntityByUserId(userId)
+		if entity == nil then
+			return nil
+		end
+		local code = entity.PlayerComponent.ProfileCode
+		local err, value = _DataStorageService:GetUserDataStorage(code):GetAndWait("DamageSkin")
+		if err ~= 0 and err ~= 1000002 then -- 1000002 는 저장한 적이 없는 사람이다
+			log_warning("데미지 스킨과 뒷면을 읽지 못했어요: " .. tostring(err))
+			return nil
+		end
+		-- 기다리는 동안 다른 요청이 먼저 읽었으면 그것을 쓴다
+		if self.users[userId] ~= nil then
+			return self.users[userId]
+		end
+		-- 기다리는 동안 나갔으면 남겨 두지 않는다
+		if _UserService:GetUserEntityByUserId(userId) == nil then
+			return nil
+		end
+		local u = { skin = "orange", saved = "", owned = {}, back = "maple", savedBack = "", backs = {}, code = code, timer = 0 }
+		if err == 0 and value ~= nil and value ~= "" then
+			local saved = _HttpService:JSONDecode(value) or {}
+			u.owned = saved.owned or {}
+			if self:Usable(_CardDamageSkinData:Find(saved.skin or ""), u.owned) then
+				u.skin = saved.skin
+				u.saved = saved.skin
+			end
+			-- 뒷면이 생기기 전에 저장한 사람은 back 과 backs 가 없다
+			u.backs = saved.backs or {}
+			if self:Usable(_CardDamageSkinData:FindBack(saved.back or ""), u.backs) then
+				u.back = saved.back
+				u.savedBack = saved.back
+			end
+		end
+		self.users[userId] = u
+		return u
+	end
+
+	@ExecSpace("Server")
+	method void RequestLoad()
+		local userId = senderUserId
+		local u = self:Load(userId)
+		if u == nil then
+			-- 막 들어와 아직 준비되지 않았을 수 있다
+			wait(1.5)
+			u = self:Load(userId)
+		end
+		if u ~= nil then
+			self:Receive(u.skin, u.owned, u.back, u.backs, userId)
+		end
+	end
+
+	@ExecSpace("Server")
+	method void RequestPick(string id)
+		local userId = senderUserId
+		local u = self:Load(userId)
+		if u == nil then
+			self:NotSaved(userId)
+			return
+		end
+		if not self:Usable(_CardDamageSkinData:Find(id), u.owned) then
+			self:Refused(u.skin, u.owned, u.back, u.backs, userId)
+			return
+		end
+		u.skin = id
+		self:Keep(userId, u)
+	end
+
+	@ExecSpace("Server")
+	method void RequestBack(string id)
+		local userId = senderUserId
+		local u = self:Load(userId)
+		if u == nil then
+			self:NotSaved(userId)
+			return
+		end
+		if not self:Usable(_CardDamageSkinData:FindBack(id), u.backs) then
+			self:Refused(u.skin, u.owned, u.back, u.backs, userId)
+			return
+		end
+		u.back = id
+		self:Keep(userId, u)
+	end
+
+	@ExecSpace("ServerOnly")
+	method string BackOf(string userId)
+		-- 이 사람이 고른 뒷면. 유저 대전이 상대에게 보여 줄 때 쓴다. 아직 읽지 못했으면 기본 뒷면이다
+		local u = self.users[userId]
+		if u == nil then
+			return "maple"
+		end
+		return u.back
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Keep(string userId, table u)
+		-- 여러 번 바꿔 눌러도 마지막 것만 한 번 저장한다
+		if u.timer == 0 and (u.skin ~= u.saved or u.back ~= u.savedBack) then
+			u.timer = _TimerService:SetTimerOnce(function() self:Save(userId, u, true) end, 2)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Save(string userId, table u, boolean again)
+		u.timer = 0
+		local id, back = u.skin, u.back
+		local err = _DataStorageService:GetUserDataStorage(u.code):SetAndWait("DamageSkin", _CardCore:Json({ v = 1, skin = id, owned = u.owned, back = back, backs = u.backs }))
+		if err == 0 then
+			u.saved = id
+			u.savedBack = back
+			return
+		end
+		log_warning("데미지 스킨과 뒷면을 저장하지 못했어요: " .. tostring(err))
+		if again and u.timer == 0 then
+			u.timer = _TimerService:SetTimerOnce(function() self:Save(userId, u, false) end, 5)
+		elseif not again and self.users[userId] == u then
+			self:NotSaved(userId)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Leave(string userId)
+		-- 저장을 기다리던 것이 있으면 지금 저장한다
+		local u = self.users[userId]
+		self.users[userId] = nil
+		if u ~= nil and u.timer ~= 0 then
+			_TimerService:ClearTimer(u.timer)
+			self:Save(userId, u, true)
+		end
+	end
+
+	-- ---------- 화면: 준비와 고르기 ----------
+	@ExecSpace("ClientOnly")
+	method void Ready()
+		-- CardBattleUI 가 화면 준비를 마친 뒤 부른다
+		self.slots = {}
+		self.touched = false
+		self.touchedBack = false
+		local ui = _CardBattleUI
+		ui:Click("Lobby/Setting", function() self:Open() end)
+		ui:Click("Battle/Setting", function() self:Open() end)
+		ui:Click("Setting/Close", function() self:Close() end)
+		ui:Click("Setting/Hit", function() self:Try("-" .. tostring(_UtilLogic:RandomIntegerRange(1, 12))) end)
+		ui:Click("Setting/Heal", function() self:Try("+" .. tostring(_UtilLogic:RandomIntegerRange(1, 9))) end)
+		local list = _CardDamageSkinData:List()
+		for i = 1, 12 do
+			local n = i
+			local path = "Setting/K" .. i
+			ui:Show(path, list[i] ~= nil)
+			if list[i] ~= nil then
+				ui:Click(path, function() self:Pick(n) end)
+				ui:Text(path .. "/Name", list[i].name)
+				self:Lay(path .. "/Show", list[i].digits, "123", 0)
+			end
+		end
+		self:ReadyBacks()
+		self:Preload(_CardDamageSkinData:Heal())
+		self:Use(self.skin)
+		self:Tab(1)
+		self:RequestLoad()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Preload(table digits)
+		-- 처음 맞을 때 숫자가 늦게 뜨지 않게 그림을 미리 받는다
+		local ids = {}
+		for _, d in ipairs(digits) do
+			ids[#ids + 1] = d.r
+		end
+		_ResourceService:PreloadAsync(ids, function() end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Use(string id)
+		-- 이 스킨을 쓰고 설정 화면에 표시한다
+		self.skin = id
+		self:Preload(_CardDamageSkinData:Find(id).digits)
+		for i, s in ipairs(_CardDamageSkinData:List()) do
+			_CardBattleUI:Show("Setting/K" .. i .. "/On", s.id == id)
+			_CardBattleUI:Show("Setting/K" .. i .. "/Lock", not self:Usable(s, self.owned))
+		end
+		self:DrawUsing()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Pick(integer n)
+		local s = _CardDamageSkinData:List()[n]
+		if not self:Usable(s, self.owned) then
+			_CardBattleUI:Toast("아직 얻지 못한 스킨이에요")
+			return
+		end
+		self.touched = true
+		self:Use(s.id)
+		self:Try("-" .. tostring(_UtilLogic:RandomIntegerRange(10, 99)))
+		self:RequestPick(s.id)
+	end
+
+	@ExecSpace("Client")
+	method void Receive(string skin, table owned, string back, table backs)
+		-- 저장되어 있던 스킨과 뒷면이 왔다
+		self.owned = owned
+		self.ownedBacks = backs
+		if self.touched then
+			skin = self.skin
+		end
+		if self.touchedBack then
+			back = self.back
+		end
+		self:Use(skin)
+		self:UseBack(back)
+	end
+
+	@ExecSpace("Client")
+	method void Refused(string skin, table owned, string back, table backs)
+		self.owned = owned
+		self.ownedBacks = backs
+		self:Use(skin)
+		self:UseBack(back)
+		_CardBattleUI:Toast("아직 얻지 못했어요")
+	end
+
+	@ExecSpace("Client")
+	method void NotSaved()
+		_CardBattleUI:Toast("설정을 저장하지 못했어요. 이번에만 적용돼요")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Open()
+		-- 설정 화면은 로비나 전투 위에 겹쳐 뜬다
+		local art = _CardData:Art()[12] -- 주황버섯
+		_CardBattleUI:Monster("Setting/Stage/Mon", art, art, -150, 1.5, false)
+		_CardBattleUI:Show("Setting", true)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Close()
+		_CardBattleUI:Show("Setting", false)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Try(string text)
+		-- 미리보기 몬스터 위에 숫자를 띄운다
+		self.previewAt = self.previewAt % 4 + 1
+		self:Pop("Setting/P" .. self.previewAt, { x = 430, y = 60 }, text, 1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Tab(integer n)
+		-- 1 은 데미지 스킨, 2 는 카드 뒷면을 고르는 화면이다
+		local ui = _CardBattleUI
+		self.tab = n
+		ui:Show("Setting/Tab1/On", n == 1)
+		ui:Show("Setting/Tab2/On", n == 2)
+		for i = 1, 12 do
+			ui:Show("Setting/K" .. i, n == 1 and _CardDamageSkinData:List()[i] ~= nil)
+		end
+		for i = 1, 6 do
+			ui:Show("Setting/B" .. i, n == 2 and _CardDamageSkinData:Backs()[i] ~= nil)
+		end
+		for _, name in ipairs({ "Stage", "Ground", "Hit", "Heal" }) do
+			ui:Show("Setting/" .. name, n == 1)
+		end
+		for _, name in ipairs({ "Big", "Where" }) do
+			ui:Show("Setting/" .. name, n == 2)
+		end
+		if n == 2 then
+			-- 떠 있던 미리보기 숫자가 뒷면 위에 남지 않게 한다
+			for i = 1, 4 do
+				ui:Show("Setting/P" .. i, false)
+			end
+		end
+		self:DrawUsing()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawUsing()
+		local text = "지금 쓰는 스킨: " .. _CardDamageSkinData:Find(self.skin).name
+		if self.tab == 2 then
+			text = "지금 쓰는 뒷면: " .. _CardDamageSkinData:FindBack(self.back).name
+		end
+		_CardBattleUI:Text("Setting/Using", text)
+	end
+
+	-- ---------- 화면: 카드 뒷면 ----------
+	@ExecSpace("ClientOnly")
+	method void ReadyBacks()
+		local ui, list = _CardBattleUI, _CardDamageSkinData:Backs()
+		local rows, ids = math.ceil(#list / 3), {}
+		ui:Click("Setting/Tab1", function() self:Tab(1) end)
+		ui:Click("Setting/Tab2", function() self:Tab(2) end)
+		for i, back in ipairs(list) do
+			local n, path = i, "Setting/B" .. i
+			-- 한 줄에 세 개까지, 전체가 가운데 오게 놓는다
+			local row = math.ceil(i / 3)
+			local count = math.min(3, #list - (row - 1) * 3)
+			ui:Place(path, -190 + ((i - 1) % 3 - (count - 1) / 2) * 268, -50 - (row - (rows + 1) / 2) * 286)
+			ui:Click(path, function() self:PickBack(n) end)
+			ui:Text(path .. "/Name", back.name)
+			self:Paint(path .. "/Card", back)
+			for _, d in ipairs(back.big.sprites) do
+				ids[#ids + 1] = d.r
+			end
+		end
+		_ResourceService:PreloadAsync(ids, function() end)
+		self.foeBack = ""
+		self:UseBack(self.back)
+		self:FoeBack(nil)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickBack(integer n)
+		local back = _CardDamageSkinData:Backs()[n]
+		if not self:Usable(back, self.ownedBacks) then
+			_CardBattleUI:Toast("아직 얻지 못한 뒷면이에요")
+			return
+		end
+		self.touchedBack = true
+		self:UseBack(back.id)
+		self:RequestBack(back.id)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void UseBack(string id)
+		-- 내 덱과 설정 화면을 이 뒷면으로 그린다
+		self.back = id
+		for i, back in ipairs(_CardDamageSkinData:Backs()) do
+			_CardBattleUI:Show("Setting/B" .. i .. "/On", back.id == id)
+			_CardBattleUI:Show("Setting/B" .. i .. "/Lock", not self:Usable(back, self.ownedBacks))
+		end
+		self:Paint("Setting/Big", _CardDamageSkinData:FindBack(id))
+		self:PaintAll("BackM", id)
+		self:DrawUsing()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void FoeBack(any view)
+		-- 상대 손패와 덱의 뒷면. 유저 대전이면 상대가 고른 것이 view.foeBack 으로 오고, 아니면 기본 뒷면이다
+		local id = "maple"
+		if view ~= nil and view.foeBack ~= nil and _CardDamageSkinData:FindBack(view.foeBack) ~= nil then
+			id = view.foeBack
+		end
+		if id ~= self.foeBack then
+			self.foeBack = id
+			self:PaintAll("FB", id)
+			self:PaintAll("BackF", id)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PaintAll(string name, string id)
+		-- Battle/FB1, FB2 처럼 번호가 붙은 카드를 있는 만큼 칠한다
+		local battle, i = _CardBattleUI:Ent("Battle"), 1
+		while battle:GetChildByName(name .. i) ~= nil do
+			self:Paint("Battle/" .. name .. i, _CardDamageSkinData:FindBack(id))
+			i = i + 1
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Paint(string path, table back)
+		-- 뒷면 한 장을 칠한다. 카드 조각이 맨 아래 판이고, 그 안의 B1.. 은 둥근 판, S1.. 은 그림이다
+		-- 조각이 모자라면 있는 만큼만 칠한다. 겹쳐 쌓인 덱의 아래 카드는 B1 하나뿐이다
+		local card = _CardBattleUI:Ent(path)
+		local k = card.UITransformComponent.RectSize.x / 200
+		local look = back.big
+		if k < 0.5 then
+			look = back.small
+		end
+		card.SpriteGUIRendererComponent.Color = look.edge
+		for _, part in ipairs({ { "B", look.boxes }, { "S", look.sprites } }) do
+			local i = 1
+			while card:GetChildByName(part[1] .. i) ~= nil do
+				local name, d = path .. "/" .. part[1] .. i, part[2][i]
+				_CardBattleUI:Show(name, d ~= nil)
+				if d ~= nil then
+					local e = _CardBattleUI:Ent(name)
+					e.UITransformComponent.RectSize = Vector2(d.w * k, d.h * k)
+					e.SpriteGUIRendererComponent.Color = d.c
+					if d.r ~= nil then
+						e.SpriteGUIRendererComponent.ImageRUID = DataRef(d.r)
+					end
+					_CardBattleUI:Place(name, d.x * k, d.y * k)
+				end
+				i = i + 1
+			end
+		end
+	end
+
+	-- ---------- 화면: 숫자 ----------
+	@ExecSpace("ClientOnly")
+	method boolean Play(table at, string text, number size)
+		-- "-3" 은 고른 스킨으로, "+3" 은 초록 회복 숫자로 보여 준다. 다른 글("공격력 +1", "빙결")이면 false 이고 원래 글자로 보여 준다
+		if string.match(text, "^[-+]%d+$") == nil then
+			return false
+		end
+		self.battleAt = self.battleAt % 14 + 1
+		self:Pop("Battle/S" .. self.battleAt, at, text, size)
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Lay(string path, table digits, string number, number left)
+		-- 숫자를 가운데로 모아 늘어놓는다. left 는 앞에 비워 둘 폭이고, 맨 왼쪽 자리를 돌려준다
+		local ui, wide = _CardBattleUI, left
+		local count = math.min(3, string.len(number))
+		for i = 1, count do
+			wide = wide + digits[tonumber(string.sub(number, i, i)) + 1].v - 5
+		end
+		local x = left - wide / 2
+		for i = 1, 3 do
+			ui:Show(path .. "/D" .. i, i <= count)
+			if i <= count then
+				local d = digits[tonumber(string.sub(number, i, i)) + 1]
+				local e = ui:Ent(path .. "/D" .. i)
+				e.SpriteGUIRendererComponent.ImageRUID = DataRef(d.r)
+				e.UITransformComponent.RectSize = Vector2(d.w, d.h)
+				-- 메이플처럼 한 자리씩 조금 엇갈린다
+				ui:Place(path .. "/D" .. i, x + (d.v - 5) / 2 + d.x, d.y + (i % 2) * 5 - 2)
+				x = x + d.v - 5
+			end
+		end
+		return -wide / 2
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Pop(string path, table at, string text, number size)
+		local ui, now = _CardBattleUI, _UtilLogic.ElapsedSeconds
+		local heal = string.sub(text, 1, 1) == "+"
+		local number = string.sub(text, 2)
+		if string.len(number) > 3 then
+			number = "999"
+		end
+		local old = self.slots[path]
+		if old ~= nil then
+			old.tween:Stop()
+			self.slots[path] = nil
+		end
+		-- 같은 곳에 잇따라 뜨면 위로 쌓는다
+		local y = at.y
+		for _ = 1, 5 do
+			local hit = false
+			for _, s in pairs(self.slots) do
+				if now - s.at < 0.4 and math.abs(s.x - at.x) < 60 and math.abs(s.y - y) < 40 then
+					hit = true
+				end
+			end
+			if hit then
+				y = y + 52
+			end
+		end
+		ui:Show(path .. "/Plus", heal)
+		if heal then
+			ui:Place(path .. "/Plus", self:Lay(path, _CardDamageSkinData:Heal(), number, 34) + 14, 2)
+		else
+			self:Lay(path, _CardDamageSkinData:Find(self.skin).digits, number, 0)
+		end
+		ui:Place(path, at.x, y)
+		ui:Alpha(path, 1)
+		ui:Show(path, true)
+		-- 피해는 크게 튀어나왔다가 줄고, 회복은 같은 크기로 천천히 떠오른다
+		local burst, rise, sec = 0.7, 70, 0.8
+		if heal then
+			burst, rise, sec = 0, 50, 1
+		end
+		ui:Scale(path, size * (1 + burst))
+		local tween = _TweenLogic:MakeTween(0, 1, sec, EaseType.QuadEaseOut, function(v)
+			ui:Place(path, at.x, y + rise * v)
+			ui:Scale(path, size * (1 + burst * math.max(0, 1 - v * 3)))
+			ui:Alpha(path, math.min(1, (1 - v) * 8))
+		end)
+		tween:SetOnEndCallback(function()
+			ui:Show(path, false)
+			self.slots[path] = nil
+		end)
+		tween:Play()
+		self.slots[path] = { tween = tween, x = at.x, y = y, at = now }
+	end
+
+end

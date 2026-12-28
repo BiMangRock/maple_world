@@ -1,0 +1,297 @@
+@Logic
+script CardPvpUI extends Logic
+
+	-- 유저 대전의 화면 쪽. 메뉴, 기다리기, 방 번호, 시계, 항복, 끊김 안내만 그린다.
+	-- 전투는 CardBattleUI 가 그린다. 이 화면은 그 위에 얹혀 있고 CardBattleUI 를 고치지 않는다
+	property Entity root = "f46c23aa-4199-5713-927c-9e8edee6ed85"
+
+	property table ents = {}
+
+	property table links = {}
+
+	-- 서버가 보낸 마지막 상태와 받은 때
+	property table info = {}
+
+	property number gotAt = 0
+
+	-- 지금 연 창. "" Menu Pad Ask 가운데 하나
+	property string page = ""
+
+	property string code = ""
+
+	-- 마지막에 끝난 판의 { reason, friend }
+	property table ending = {}
+
+	property integer match = 0
+
+	property boolean alive = false
+
+	property integer sayTimer = 0
+
+	-- 켜 둔 것과 써 둔 글. 바뀔 때만 화면을 건드린다
+	property table shown = {}
+
+	property table texts = {}
+
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		self.ents, self.links, self.shown, self.texts = {}, {}, {}, {}
+		self.info = { mode = "idle" }
+		self.root.Enable = true
+		self:Click("Open", function() self:Go("Menu") end)
+		self:Click("Menu/Find", function() self:Go("") _CardPvp:RequestFind(self:Deck()) end)
+		self:Click("Menu/Make", function() self:Go("") _CardPvp:RequestRoom(self:Deck()) end)
+		self:Click("Menu/Join", function() self:Type("") self:Go("Pad") end)
+		self:Click("Menu/Close", function() self:Go("") end)
+		self:Click("Wait/Cancel", function() _CardPvp:RequestCancel() end)
+		for i = 0, 9 do
+			local n = i
+			self:Click("Pad/K" .. n, function() self:Type(self.code .. tostring(n)) end)
+		end
+		self:Click("Pad/Erase", function() self:Type(string.sub(self.code, 1, -2)) end)
+		self:Click("Pad/Enter", function() self:Join() end)
+		self:Click("Pad/Close", function() self:Go("Menu") end)
+		self:Click("Hud/Quit", function() self:Go("Ask") end)
+		self:Click("Ask/Yes", function() self:Go("") _CardPvp:RequestSurrender() end)
+		self:Click("Ask/No", function() self:Go("") end)
+		self:Click("End/Again", function() _CardPvp:RequestAgain(self:Deck()) end)
+		self.alive = true
+		self:Refresh()
+		-- 하던 판이 있으면 서버가 이어 준다
+		_TimerService:SetTimerOnce(function() _CardPvp:RequestHello() end, 1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEndPlay()
+		self.alive = false
+		for _, l in ipairs(self.links) do
+			if isvalid(l.entity) then
+				l.entity:DisconnectEvent(ButtonClickEvent, l.link)
+			end
+		end
+		self.links = {}
+	end
+
+	@ExecSpace("ClientOnly")
+	method Entity Ent(string path)
+		local e = self.ents[path]
+		if e == nil then
+			e = self.root
+			for name in string.gmatch(path, "[^/]+") do
+				e = e:GetChildByName(name)
+				if e == nil then
+					log_error("화면 조각이 없어요: " .. path)
+					return nil
+				end
+			end
+			self.ents[path] = e
+		end
+		return e
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Click(string path, any fn)
+		local e = self:Ent(path)
+		self.links[#self.links + 1] = { entity = e, link = e:ConnectEvent(ButtonClickEvent, function()
+			_CardBattleUI:Sfx("click")
+			fn()
+		end) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Show(string path, boolean on)
+		if self.shown[path] ~= on then
+			self.shown[path] = on
+			self:Ent(path).Enable = on
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Text(string path, string text)
+		if self.texts[path] ~= text then
+			self.texts[path] = text
+			self:Ent(path).TextGUIRendererComponent.Text = text
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Deck()
+		-- 로비에서 고른 덱 번호
+		return _CardBattleUI.deck
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Go(string page)
+		self.page = page
+		if page == "Menu" then
+			-- 1~5 는 기본 덱, 101~105 는 직접 만든 덱이다
+			local d = _CardData:Cards().decks[self:Deck()]
+			if d == nil then
+				d = _CardDeckUI:Saved(self:Deck() - 100)
+			end
+			if d ~= nil then
+				self:Text("Menu/Deck", "내 덱: " .. d.name)
+			end
+		end
+		self:Refresh()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Type(string code)
+		-- 방 번호를 눌러 적는다
+		self.code = string.sub(code, 1, 4)
+		local text = ""
+		for i = 1, 4 do
+			local c = string.sub(self.code, i, i)
+			if c == "" then
+				c = "_"
+			end
+			text = text .. c .. " "
+		end
+		self:Text("Pad/Code", string.sub(text, 1, -2))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Join()
+		if #self.code < 4 then
+			self:Notice("번호 네 자리를 눌러 주세요")
+			return
+		end
+		_CardPvp:RequestJoin(self.code, self:Deck())
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Notice(string text)
+		-- 잠깐 뜨는 안내
+		self:Text("Say/Text", text)
+		self:Show("Say", true)
+		if self.sayTimer > 0 then
+			_TimerService:ClearTimer(self.sayTimer)
+		end
+		self.sayTimer = _TimerService:SetTimerOnce(function()
+			self.sayTimer = 0
+			self:Show("Say", false)
+		end, 2.2)
+	end
+
+	@ExecSpace("Client")
+	method void Say(string text)
+		self:Notice(text)
+	end
+
+	@ExecSpace("Client")
+	method void State(table info)
+		-- 서버가 보낸 지금 상태. 새 판이면 전투 화면을 비워 두고 첫 상태를 기다린다
+		self.info = info
+		self.gotAt = _UtilLogic.ElapsedSeconds
+		if info.mode == "over" then
+			self.ending = info
+		end
+		if info.mode == "match" and math.floor(info.id) ~= self.match then
+			self.match = math.floor(info.id)
+			self.page = ""
+			_CardBattleUI.view = nil
+			_CardBattleUI.queue = {}
+			_CardBattleUI.picks = {}
+			_CardBattleUI.logs = {}
+			_CardBattleUI.names = {}
+			_CardBattleUI:DrawLog(0)
+		elseif info.mode ~= "match" and self.page == "Ask" then
+			self.page = ""
+		elseif (info.mode == "line" or info.mode == "room") and self.page ~= "" then
+			self.page = ""
+		end
+		self:Refresh()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		if not self.alive then
+			return
+		end
+		-- 시간이 다 돼서 턴이 넘어가면 끌던 카드를 놓는다
+		if self.info.mode == "match" and _CardBattleUI.dragKind ~= "" and not _CardBattleUI:MyTurn() then
+			_CardBattleUI.dragKind = ""
+			_CardBattleUI.dragEnd = _UtilLogic.ElapsedSeconds
+		end
+		self:Refresh()
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean Covered()
+		-- 로비 위에 모험이나 튜토리얼 물음이 떠 있는지. 두 조각은 합친 화면에만 있다
+		local top = _CardBattleUI.root
+		local quest = top:GetChildByName("Adventure")
+		if quest ~= nil and quest.Enable then
+			return true
+		end
+		local lesson = top:GetChildByName("Tutorial")
+		if lesson == nil or not lesson.Enable then
+			return false
+		end
+		local ask = lesson:GetChildByName("Ask")
+		return ask ~= nil and ask.Enable
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Sec(number n)
+		return tostring(math.floor(math.max(0, math.ceil(n))))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Refresh()
+		-- 지금 상태에 맞는 것만 켠다
+		local i, past = self.info, _UtilLogic.ElapsedSeconds - self.gotAt
+		local lobby = _CardBattleUI:Ent("Lobby").Enable
+		local match = i.mode == "match" and not lobby
+		self:Show("Open", lobby and i.mode == "idle" and i.open == true and self.page == "" and not self:Covered())
+		self:Show("Menu", lobby and self.page == "Menu")
+		self:Show("Pad", lobby and self.page == "Pad")
+		local wait = i.mode == "line" or i.mode == "room"
+		self:Show("Wait", wait)
+		if i.mode == "line" then
+			self:Text("Wait/Title", "상대를 찾고 있어요")
+			self:Text("Wait/Code", self:Sec(past) .. "초")
+			if past > 40 then
+				self:Text("Wait/Tip", "지금은 기다리는 사람이 없어요. 컴퓨터와 먼저 해도 좋아요")
+			else
+				self:Text("Wait/Tip", "찾으면 바로 시작해요")
+			end
+		elseif i.mode == "room" then
+			self:Text("Wait/Title", "방 번호")
+			self:Text("Wait/Code", i.code)
+			self:Text("Wait/Tip", "친구에게 번호를 알려 주세요. 들어오면 바로 시작해요")
+		end
+		self:Show("Hud", match)
+		self:Show("Ask", match and self.page == "Ask")
+		self:Show("Hold", match and i.mulligan and i.ready)
+		self:Show("Pick", match and i.mulligan and not i.ready)
+		if match then
+			-- 앞의 연출을 보는 동안에는 시계가 제한 시간에 멈춰 있다
+			local left = self:Sec(math.min(i.limit, i.left - past))
+			self:Text("Hud/Name", i.name)
+			self:Show("Hud/ClockBox", not i.mulligan)
+			self:Text("Hud/ClockBox/Clock", left .. "초")
+			self:Text("Pick/Clock", "남은 시간 " .. left .. "초")
+			self:Text("Hold/Clock", left .. "초")
+			local color = Color(0.29, 0.17, 0.09, 1)
+			if i.limit > 0 and i.left - past <= 15 then
+				color = Color(0.85, 0.28, 0.06, 1)
+			end
+			self:Ent("Hud/ClockBox/Clock").TextGUIRendererComponent.FontColor = color
+			self:Show("Hud/Away", i.away >= 0)
+		end
+		local view = _CardBattleUI.view
+		local over = not wait and view ~= nil and view.pvp == true and _CardBattleUI:Ent("Result").Enable
+		self:Show("End", over)
+		if over then
+			self:Text("End/Reason", self.ending.reason or "")
+			if self.ending.friend then
+				self:Text("End/Again/Label", "한 판 더")
+			else
+				self:Text("End/Again/Label", "다시 찾기")
+			end
+		end
+	end
+
+end
