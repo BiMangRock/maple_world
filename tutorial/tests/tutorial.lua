@@ -26,10 +26,11 @@ function B.setup(w)
 	if SEEN then store.Tutorial = "1" end
 	B.store = store
 	_UserService.GetUserEntityByUserId = function(_, id) assert(id == "u1"); return W.now > 0.4 and { PlayerComponent = { ProfileCode = "p1" } } or nil end
+	local shared = _DataStorageService or {}
 	_DataStorageService = { GetUserDataStorage = function(_, id)
 		assert(id == "p1")
 		return { GetAndWait = function(_, k) wait(0.1); return 0, store[k] end, SetAndWait = function(_, k, v) assert(type(v) == "string"); wait(0.1); store[k] = v; return 0 end }
-	end }
+	end , GetGlobalDataStorage = shared.GetGlobalDataStorage, GetSortableDataStorage = shared.GetSortableDataStorage }
 end
 function B.begin()
 	local L = W.logic

@@ -16,6 +16,8 @@ shutil.copy(T + 'src/CardTutorial.mlua', TMP + CG)
 play.OUT = TMP
 SRC = {n: play.transpile(n) for n in sorted(f[:-5] for f in os.listdir(TMP + CG) if f.endswith('.mlua'))}
 ENTS = [e for e in json.load(open(BASE + 'ui/CardGame.ui'))['ContentProto']['Entities'] if not (e['path'] + '/').startswith('/ui/CardGame/Tutorial/')]
+for f in sorted(os.listdir(BASE + 'ui')):  # 유저 대전처럼 따로 있는 화면도 불러온다
+    if f.endswith('.ui') and f != 'CardGame.ui': ENTS += json.load(open(BASE + 'ui/' + f))['ContentProto']['Entities']
 ENTS += json.loads(subprocess.run(['node', T + 'tests/ui_stub.cjs', P + 'maker/tools/build_ui.cjs', T + 'src/ui_part.cjs'], capture_output=True, text=True, check=True).stdout)
 ENTS.sort(key=lambda e: e['path'].count('/'))
 def world(floats=False, seen=False):
