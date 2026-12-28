@@ -62,9 +62,9 @@ script CardTutorial extends Logic
 			{ title = "안녕! 난 로저야", text = "이게 네 첫 손패야. 진짜 대전에선 별로인 카드를\n바꿀 수 있는데, 오늘은 내가 좋은 걸로 골라 놨어.\n바로 가 보자!", mull = true },
 			{ title = "저 할아버지 보이지?", text = "몬스터를 내서 팡팡 때려 주자.\n저 하트가 0이 되면 네가 이기는 거야!", at = "hero" },
 			{ title = "카드 내려면 MP!", text = "카드는 공짜가 아니야. MP를 내야 해.\n그래도 네 턴마다 한 칸씩 늘고 꽉 채워지니까\n아끼지 말고 팍팍 써!", at = "mp" },
-			{ title = "카드는 이렇게 봐", text = "왼쪽 위 파란 숫자가 카드 값, 그러니까 MP야.\n아래 칼은 공격력, 하트는 HP! 쉽지?", at = "hand:5" },
-			{ title = "스포아, 너로 정했다!", text = "지금 MP 1이면 스포아를 낼 수 있어.\n카드를 쭉 끌어서 풀밭에 툭 놓아 봐!", at = "hand:5", to = "row",
-				allow = { type = "play", card = 5 }, pick = { text = "좋아! 이제 풀밭 빈 곳을 콕 눌러 봐.", at = "row" } },
+			{ title = "카드는 이렇게 봐", text = "왼쪽 위 파란 숫자가 카드 값, 그러니까 MP야.\n그 아래 칼은 공격력, 하트는 HP! 쉽지?", at = "hand:5" },
+			{ title = "스포아, 너로 정했다!", text = "지금 MP 1이면 스포아를 낼 수 있어.\n카드를 쭉 끌어서 네모 안에 툭 놓아 봐!", at = "hand:5", to = "row",
+				allow = { type = "play", card = 5 }, pick = { text = "좋아! 이제 네모 안 빈 곳을 콕 눌러 봐.", at = "row" } },
 			{ title = "오늘은 여기까지!", text = "갓 나온 몬스터는 아직 어리둥절해서\n다음 턴부터 공격할 수 있어.\n더 할 게 없으니까 턴 종료를 꾹 눌러!", at = "end", allow = { type = "end" } },
 
 			{ title = "‘등장’ 써 보기", text = "<color=#D9480F>등장</color>은 손에서 내는 순간 펑 터지는 능력이야.\n뿔버섯을 스포아 왼쪽이든 오른쪽이든\n네 맘에 드는 자리에 놓아 봐!", at = "hand:10", to = "row",
@@ -78,7 +78,7 @@ script CardTutorial extends Logic
 			{ title = "비켜, 나무토막!", text = "힘세진 뿔버섯이 나설 차례야.\n뿔버섯을 끌어서 스텀프를 들이받아 버려!", at = "mine:10", to = "foe:4",
 				allow = { type = "attack", card = 10, target = 4 }, pick = { text = "좋아, 이제 스텀프를 콕 눌러!", at = "foe:4" } },
 			{ title = "친구랑 같이 ‘파티’", text = "<color=#D9480F>파티</color>는 같은 종족 친구가 내 전장에 있으면\n발동해. 마침 뿔버섯이 있네? 둘 다 버섯이잖아.\n파란버섯도 불러 보자!", at = "hand:42", to = "row",
-				allow = { type = "play", card = 42 }, pick = { text = "좋아! 이제 풀밭 빈 곳을 콕 눌러 봐.", at = "row" } },
+				allow = { type = "play", card = 42 }, pick = { text = "좋아! 이제 네모 안 빈 곳을 콕 눌러 봐.", at = "row" } },
 			{ title = "짠! 보호막이야", text = "친구를 만난 파란버섯이 보호막을 둘렀어.\n한 대는 맞아도 하나도 안 아파. 든든하지?", at = "mine:42" },
 			{ title = "자, 덤벼 봐!", text = "상대가 뭘 할지 구경이나 해 볼까?\n턴 종료를 눌러 봐!", at = "end", allow = { type = "end" } },
 
@@ -685,7 +685,12 @@ script CardTutorial extends Logic
 		local view = _CardBattleUI.view
 		for i = 1, #view.seats[1].hand do
 			if view.phase == "mulligan" then
-				add(self:Area("Mull/G" .. i), 20)
+				-- 카드 위아래로 이름표가 튀어나와 있다
+				local r = self:Area("Mull/G" .. i)
+				if r ~= nil then
+					r.h = r.h + 60
+				end
+				add(r, 20)
 			else
 				add(self:Area("Battle/H" .. i), 3)
 			end

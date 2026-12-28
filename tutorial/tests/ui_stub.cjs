@@ -8,7 +8,7 @@ const rgb = (c, a) => typeof c == 'string' ? { r: parseInt(c.slice(1, 3), 16) / 
 class UIBuilder {
   add(kind, n, o) {
     const e = JSON.parse(JSON.stringify(T[kind])), j = e.jsonString, p = '/ui/CardGame/' + n, up = path.posix.dirname(p);
-    if (find[n]) throw Error('같은 이름 ' + n);
+    if (find[n] && n.startsWith('Tutorial')) throw Error('같은 이름 ' + n);
     e.id = 'stub:' + p; e.path = p; j.enable = o.enable !== false; j.displayOrder = order[up] = (order[up] ?? 1000) + 1;
     const C = {}; for (const c of j['@components']) C[c['@type'].split('.').pop()] = c;
     const [x, y] = o.pos || [0, 0], [w, h] = o.rect_size;

@@ -9,6 +9,10 @@ const SKY = '#8FD8F0', GRASS = '#86C940', CREAM = '#FFF6DF', EDGE = '#4A2C17', I
 const ORANGE = ['#FF9440', '#D9641A'], GO = ['#7CC93A', '#4E8F1C'], TAN = ['#D9B98C', '#AC875A'], SEA = ['#38A9F0', '#1B76BD']; // [앞면, 아래쪽 옆면]
 const outl = { outline: true, outline_color: EDGE, outline_width: 0.25, face_dilate: 0.25 };
 // 모서리를 r 만큼 둥글린 판. 크기가 조금씩 다른 기본 판을 겹쳐서 만든다. 파일에 적은 UIScale 과 회전은 메이커가 읽지 않으니 쓰지 않는다
+const side = (n, t, x, y, w, h, size) => { // 왼쪽 맞춤 글. 세로는 가운데에 둔다
+  tx(n, t, x, y, w, h, size, { color: INK, alignment: 'left' });
+  b.patchComponent(n, 'MOD.Core.TextGUIRendererComponent', { VerticalAlignment: 512 });
+};
 const R0 = 6; // 기본 판의 모서리 반지름(어림값)
 const soft = (n, x, y, w, h, color, r, o = {}) => {
   const d = Math.max(0, Math.min(r, h / 2, w / 2) - R0), N = Math.ceil(d * Math.PI / 2 / 7);
@@ -73,7 +77,7 @@ soft('Tutorial/Bubble/PaperWhite', 82, -11, 622, 194, W, 24);
 tail('Tutorial/Bubble/Tail', -250, 6, W);
 soft('Tutorial/Bubble/Paper', 82, -11, 602, 174, CREAM, 14);
 pill('Tutorial/Bubble/Title', -24, 88, 384, 54, '', 29);
-tx('Tutorial/Bubble/Text', '', 87, 4, 580, 112, 28, { color: INK, alignment: 'left' });
+side('Tutorial/Bubble/Text', '', 87, 4, 580, 112, 28);
 for (let i = 1; i <= 18; i++) { // 단계 수만큼 점을 찍는다. 지난 단계의 점은 CardTutorial 이 On 을 켠다
   box('Tutorial/Bubble/Dot' + i, -198 + (i - 1) * 13, -80, 10, 10, '#E8D9B5'); box(`Tutorial/Bubble/Dot${i}/On`, 0, 0, 10, 10, ORANGE[0], 1, { enable: false });
 }
@@ -110,7 +114,7 @@ pill('Tutorial/Finish/Title', 0, 166, 640, 84, '이겼다! 너 소질 있는데?
   const y = 90 - i * 50, p = 'Tutorial/Finish/K' + (i + 1);
   face(p, -350, y, 140, 44, ORANGE, 18);
   tx(p, k, -350, y + 1, 132, 38, 25, { bold: true, ...outl });
-  tx('Tutorial/Finish/V' + (i + 1), v, 90, y, 680, 46, 29, { color: INK, alignment: 'left' });
+  side('Tutorial/Finish/V' + (i + 1), v, 90, y, 680, 46, 29);
 });
 push('Tutorial/Finish/Again', -200, -322, 340, 100, '한 번 더!', 38, SEA);
 push('Tutorial/Finish/Go', 200, -322, 340, 100, '진짜 대전 가자!', 34, GO);
