@@ -1,0 +1,64 @@
+{
+  "Id": "",
+  "GameId": "",
+  "EntryKey": "collisiongroupset://unique",
+  "ContentType": "x-mod/collisiongroupset",
+  "Content": "",
+  "Usage": 0,
+  "UsePublish": 1,
+  "UseService": 0,
+  "CoreVersion": "26.11.0.0",
+  "StudioVersion": "0.1.0.0",
+  "DynamicLoading": 0,
+  "ContentProto": {
+    "Use": "Json",
+    "Json": {
+      "Groups": [
+        {
+          "Id": "cd505bd226cd402d90a3efe9e2a4cd1e",
+          "Name": "Default"
+        },
+        {
+          "Id": "MOD@TriggerBox",
+          "Name": "TriggerBox"
+        },
+        {
+          "Id": "MOD@HitBox",
+          "Name": "HitBox"
+        },
+        {
+          "Id": "MOD@Interaction",
+          "Name": "Interaction"
+        },
+        {
+          "Id": "MOD@Portal",
+          "Name": "Portal"
+        },
+        {
+          "Id": "MOD@Climbable",
+          "Name": "Climbable"
+        }
+      ],
+      "Matrix": {
+        "cd505bd226cd402d90a3efe9e2a4cd1e": [
+          "cd505bd226cd402d90a3efe9e2a4cd1e"
+        ],
+        "MOD@TriggerBox": [
+          "MOD@TriggerBox"
+        ],
+        "MOD@HitBox": [
+          "MOD@HitBox"
+        ],
+        "MOD@Interaction": [
+          "MOD@Interaction"
+        ],
+        "MOD@Portal": [
+          "MOD@Portal"
+        ],
+        "MOD@Climbable": [
+          "MOD@Climbable"
+        ]
+      }
+    }
+  }
+}

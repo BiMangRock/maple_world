@@ -1,0 +1,146 @@
+@Logic
+script CardBattle extends Logic
+
+	-- 서버가 판을 진행한다. 화면은 요청만 보내고, 결과와 자기에게 보이는 상태만 받는다.
+	-- games[userId] = { s = 판 상태, level = AI 난이도, deck = 덱 번호, seq = 화면이 보고 있는 상태의 번호 }
+	property table games = {}
+
+	property any leaveHandler = nil
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 나간 사람의 판을 치운다
+		self.games = {}
+		self.leaveHandler = _UserService:ConnectEvent(UserLeaveEvent, function(event) self.games[event.UserId] = nil end)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		if self.leaveHandler ~= nil then
+			_UserService:DisconnectEvent(UserLeaveEvent, self.leaveHandler)
+		end
+	end
+
+	@ExecSpace("Server")
+	method void RequestStart(integer deck, integer level)
+		-- 새 판을 만든다. 사람은 1번 좌석, AI 는 2번 좌석이다
+		local E, A = _CardCore:Engine(), _CardCore:Ai()
+		local decks = _CardData:Cards().decks
+		if decks[deck] == nil then
+			return
+		end
+		local foe = _UtilLogic:RandomIntegerRange(1, #decks)
+		local s = E:NewGame({ decks = { decks[deck].cards, decks[foe].cards }, seed = _UtilLogic:RandomIntegerRange(1, 2000000000) })
+		E:Mulligan(s, 2, A:MulliganPick(E, s, 2), nil)
+		local name = "normal"
+		if level == 1 then
+			name = "easy"
+		end
+		self.games[senderUserId] = { s = s, level = name, deck = deck, foe = foe, seq = 0 }
+		self:Push(senderUserId, {}, "")
+	end
+
+	@ExecSpace("Server")
+	method void RequestMulligan(string picks)
+		-- picks 는 바꿀 손패의 자리를 이은 글자다. 예: "13" 이면 첫째와 셋째
+		local g = self.games[senderUserId]
+		if g == nil or g.s.phase ~= "mulligan" or g.s.seats[1].ready then
+			return
+		end
+		local uids = {}
+		for i, h in ipairs(g.s.seats[1].hand) do
+			if string.find(picks, tostring(i), 1, true) ~= nil then
+				uids[#uids + 1] = h.uid
+			end
+		end
+		local ev = {}
+		_CardCore:Engine():Mulligan(g.s, 1, uids, ev)
+		self:Push(senderUserId, ev, "")
+		self:Schedule(senderUserId, ev)
+	end
+
+	@ExecSpace("Server")
+	method void RequestAct(integer seq, integer index, integer pos)
+		-- 화면이 받은 할 수 있는 행동 목록에서 index 번째를 한다. pos 는 몬스터를 세울 자리이고 0 이면 맨 끝이다
+		local g = self.games[senderUserId]
+		if g == nil then
+			return
+		end
+		local E = _CardCore:Engine()
+		if g.seq ~= seq or g.s.phase ~= "play" or g.s.turn ~= 1 then
+			self:Push(senderUserId, {}, "")
+			return
+		end
+		local act = E:Legal(g.s)[index]
+		if act == nil then
+			self:Push(senderUserId, {}, "지금은 할 수 없는 행동이에요")
+			return
+		end
+		if pos >= 1 then
+			act.pos = pos
+		end
+		local ok, ev = E:Apply(g.s, 1, act)
+		if not ok then
+			self:Push(senderUserId, {}, ev)
+			return
+		end
+		self:Push(senderUserId, ev, "")
+		self:Schedule(senderUserId, ev)
+	end
+
+	@ExecSpace("Server")
+	method void RequestLeave()
+		-- 판을 그만둔다
+		self.games[senderUserId] = nil
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Push(string userId, table ev, string message)
+		-- 이 사람에게 보여도 되는 것만 보낸다
+		local g = self.games[userId]
+		if g == nil then
+			return
+		end
+		local E = _CardCore:Engine()
+		g.seq = g.seq + 1
+		local view = E:ViewFor(g.s, 1)
+		view.seq = g.seq
+		view.deck = g.deck
+		view.foe = g.foe
+		_CardBattleUI:Receive(E:EventsFor(ev, 1), view, message, userId)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void Schedule(string userId, table ev)
+		-- AI 차례면 화면이 앞의 연출을 보여 줄 시간을 두고 한 수를 둔다
+		local g = self.games[userId]
+		if g == nil or g.s.phase ~= "play" or g.s.turn ~= 2 then
+			return
+		end
+		local delay = 0.9
+		for _, e in ipairs(ev) do
+			if e.t == "play" or e.t == "attack" or e.t == "turn" then
+				delay = delay + 0.7
+			end
+		end
+		_TimerService:SetTimerOnce(function() self:AiStep(userId, g) end, delay)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void AiStep(string userId, table g)
+		-- 그사이 새 판을 시작했거나 나갔으면 아무것도 하지 않는다
+		if self.games[userId] ~= g or g.s.phase ~= "play" or g.s.turn ~= 2 then
+			return
+		end
+		local E, A = _CardCore:Engine(), _CardCore:Ai()
+		local act = A:Decide(E, g.s, 2, g.level, function(n) return _UtilLogic:RandomIntegerRange(1, n) end)
+		local ok, ev = E:Apply(g.s, 2, act)
+		if not ok then
+			log_error("AI 가 할 수 없는 행동을 골랐어요: " .. tostring(ev))
+			ok, ev = E:Apply(g.s, 2, { type = "end" })
+		end
+		self:Push(userId, ev, "")
+		self:Schedule(userId, ev)
+	end
+
+end

@@ -1,0 +1,23 @@
+{
+  "Id": "",
+  "GameId": "",
+  "EntryKey": "directory://0298620e59b04c8eb68c2484c1c4c8c8",
+  "ContentType": "x-mod/directory",
+  "Content": "",
+  "Usage": 0,
+  "UsePublish": 1,
+  "UseService": 0,
+  "CoreVersion": "26.11.0.0",
+  "StudioVersion": "",
+  "DynamicLoading": 0,
+  "ContentProto": {
+    "Use": "Json",
+    "Json": {
+      "entry_id": "directory://0298620e59b04c8eb68c2484c1c4c8c8",
+      "name": "CardGame",
+      "lock": false,
+      "folding": false,
+      "nameEditable": true
+    }
+  }
+}
