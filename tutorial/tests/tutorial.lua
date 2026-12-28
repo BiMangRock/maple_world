@@ -63,6 +63,7 @@ local function check(i)
 	assert(tut("Veil") == (s.allow == nil) and tut("Dim") == (s.allow == nil))
 	local b = rect("CardGame/Tutorial/Bubble")
 	assert(math.abs(b.x) + b.w / 2 <= 960 and math.abs(b.y) + b.h / 2 <= 540, "말풍선이 화면 밖")
+	assert(W.byPath["/ui/CardGame/Mull/Ok"].on == not s.mull, "확인 단추")
 	if s.mull then for g = 1, 3 do assert(on("CardGame/Mull/G" .. g) and not hit(b, rect("CardGame/Mull/G" .. g)), "말풍선이 손패를 가림") end end
 	for f, name in pairs({ F1 = s.at, F2 = s.to }) do
 		local r = assert(look(name), "강조할 곳이 없음 " .. name)
@@ -159,6 +160,7 @@ function B.quit(i, how)
 	if how == "skip" then tap("Bubble/Skip") else W.fire("Battle/Quit", "click") end
 	B.tick(3)
 	assert(on("CardGame/Lobby") and not T.active)
+	assert(W.byPath["/ui/CardGame/Mull/Ok"].on and W.byPath["/ui/CardGame/Mull/Title"].on, "확인 단추가 돌아오지 않음")
 	for _, p in ipairs({ "Bubble", "Veil", "Dim", "F1", "F2", "Hand", "Grab", "Finish", "Ask" }) do assert(not tut(p), p) end
 	assert(next(W.logic.CardBattle.server.games) == nil and B.store.Tutorial == "1")
 end

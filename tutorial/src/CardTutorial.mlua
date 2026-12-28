@@ -279,9 +279,6 @@ script CardTutorial extends Logic
 		self.ents = {}
 		self.links = {}
 		self:Click("Veil", function() self:Next() end)
-		for _, path in ipairs({ "Bubble/TailEdge", "Bubble/Tail" }) do
-			self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, 45)
-		end
 		self:Click("Bubble/Skip", function() self:Leave() end)
 		self:Click("Ask/Yes", function() self:Start() end)
 		self:Click("Ask/No", function() self:Decline() end)
@@ -577,6 +574,7 @@ script CardTutorial extends Logic
 				self:Show("Bubble/Dot" .. tostring(i) .. "/On", i <= self.index)
 			end
 			self:Show("Bubble/Tap", talk)
+			self:Mull(step.mull ~= true)
 			self:Show("Veil", talk)
 			self:Dim(talk, self:Spot(at))
 			self:Settle(at, to)
@@ -592,8 +590,20 @@ script CardTutorial extends Logic
 	method void Hide()
 		-- 안내를 모두 지운다
 		self.drawn = ""
+		self:Mull(true)
 		for _, path in ipairs({ "Veil", "Dim", "F1", "F2", "Bubble", "Hand", "Grab", "Finish" }) do
 			self:Show(path, false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Mull(boolean on)
+		-- 손패를 설명하는 동안에는 카드를 바꾸라는 안내와 확인 단추를 치운다. 말풍선과 겹치고, 누를 일도 없다
+		for _, name in ipairs({ "Board", "Title", "Ok" }) do
+			local e = self:Look("Mull/" .. name)
+			if e ~= nil and e.Enable ~= on then
+				e.Enable = on
+			end
 		end
 	end
 

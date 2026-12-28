@@ -19,6 +19,9 @@ ENTS = [e for e in json.load(open(BASE + 'ui/CardGame.ui'))['ContentProto']['Ent
 for f in sorted(os.listdir(BASE + 'ui')):  # 유저 대전처럼 따로 있는 화면도 불러온다
     if f.endswith('.ui') and f != 'CardGame.ui': ENTS += json.load(open(BASE + 'ui/' + f))['ContentProto']['Entities']
 ENTS += json.loads(subprocess.run(['node', T + 'tests/ui_stub.cjs', P + 'maker/tools/build_ui.cjs', T + 'src/ui_part.cjs'], capture_output=True, text=True, check=True).stdout)
+for e in ENTS:  # 메이커는 파일에 적힌 UIScale 을 쓰지 않는다. 기대면 여기서도 작게 나오게 한다
+    for c in e['jsonString']['@components']:
+        if c['@type'].endswith('.UITransformComponent'): c['UIScale'] = {'x': 1.0, 'y': 1.0, 'z': 1.0}
 ENTS.sort(key=lambda e: e['path'].count('/'))
 def world(floats=False, seen=False):
     L = lua53.LuaRuntime(unpack_returned_tuples=True)
