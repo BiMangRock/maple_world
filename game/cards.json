@@ -1,0 +1,4902 @@
+{
+ "rarity": [
+  {
+   "id": "normal",
+   "name": "노멀",
+   "copies": 2
+  },
+  {
+   "id": "rare",
+   "name": "레어",
+   "copies": 2
+  },
+  {
+   "id": "epic",
+   "name": "에픽",
+   "copies": 2
+  },
+  {
+   "id": "unique",
+   "name": "유니크",
+   "copies": 2
+  },
+  {
+   "id": "legendary",
+   "name": "레전드리",
+   "copies": 1
+  }
+ ],
+ "keyword": {
+  "taunt": "길막기",
+  "rush": "신속",
+  "charge": "기습",
+  "shield": "보호막",
+  "stealth": "은신",
+  "double": "더블 어택",
+  "drain": "흡수",
+  "revive": "부활"
+ },
+ "decks": [
+  {
+   "name": "버섯",
+   "cards": [
+    5,
+    5,
+    147,
+    7,
+    10,
+    10,
+    41,
+    41,
+    12,
+    12,
+    42,
+    42,
+    43,
+    43,
+    44,
+    44,
+    22,
+    22,
+    148,
+    147,
+    146,
+    146,
+    85,
+    85,
+    35,
+    35,
+    45,
+    30,
+    64,
+    116
+   ]
+  },
+  {
+   "name": "슬라임",
+   "cards": [
+    46,
+    46,
+    6,
+    6,
+    47,
+    47,
+    48,
+    48,
+    49,
+    49,
+    50,
+    50,
+    51,
+    51,
+    52,
+    52,
+    34,
+    34,
+    85,
+    85,
+    120,
+    35,
+    115,
+    39,
+    13,
+    13,
+    53,
+    54,
+    19,
+    19
+   ]
+  },
+  {
+   "name": "언데드",
+   "cards": [
+    55,
+    55,
+    56,
+    56,
+    57,
+    57,
+    58,
+    58,
+    59,
+    59,
+    60,
+    60,
+    61,
+    61,
+    62,
+    62,
+    25,
+    25,
+    152,
+    63,
+    114,
+    151,
+    151,
+    38,
+    22,
+    22,
+    64,
+    65,
+    88,
+    29
+   ]
+  },
+  {
+   "name": "골렘",
+   "cards": [
+    4,
+    4,
+    149,
+    149,
+    150,
+    150,
+    67,
+    67,
+    16,
+    16,
+    68,
+    68,
+    20,
+    20,
+    69,
+    69,
+    70,
+    70,
+    71,
+    71,
+    84,
+    84,
+    112,
+    37,
+    110,
+    39,
+    72,
+    73,
+    83,
+    90
+   ]
+  },
+  {
+   "name": "추억",
+   "cards": [
+    139,
+    139,
+    143,
+    143,
+    138,
+    138,
+    142,
+    142,
+    144,
+    144,
+    141,
+    78,
+    78,
+    83,
+    90,
+    27,
+    129,
+    129,
+    15,
+    117,
+    24,
+    24,
+    13,
+    13,
+    35,
+    35,
+    136,
+    133,
+    132,
+    140
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": 1,
+   "name": "달팽이",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 2,
+   "tribes": [],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "flavor": "느리지만 언젠가는 도착해요.",
+   "art": {
+    "pack": "mob/0100100.img",
+    "ruid": {
+     "attack1": "a8a1c54cb27f489da57db7cc7ba5db04",
+     "die1": "a25ed762135448ccb2307604f3179565",
+     "hit1": "a3feafdb656943baa3f8897a7042b21f",
+     "move": "663faffc64194c08b9371439b1948eb8",
+     "stand": "2db94405cf0445f5be2b60a02c21dda5"
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "파란 달팽이",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "등장: 카드 1장 뽑기",
+   "flavor": "껍질 속에 쪽지를 숨겨 다녀요.",
+   "art": {
+    "pack": "mob/0100101.img",
+    "ruid": {
+     "attack1": "781d08d159de4a4fb4d4d4435d2af300",
+     "die1": "af2e35a7899d4cc18e4f4aec7f8e9f06",
+     "hit1": "938c814d2142406c8a6480ee2b025ac3",
+     "move": "ca6e5b65e1d643838ba920fbbeb32d8f",
+     "stand": "0c69164656d24f64bd1a1f6ee4019dff"
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "빨간 달팽이",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [],
+   "kw": [
+    "shield"
+   ],
+   "effects": [],
+   "text": "보호막",
+   "flavor": "껍질 닦는 데 하루를 다 써요.",
+   "art": {
+    "pack": "mob/0130101.img",
+    "ruid": {
+     "attack1": "6b6bac121ef1497f985ddf339fc6ed7d",
+     "die1": "d5fad1d29d4d4254855d8ee1c4bda507",
+     "hit1": "a9c736c7e74544c18740d6eb36b2f103",
+     "move": "4f8eab1a9fbf4a35b28f986c4fa12f48",
+     "stand": "ffb9e9fba641457c818e9bf9d724461a"
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "스텀프",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 3,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [],
+   "text": "길막기",
+   "flavor": "그루터기인 척하다가 길을 막아요.",
+   "art": {
+    "pack": "mob/0130100.img",
+    "ruid": {
+     "die1": "61a099877bda46309d038afe28acf9f0",
+     "hit1": "755abcabb6504879ad91a62797756950",
+     "move": "d5de0c972d044d3cad5d0ecb7d8c96e7",
+     "stand": "cf2a470436cd4b2aa265648e15198c45"
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "스포아",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "buff",
+     "value": 1,
+     "target": "kin_random"
+    }
+   ],
+   "text": "드롭: 내 버섯 하나에 공격력 +1, HP +1",
+   "flavor": "작다고 얕보면 콧등을 물려요.",
+   "art": {
+    "pack": "mob/0120100.img",
+    "ruid": {
+     "die1": "301b5cb17c3b46e68f3e420a603be564",
+     "hit1": "1f539560199e40bb8bb2dbfe3a26cb89",
+     "move": "4a0350be4a734dffac3f0f14d20caaf6",
+     "stand": "f84d50d06d1c45308d8497e8bf226308"
+    }
+   }
+  },
+  {
+   "id": 6,
+   "name": "슬라임",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 2,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 1,
+     "card": 102
+    }
+   ],
+   "text": "드롭: 작은 슬라임을 하나 소환",
+   "flavor": "때려도 말랑해서 잘 안 터져요.",
+   "art": {
+    "pack": "mob/9300422.img",
+    "ruid": {
+     "die1": "87bdea59bedb4da6af43783dbf4d4141",
+     "hit1": "613121d7d327453b8e327b9944b7ba8c",
+     "move": "00e4d822d8f84539b5737d3853a0985c",
+     "stand": "8694d91526334f22b26d0ed3be75a6c1"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "name": "초록버섯",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "heal",
+     "value": 3,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나의 HP를 3 회복",
+   "flavor": "갓을 우려낸 차가 몸에 좋대요.",
+   "art": {
+    "pack": "mob/1110100.img",
+    "ruid": {
+     "attack1": "f93037dbe8374913a7b84e72a5508d5d",
+     "die1": "d8dd7a162fd1415cb55efdd3edba2a7c",
+     "hit1": "505caf7bc60141fe920147c7a84de72e",
+     "move": "2348b2e6cd5e4b72bd2add699cd9b6a2",
+     "stand": "d19573d7348643e19146f82ca34c1fa3"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "name": "돼지",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 1,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "value": 1,
+     "target": "ally_monster"
+    }
+   ],
+   "text": "등장: 내 다른 몬스터 하나에 공격력 +1, HP +1",
+   "flavor": "친구에게 밥을 나눠 줘요.",
+   "art": {
+    "pack": "mob/1210100.img",
+    "ruid": {
+     "die1": "0644beff80a44ec7acc011ea0961df57",
+     "hit1": "60e42a918a0342478903cc71adba1dc5",
+     "move": "8baad61512be4b33b2a0879fec7a266e",
+     "stand": "528a8638b12f41b8b5781a05360d2949"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "name": "다크 스텀프",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 1,
+   "hp": 4,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [],
+   "text": "길막기",
+   "flavor": "밤길에 만나면 돌아가는 게 좋아요.",
+   "art": {
+    "pack": "mob/1110101.img",
+    "ruid": {
+     "die1": "b168793b92a844a3a3a6f4ce647a14d2",
+     "hit1": "4763c9bebc9245998c9c499b6316aa9f",
+     "move": "9a4cad470f304753885e06c043156efb",
+     "stand": "ed3908e24d694bb786023fc1ed073489"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "name": "뿔버섯",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 2,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 1,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나에 피해 1",
+   "flavor": "인사 대신 뿔로 콕 찔러요.",
+   "art": {
+    "pack": "mob/2110200.img",
+    "ruid": {
+     "die1": "0864ecd7c28144939c2ecd6abb33893b",
+     "hit1": "5007e0c04c374f2d9731c084f5a7f56e",
+     "move": "d3c737e55d0d4405854ebf5be139ea02",
+     "stand": "574596d79f004965a293d2551343633f"
+    }
+   }
+  },
+  {
+   "id": 11,
+   "name": "와일드보어",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 2,
+   "tribes": [],
+   "kw": [
+    "rush"
+   ],
+   "effects": [],
+   "text": "신속",
+   "flavor": "일단 달리고 생각은 나중에 해요.",
+   "art": {
+    "pack": "mob/2230102.img",
+    "ruid": {
+     "die1": "0211fb67c56b4a738b2de3810a7e4509",
+     "hit1": "76b4c7a5c6ec4a4eb3b08e23872f16a5",
+     "move": "a11cef0c68bf47149f2f5703a04926fd",
+     "stand": "af64c62c1dcf427998c3c52f0a060fec"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "name": "주황버섯",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 101
+    }
+   ],
+   "text": "등장: 아기 주황버섯(1/1)을 하나 소환",
+   "flavor": "헤네시스에서 제일 유명한 버섯이에요.",
+   "art": {
+    "pack": "mob/1210102.img",
+    "ruid": {
+     "die1": "dddbe2f162184ec89add7440da56eb75",
+     "hit1": "5ebbdaf503964f3e87de155d16650805",
+     "move": "8257566e41aa4234929e81c6c2dab2e4",
+     "stand": "a95cfed2c8fe4d2cb64cbb62db051f92"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "name": "파이어보어",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 3,
+   "hp": 2,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 2,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나에 피해 2",
+   "flavor": "등에 붙은 불은 꺼지지 않아요.",
+   "art": {
+    "pack": "mob/3210100.img",
+    "ruid": {
+     "die1": "f71e007e35634cd5b05f6c51e24d8154",
+     "hit1": "aa0b899e8dc84bfe859001bd9238c3ed",
+     "move": "3a153920eaf0427ebc9cbbac9ba20265",
+     "stand": "67523b05f66f470cb86b2c6cc46af861"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "name": "리본돼지",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "value": 1,
+     "target": "ally_monster"
+    }
+   ],
+   "text": "등장: 내 다른 몬스터 하나에 공격력 +1, HP +1",
+   "flavor": "리본을 매 주면 힘이 난대요.",
+   "art": {
+    "pack": "mob/1210101.img",
+    "ruid": {
+     "die1": "77f8f34df8cc4ba6ae188fd2f1b28bc4",
+     "hit1": "ee7bf6fc53fc48df82db872d8827310a",
+     "move": "efd4d44e0da7496bac4c350def33a108",
+     "stand": "6a699b8c31b94474bb795c7394c3af3b"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "name": "아이언호그",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [],
+   "kw": [
+    "shield"
+   ],
+   "effects": [],
+   "text": "보호막",
+   "flavor": "갑옷이 무거워서 살은 안 쪄요.",
+   "art": {
+    "pack": "mob/4090000.img",
+    "ruid": {
+     "die1": "af01ec8b8d19418e87158d5d596edbeb",
+     "hit1": "24d7017733b04d1c9de247fe5bd77bfd",
+     "move": "c3a9242a15e949e29f7d552ed551ca06",
+     "stand": "eadfe08070d343a9afafe0fd6290f1c6"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "name": "엑스텀프",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 2,
+   "hp": 4,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "hurt",
+     "op": "buff",
+     "target": "self",
+     "atk": 1,
+     "hp": 0
+    }
+   ],
+   "text": "길막기. 피해를 받을 때마다 공격력 +1 (박힌 도끼가 아파서 화냄)",
+   "flavor": "박힌 도끼는 훈장이에요.",
+   "art": {
+    "pack": "mob/1130100.img",
+    "ruid": {
+     "attack1": "0ff26f307a2941ff9a581b06d6d25849",
+     "die1": "8177fddafdcb4bee958ab1aee7a714cc",
+     "hit1": "dc128e1b65f64548841940cadd8e258d",
+     "move": "4d833dee5c1b4a2b9e5126a1d263e26d",
+     "stand": "9d4f9e8f572548f692438ffa817eb52d"
+    }
+   }
+  },
+  {
+   "id": 17,
+   "name": "옥토퍼스",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "heal",
+     "value": 4,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나의 HP를 4 회복",
+   "flavor": "다리가 많아 붕대도 빨리 감아요.",
+   "art": {
+    "pack": "mob/1120100.img",
+    "ruid": {
+     "die1": "a88d9b3d60f941e4890dc89a6ccaa8ee",
+     "hit1": "c3cf643b618346c7bfa6574187b396f9",
+     "move": "3e5f23a5c00541c698fe3836b1ea244d",
+     "stand": "d8f014043ce8418f96700c2b6c9ebf6c"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "name": "이블아이",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 4,
+   "atk": 4,
+   "hp": 5,
+   "tribes": [],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "flavor": "눈싸움에서 진 적이 없어요.",
+   "art": {
+    "pack": "mob/2230100.img",
+    "ruid": {
+     "die1": "e998acf954cd4ec2b9521372a6d1dfd5",
+     "hit1": "885a9d456ecc4cb6a0bc5d980cfe733c",
+     "move": "0abfdfa11eca4866a8dfae041cfa4236",
+     "stand": "81f20348f7c24712922569a2ea4eb0db"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "name": "커즈아이",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 4,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "등장: 카드 1장 뽑기",
+   "flavor": "한쪽 눈으로 다음 카드를 엿봐요.",
+   "art": {
+    "pack": "mob/3230100.img",
+    "ruid": {
+     "die1": "f68053f8c69341599832f14909ffc513",
+     "hit1": "125b36b6ffd441d995f76b432ba1d19d",
+     "move": "c190682414b340a18f3df4eaea1afe2f",
+     "stand": "39701cc34097421bb4254e857a57076f"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "name": "스톤골렘",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 4,
+   "atk": 3,
+   "hp": 5,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "heal",
+     "value": 9,
+     "target": "self"
+    }
+   ],
+   "text": "길막기. 턴 끝: 자신의 HP를 모두 회복",
+   "flavor": "천 년째 같은 자리를 지켜요.",
+   "art": {
+    "pack": "mob/5130101.img",
+    "ruid": {
+     "die1": "871de25edc28418c8fbfef5ea416f2d4",
+     "hit1": "9c7b36710c8542ac8aa2e93a43bee8fb",
+     "move": "736ecda03d4444dea5f9089c02c54eb2",
+     "stand": "23761b84fca14bbfa671436791e4e0bb"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "name": "콜드아이",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 4,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "freeze",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "등장: 적 몬스터 하나를 빙결",
+   "flavor": "입김이 얼어서 방패가 돼요.",
+   "art": {
+    "pack": "mob/4230100.img",
+    "ruid": {
+     "die1": "0d2b38f16df74329866a5ac5066d2be9",
+     "hit1": "3f838ac34e244a89b7de3321d552f281",
+     "move": "ea801c4fe9064336a3a0f52503fb91af",
+     "stand": "d2526bc21cab4ce8b083393bed6b3841"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "name": "좀비버섯",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 4,
+   "atk": 3,
+   "hp": 2,
+   "tribes": [
+    "버섯",
+    "언데드"
+   ],
+   "kw": [
+    "rush",
+    "revive"
+   ],
+   "effects": [],
+   "text": "신속, 부활",
+   "flavor": "부적이 떨어지면 다시 일어나요.",
+   "art": {
+    "pack": "mob/2230101.img",
+    "ruid": {
+     "die1": "0be38336b56b477993d5809b1a6ca977",
+     "hit1": "e47274fe9ecd47989d9a9480ee04def4",
+     "move": "c23b523cd2c14558bf5812999db8690f",
+     "stand": "3ee3fc0f4d2e443cbb9ec424dd2c012f"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "name": "드레이크",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 5,
+   "atk": 5,
+   "hp": 6,
+   "tribes": [],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "flavor": "동굴 깊은 곳의 터줏대감이에요.",
+   "art": {
+    "pack": "mob/3645307.img",
+    "ruid": {
+     "die1": "2964ac3bd9904c67830f67176cc7234e",
+     "hit1": "364f3fe34c3147aebd6a0b3fe50e9f63",
+     "move": "c1c6069005ef4fb3bf104eea7a52df3d",
+     "stand": "f8cfac4e30394735861603f6bfcb1932"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "name": "레드 드레이크",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 5,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 3,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나에 피해 3",
+   "flavor": "매운 것을 먹고 더 빨개졌어요.",
+   "art": {
+    "pack": "mob/6130100.img",
+    "ruid": {
+     "attack1": "70db5a195cbd43928c3642c4006a9567",
+     "die1": "d28af565f22340cbb9746e63f8c75ec6",
+     "hit1": "316c8d8da96145a9b8d321d7ee3773fa",
+     "move": "ea1447f3402249a7821058bc1e8323e4",
+     "stand": "098562530e4b405597d0b33ea691f129"
+    }
+   }
+  },
+  {
+   "id": 25,
+   "name": "크로노스",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 5,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "mp",
+     "value": 3
+    }
+   ],
+   "text": "등장: 이번 턴에 MP +3",
+   "flavor": "시간을 조금 앞당겨 줘요.",
+   "art": {
+    "pack": "mob/3230306.img",
+    "ruid": {
+     "die1": "c34007422581490fb12eb9d5c5d01ffb",
+     "hit1": "9a0ab5e69833499f9b982e401fb3f5c8",
+     "move": "2e361c296dd94cab820ede0791a44553",
+     "stand": "1356c7ad27254459aaf789b51a75875c"
+    }
+   }
+  },
+  {
+   "id": 26,
+   "name": "예티",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 6,
+   "atk": 6,
+   "hp": 7,
+   "tribes": [],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "flavor": "발자국만 봐도 다들 도망가요.",
+   "art": {
+    "pack": "mob/9500201.img",
+    "ruid": {
+     "attack1": "238d6137a8a0442fae2f2112829d0428",
+     "die1": "9a3be64ea83643b8b4ed7baf334ffc7d",
+     "hit1": "66478051d64f424793f31d33aa981f75",
+     "move": "fed07f93d68c4943a18d216ef5f6ddd9",
+     "stand": "e32cdfee98fc411584202237f330ee33"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "name": "타우로마시스",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 6,
+   "atk": 5,
+   "hp": 5,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 4,
+     "target": "any"
+    }
+   ],
+   "text": "등장: 대상 하나에 피해 4",
+   "flavor": "신전 문지기 중 성격이 더 급해요.",
+   "art": {
+    "pack": "mob/7130100.img",
+    "ruid": {
+     "attack1": "a81c0e470e3b40b19fe7ef15f878c80a",
+     "die1": "00bb89f4a87a4cafb52268392817afbf",
+     "hit1": "ae9cdda9f26c4ccba9fdb28709e90ec3",
+     "move": "c62af154ef414ebaa329a68d79b5cc37",
+     "stand": "5ef751fd743e41609bf98e03de4df51c"
+    }
+   }
+  },
+  {
+   "id": 28,
+   "name": "타우로스피어",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 6,
+   "atk": 4,
+   "hp": 5,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 2,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "등장: 적 몬스터 모두에 피해 2",
+   "flavor": "창을 한 번 휘두르면 다 쓸려 나가요.",
+   "art": {
+    "pack": "mob/7130101.img",
+    "ruid": {
+     "attack1": "62734b5c006147129fea110071c6af9c",
+     "die1": "49f6637de4a341dd908ef1660a58cd75",
+     "hit1": "baafc92060f848859b4c75dc518b6292",
+     "move": "6ac5e72c53934afb9277c39f533f8de0",
+     "stand": "2d67591d75ef429d98414cd123499dfe"
+    }
+   }
+  },
+  {
+   "id": 29,
+   "name": "주니어 발록",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 7,
+   "atk": 7,
+   "hp": 6,
+   "tribes": [],
+   "kw": [
+    "charge"
+   ],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 4,
+     "target": "my_hero"
+    },
+    {
+     "on": "kill",
+     "op": "again"
+    }
+   ],
+   "text": "기습. 등장: 내 캐릭터가 피해 4를 받음. 공격으로 몬스터를 쓰러뜨리면 한 번 더 공격",
+   "flavor": "주니어인데도 이만큼 무서워요.",
+   "art": {
+    "pack": "mob/8130100.img",
+    "ruid": {
+     "attack1": "45a54fc4b202417bab825bf820698d7e",
+     "attack2": "94ccc3fa961d46ef8f839841493765ad",
+     "attack3": "670661a1a9e8434eb6888cceb6d617c9",
+     "die1": "6489dfbcae58487fb64d9978065b282c",
+     "hit1": "47ef73f20aa245f9ad2cc12c8f4c11da",
+     "move": "4f60f3e6658d439aa7aa35f23a155d9d",
+     "stand": "4b3ad414c1184c02b5eb459b29ee8ece",
+     "attack1/info/effect": "7607f6c025124ae8a717e1c59dff00c3",
+     "attack1/info/hit": "f02babaa89c7423f8b236e0193b34df0"
+    },
+    "motion": {
+     "enter": "attack3",
+     "kill": "attack2",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 30,
+   "name": "머쉬맘",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 10,
+   "atk": 6,
+   "hp": 6,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "raise",
+     "value": 7,
+     "tribe": "버섯",
+     "full": true
+    },
+    {
+     "on": "enter",
+     "op": "buff",
+     "value": 1,
+     "target": "all_allies",
+     "per": "kin"
+    }
+   ],
+   "text": "길막기. 등장: 이번 판에 쓰러진 내 버섯을 모두 되살리고, 내 버섯 수만큼 내 몬스터 모두에 +1/+1",
+   "flavor": "버섯들을 건드리면 엄마가 와요.",
+   "art": {
+    "pack": "mob/6130101.img",
+    "ruid": {
+     "attack1": "90c5456e2a8a45478df02500797a9afd",
+     "die1": "ec90f0b64a814c4980de89f496d360ec",
+     "hit1": "90fee9416184420a9796a679751d1ec5",
+     "move": "c745828d831b42739b9a58c07f334864",
+     "stand": "86015373d23b4b05bb8fcc6086354652",
+     "skill1": "b9345875a8134c7c9a1b6aed8551d808",
+     "attack1/info/effect": "05113e9dc86448cb8581731824106d75"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   },
+   "more": "길막기. 등장: 이번 판에 쓰러진 내 버섯을 전장이 찰 때까지 되살린 뒤, 내 전장의 버섯 수만큼 내 몬스터 모두에 공격력 +1, HP +1"
+  },
+  {
+   "id": 31,
+   "name": "헤이스트",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 3,
+   "job": "도적",
+   "effects": [
+    {
+     "on": "use",
+     "op": "haste",
+     "target": "all_allies"
+    },
+    {
+     "on": "use",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "이번 턴 내 몬스터 모두에 신속. 카드 1장 뽑기",
+   "flavor": "발이 빨라지는 도적의 보조 스킬",
+   "art": {
+    "pack": "skill/000.img/skill/0008000",
+    "ruid": {
+     "affected": "372fdc6781974004bfb08edd5b5f9914",
+     "effect": "410e6a09f8ec471f87bd8d55c34cc48d",
+     "icon": "75596ddd8cf747a6bfc3e0e1b6a93d79"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "name": "힐",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 1,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "holyheal",
+     "value": 5,
+     "target": "any",
+     "tribe": "언데드",
+     "hurt": 3
+    }
+   ],
+   "text": "대상 하나의 HP를 5 회복. 언데드에게는 대신 피해 3",
+   "flavor": "클레릭이 동료를 치료하는 스킬",
+   "art": {
+    "pack": "skill/230.img/skill/2301002",
+    "ruid": {
+     "affected": "ab42514ac987474289817c576332f67a",
+     "effect": "93f3cd96f3b1432693e5d2765d396338",
+     "icon": "4f30579266774c469f4b867cecb74f10",
+     "mob": "5cd1f82eb95243978e2f1a561fa18e87"
+    }
+   }
+  },
+  {
+   "id": 33,
+   "name": "디스펠",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 1,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "silence",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "적 몬스터 하나의 능력과 상태를 모두 없앰",
+   "flavor": "걸린 효과를 모두 지우는 프리스트의 스킬",
+   "art": {
+    "pack": "skill/231.img/skill/2311001",
+    "ruid": {
+     "affected": "3c2e93329b594da9ab8fd560388be170",
+     "effect": "3c7195a8aed946128f15f8f638264ae5",
+     "icon": "a9920316314f4644a5c031719ff81d1d"
+    }
+   }
+  },
+  {
+   "id": 34,
+   "name": "매직 가드",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 2,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "keyword",
+     "target": "ally_monster",
+     "kw": "shield"
+    }
+   ],
+   "text": "내 몬스터 하나에 보호막",
+   "flavor": "마법의 힘으로 몸을 감싸는 스킬",
+   "art": {
+    "pack": "skill/200.img/skill/2001002",
+    "ruid": {
+     "effect": "7969eaa970fc48b18fd29aea56b1f583",
+     "icon": "4c930291470f4d1490a3bbb31dd09e91"
+    }
+   }
+  },
+  {
+   "id": 35,
+   "name": "플레임 오브",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 2,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 3,
+     "target": "any"
+    }
+   ],
+   "text": "대상 하나에 피해 3",
+   "flavor": "불덩이를 날리는 불 속성 스킬",
+   "art": {
+    "pack": "skill/210.img/skill/2101004",
+    "ruid": {
+     "ball": "520a54db1a1f4c5a9ea65e93784763d1",
+     "effect": "d151372e94b14187a75456547d5618dc",
+     "icon": "4e32882185754890b107de2393ddcb13"
+    }
+   }
+  },
+  {
+   "id": 36,
+   "name": "콜드 빔",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 2,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 1,
+     "target": "enemy_monster"
+    },
+    {
+     "on": "use",
+     "op": "freeze",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "적 몬스터 하나에 피해 1, 빙결",
+   "flavor": "얼음을 솟구치게 하는 냉기 스킬",
+   "art": {
+    "pack": "skill/220.img/skill/2201008",
+    "ruid": {
+     "effect": "6c91fa0907cd4247b756ec5f3481ff39",
+     "icon": "31c30270de024b4687f79842a2344fc4"
+    }
+   }
+  },
+  {
+   "id": 37,
+   "name": "홀리 심볼",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 3,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "draw",
+     "value": 2
+    }
+   ],
+   "text": "카드 2장 뽑기",
+   "flavor": "얻는 것이 많아지는 프리스트의 축복",
+   "art": {
+    "pack": "skill/231.img/skill/2311003",
+    "ruid": {
+     "affected": "254f867ee9f14b958689cf1f6b079fb8",
+     "effect": "c4eae37be8e948a48e4964b426e283c3",
+     "icon": "3dbc656ddfc24480939a125ed4758786"
+    }
+   }
+  },
+  {
+   "id": 38,
+   "name": "암살",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 3,
+   "job": "도적",
+   "effects": [
+    {
+     "on": "use",
+     "op": "destroy",
+     "target": "enemy_monster",
+     "minAtk": 5
+    }
+   ],
+   "text": "공격력 5 이상인 적 몬스터 하나를 쓰러뜨림. 보호막 무시",
+   "flavor": "섀도어가 급소를 노리는 스킬",
+   "art": {
+    "pack": "skill/422.img/skill/4221016",
+    "ruid": {
+     "effect": "ceba149628214e589b67b563a776544f",
+     "icon": "49603ec663a64f0fa8d3d9ae0b04e753"
+    }
+   }
+  },
+  {
+   "id": 39,
+   "name": "썬더 볼트",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 4,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 2,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "적 몬스터 모두에 피해 2",
+   "flavor": "여러 적에게 번개를 떨어뜨리는 스킬",
+   "art": {
+    "pack": "skill/800033.img/skill/80003321",
+    "ruid": {
+     "effect": "7b1fbc817b9a478e9f5c384dfc1a7176",
+     "icon": "5360e76224b14134b8bd00ede1d34e63"
+    }
+   }
+  },
+  {
+   "id": 40,
+   "name": "파워 스트라이크",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 4,
+   "job": "전사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 6,
+     "target": "any"
+    }
+   ],
+   "text": "대상 하나에 피해 6",
+   "flavor": "무기에 힘을 모아 내려치는 전사의 스킬",
+   "art": {
+    "pack": "skill/800033.img/skill/80003316",
+    "ruid": {
+     "effect": "522793cef4ff4b79bdf73b9eda9386f8",
+     "icon": "5c61ff8df1544c05a200e598ea9164ce"
+    }
+   }
+  },
+  {
+   "id": 41,
+   "name": "우는 파란버섯",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 2,
+   "atk": 2,
+   "hp": 1,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "드롭: 카드 1장 뽑기",
+   "art": {
+    "pack": "mob/2220110.img",
+    "ruid": {
+     "die1": "9e74e807797d442f9c938ca64aa9f4cd",
+     "hit1": "7b405108d05741699893a4dc3d715165",
+     "move": "8239541953a6457fbe6d35e17f19f0f8",
+     "stand": "1a176a7afb114fe7aef2bc58ef2d945b"
+    }
+   }
+  },
+  {
+   "id": 42,
+   "name": "파란버섯",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "keyword",
+     "target": "self",
+     "kw": "shield",
+     "need": "party"
+    }
+   ],
+   "text": "파티: 보호막을 얻음",
+   "art": {
+    "pack": "mob/2220100.img",
+    "ruid": {
+     "die1": "1a9a5cc2eb0045bd96b57b3584555a96",
+     "hit1": "98ad22b370a5491b888d25adde7fb907",
+     "move": "cc2e07010a6b4023a2a90bffc0888e06",
+     "stand": "37f823d5d9ad4468a6502ba195317ac1"
+    }
+   }
+  },
+  {
+   "id": 43,
+   "name": "짜증내는 좀비버섯",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 2,
+   "tribes": [
+    "버섯",
+    "언데드"
+   ],
+   "kw": [
+    "rush",
+    "drain"
+   ],
+   "effects": [],
+   "text": "신속, 흡수",
+   "art": {
+    "pack": "mob/2230131.img",
+    "ruid": {
+     "die1": "20f21e23d06f41a2b2f4e21030072436",
+     "hit1": "63c69adf462c4535a601b6c9af68d623",
+     "move": "ee3300f32ac545ecb0f723c4b64531d6",
+     "stand": "1d71a3b269544d85a94f38feecdd2b89"
+    }
+   }
+  },
+  {
+   "id": 44,
+   "name": "분노한 뿔버섯",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 4,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 1,
+     "target": "enemy_any",
+     "per": "kin"
+    }
+   ],
+   "text": "등장: 적 하나에 내 전장의 버섯 수만큼 피해 (자신 포함)",
+   "art": {
+    "pack": "mob/2300101.img",
+    "ruid": {
+     "die1": "794c42374301403d9b1367c64040daf5",
+     "hit1": "990adb0461d743978824864bd9da7f57",
+     "move": "c91bc6d0618c4590b42ad383a6ca44d9",
+     "stand": "51b23834194a400e93949577cd8923c0"
+    }
+   }
+  },
+  {
+   "id": 45,
+   "name": "블루머쉬맘",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 7,
+   "atk": 5,
+   "hp": 6,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "keyword",
+     "target": "kin_allies",
+     "kw": "shield"
+    },
+    {
+     "on": "enter",
+     "op": "keyword",
+     "target": "self",
+     "kw": "shield"
+    },
+    {
+     "on": "kin_shield",
+     "op": "summon",
+     "value": 1,
+     "card": 101
+    }
+   ],
+   "text": "등장: 내 버섯 모두에 보호막. 내 버섯의 보호막이 깨질 때마다 아기 주황버섯을 하나 소환",
+   "art": {
+    "pack": "mob/8645261.img",
+    "ruid": {
+     "attack1": "0f95a638456b46c983d4744dc1cd67dd",
+     "die1": "707bfd63b15d4839afb4dab416cbc0aa",
+     "hit1": "0eeb9db3aef54b668a7ff42b1af38e8d",
+     "move": "62f312ba6382404ebfbc3f476f93b330",
+     "skill1": "6b61a58e36da4df0bf547348ab5dc09b",
+     "stand": "28c7ecbe55564524965385b4715851f2",
+     "attack1/info/effect": "4e4bc82fb41443df9a2467c764955b0f"
+    },
+    "motion": {
+     "enter": "skill1",
+     "kin_shield": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 46,
+   "name": "버블링",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 1,
+   "hp": 2,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 1,
+     "card": 102
+    }
+   ],
+   "text": "드롭: 작은 슬라임(1/1)을 하나 소환",
+   "art": {
+    "pack": "mob/1210103.img",
+    "ruid": {
+     "die1": "4f9484478a60438290fe509bc967ee6d",
+     "hit1": "f6345d485fc14599848f17979aec2c2c",
+     "move": "1f4a576b4b17494d8b99093beb84a97b",
+     "stand": "e24531def0ec4687b2c5de2cfb32b02e"
+    }
+   }
+  },
+  {
+   "id": 47,
+   "name": "큐브슬라임",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [],
+   "text": "길막기",
+   "art": {
+    "pack": "mob/3110300.img",
+    "ruid": {
+     "die1": "5fddbc2a267f463cb513cdd4d0b6b88d",
+     "hit1": "8d69bfe6ca074f12b51f7703b32d885f",
+     "move": "4a141fc777a14395b6af8444cef50d73",
+     "stand": "e93e27480f1043ef8e51fa3b0906a4d9"
+    }
+   }
+  },
+  {
+   "id": 48,
+   "name": "골드 슬라임",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "드롭: 카드 1장 뽑기",
+   "art": {
+    "pack": "mob/8880706.img",
+    "ruid": {
+     "die1": "9b4a7dd8fa554cef92d679d4b508b940",
+     "hit1": "7394725457f247a4964b70af2e03b402",
+     "move": "ff45ae1ae98842a2a2a5732dfff76add",
+     "stand": "7d41f2c766b14413a86acb69e8bd3bd8"
+    }
+   }
+  },
+  {
+   "id": 49,
+   "name": "폭탄 슬라임",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "damage",
+     "value": 2,
+     "target": "random_enemy"
+    }
+   ],
+   "text": "드롭: 무작위 적 몬스터 하나에 피해 2",
+   "art": {
+    "pack": "mob/8880705.img",
+    "ruid": {
+     "attack1": "229eaa54c9024c9387e8cf2e4cc645aa",
+     "die1": "d3b48719a2f743d9a6c1118257ce7b61",
+     "hit1": "32d24bb2658d4652bc886e84f39d8b66",
+     "move": "9bba613c10704edea635b1a92126e75f",
+     "stand": "7e2d2f474de84b08ae24a7986ae05a37"
+    }
+   }
+  },
+  {
+   "id": 50,
+   "name": "헤일로 슬라임",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "keyword",
+     "target": "ally_monster",
+     "kw": "shield"
+    }
+   ],
+   "text": "등장: 내 다른 몬스터 하나에 보호막",
+   "art": {
+    "pack": "mob/8880708.img",
+    "ruid": {
+     "attack1": "caf6614a926047b0b55b7b1be9363316",
+     "die1": "8cc6eac7d6c046c4adf3438e16951bdb",
+     "move": "eef858349a674e68a7681a7ebde98cb5",
+     "stand": "d249396d54f84cfc9c603c66a1700e9a"
+    }
+   }
+  },
+  {
+   "id": 51,
+   "name": "레드 슬라임",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 4,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "value": 1,
+     "target": "kin_allies"
+    }
+   ],
+   "text": "등장: 내 다른 슬라임 모두에 공격력 +1, HP +1",
+   "art": {
+    "pack": "mob/7120103.img",
+    "ruid": {
+     "die1": "e9f6e51fb84d4c9dacbcfda7f7b054c1",
+     "hit1": "a71a82e9fedd44969c2166c2e967b2aa",
+     "move": "47cd9ca4e92d4bd1bb9ad01889c51550",
+     "stand": "19d2dc93796d49979b943b3843ea9209"
+    }
+   }
+  },
+  {
+   "id": 52,
+   "name": "블랙 크레센도 슬라임",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 5,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "split"
+    }
+   ],
+   "text": "드롭: 절반 크기의 둘로 갈라짐. 1/1이 될 때까지 계속 갈라짐",
+   "art": {
+    "pack": "mob/8220100.img",
+    "ruid": {
+     "attack1": "2fa85b50413d4249b8b4a2fd193c05f7",
+     "die1": "a9f3816ded5e49eea3c31a639cd390c4",
+     "hit1": "ccaf9217c9924a5f844f356ed51a1617",
+     "move": "ff63a44f4fa44d40b31ff37ea2f20942",
+     "stand": "98524ee42013490ba84befead355dcd8"
+    }
+   }
+  },
+  {
+   "id": 53,
+   "name": "킹슬라임",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 7,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "merge"
+    },
+    {
+     "on": "enter",
+     "op": "devour"
+    },
+    {
+     "on": "death",
+     "op": "spit"
+    }
+   ],
+   "text": "길막기. 등장: 내 다른 슬라임 모두와 가장 약한 적을 삼켜 그 능력치를 얻음. 드롭: 삼킨 슬라임을 뱉음",
+   "art": {
+    "pack": "mob/9300003.img",
+    "ruid": {
+     "attack1": "763ee1a40786483f9671435c1a8e8537",
+     "die1": "193c446258954f9cb7dfddab7b498bd8",
+     "hit1": "a660f29769d74e4b81c49d9435a7f5b2",
+     "move": "297ad7bed08046e8a4a0bb47fed0f7d1",
+     "stand": "6401ef4c5ccb4269a5c97831fa8fd329",
+     "skill1": "bf6150842fff4f4aa0f3e8e97b574e59",
+     "attack1/info/effect": "e777797b543446548a1fdb855ac66f30"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   },
+   "more": "길막기. 등장: 내 다른 슬라임 모두와 가장 약한 적 몬스터 하나를 삼켜 그 공격력과 HP를 얻음. 드롭: 삼켰던 내 슬라임을 모두 뱉어 냄"
+  },
+  {
+   "id": 54,
+   "name": "가디언 엔젤 슬라임",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 8,
+   "atk": 4,
+   "hp": 7,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "fill",
+     "card": 102
+    },
+    {
+     "on": "turn_end",
+     "op": "keyword",
+     "target": "kin_allies",
+     "kw": "shield"
+    },
+    {
+     "on": "turn_end",
+     "op": "keyword",
+     "target": "self",
+     "kw": "shield"
+    }
+   ],
+   "text": "등장: 내 전장의 빈칸을 작은 슬라임으로 채움. 턴 끝: 내 슬라임 모두에 보호막",
+   "art": {
+    "pack": "mob/8880700.img",
+    "ruid": {
+     "attack1": "5126d2297418481894fc9f22456559c4",
+     "die1": "b9b432c7eee741c4b21890f7c8f670d3",
+     "hit1": "ffbd8c4990c04102a365a5078b72c332",
+     "move": "b7085b82b6224790a0bd5c8b2c844778",
+     "stand": "96af297ca7ff4bbc9fc58849ac3ba473",
+     "attack2": "c4bda0f74b4b4d5fb4b17128b9ab9cb4",
+     "attack3": "c55e647c245147869d6d5566706acebe",
+     "skill1": "ddb335efe70f408ab0ec6c6f19c3282a",
+     "skill2": "22953ddb704e442f8b9e9d5c6419b78f",
+     "skill4": "bfe6e00717b14772ac55ea7f046bbb22"
+    },
+    "motion": {
+     "enter": "skill1",
+     "turn_end": "skill2",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 55,
+   "name": "주니어 레이스",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 2,
+   "hp": 1,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "damage",
+     "value": 1,
+     "target": "random_enemy"
+    }
+   ],
+   "text": "드롭: 무작위 적 몬스터 하나에 피해 1",
+   "art": {
+    "pack": "mob/3230101.img",
+    "ruid": {
+     "die1": "bbc60f21a38a447e886b90c29d773949",
+     "hit1": "77286b849a66449cadc6ea4564db169b",
+     "move": "9658914ae9c64a87b266d8be957715bc",
+     "stand": "ca9fd4116b62417caebde864c675e026"
+    }
+   }
+  },
+  {
+   "id": 56,
+   "name": "좀비루팡",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "damage",
+     "value": 2,
+     "target": "enemy_hero"
+    }
+   ],
+   "text": "드롭: 상대 캐릭터에 피해 2",
+   "art": {
+    "pack": "mob/4230101.img",
+    "ruid": {
+     "attack1": "45e0a175e4b2491296f244b893c6ee98",
+     "die1": "3a426a5dd5c0474fa95a83778ce87da7",
+     "hit1": "4c81ea278214405199875fae8ebfd951",
+     "move": "0c805e8052c14fbda03173990bf2d2b8",
+     "stand": "c86800e208dc4de4a8cf71b51778a2fb"
+    }
+   }
+  },
+  {
+   "id": 57,
+   "name": "스켈독",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 3,
+   "hp": 1,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [
+    "revive"
+   ],
+   "effects": [],
+   "text": "부활",
+   "art": {
+    "pack": "mob/4230125.img",
+    "ruid": {
+     "die1": "9f7f1c603522422984c1e4cf633101a2",
+     "hit1": "52a6674ba5624d78b2ebe69cc2a9d94c",
+     "move": "7f98c35b97094dde89a486465434c9ce",
+     "stand": "0ac80dbfd4e54d908caa008988b035e8"
+    }
+   }
+  },
+  {
+   "id": 58,
+   "name": "머미독",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [
+    "drain"
+   ],
+   "effects": [],
+   "text": "흡수",
+   "art": {
+    "pack": "mob/4230126.img",
+    "ruid": {
+     "die1": "c5e86188a3f2487b9a539e459acea8f4",
+     "hit1": "9d37ce1464f346519afc538a2cf56627",
+     "move": "b4975c137751419088a71a0e2bb8e9fe",
+     "stand": "0ae47d738f124c168b67cd52a3f67733"
+    }
+   }
+  },
+  {
+   "id": 59,
+   "name": "레이스",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 4,
+   "hp": 2,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [
+    "stealth"
+   ],
+   "effects": [
+    {
+     "on": "death",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "은신. 드롭: 카드 1장 뽑기",
+   "art": {
+    "pack": "mob/4230102.img",
+    "ruid": {
+     "die1": "e8b502ac4eb14d348eaf516273761e8b",
+     "hit1": "23a95f12278c491bb7358ca69540c206",
+     "move": "2f11969b1f694825ac8ad13635711c5b",
+     "stand": "15e7b98cec434b269c09e97f550921c3"
+    }
+   }
+  },
+  {
+   "id": 60,
+   "name": "스켈레톤 사병",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 3,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "value": 1,
+     "target": "self",
+     "need": "party"
+    }
+   ],
+   "text": "파티: 공격력 +1, HP +1",
+   "art": {
+    "pack": "mob/5150001.img",
+    "ruid": {
+     "attack1": "9d5d21845a534917b1af1ee368e2dd08",
+     "die1": "9b6c189cca0c4204a7a4ac6e9463ecb0",
+     "hit1": "ce9e7bef3c554fa8a6e97e9f5dc1a429",
+     "move": "d247c52315634dba95e5956ca057d06b",
+     "stand": "0f7660bf15a14a379657c4f35fe10fd0"
+    }
+   }
+  },
+  {
+   "id": 61,
+   "name": "스켈레톤 장교",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 4,
+   "atk": 4,
+   "hp": 3,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "damage",
+     "value": 3,
+     "target": "enemy_monster",
+     "need": "party"
+    }
+   ],
+   "text": "파티: 적 몬스터 하나에 피해 3",
+   "art": {
+    "pack": "mob/6230602.img",
+    "ruid": {
+     "attack1": "a9485e08f3c34c658c68f989191de666",
+     "die1": "44ccd8fa7ee547e8b1c2445c589b63dc",
+     "hit1": "d7427497acd245f1acdedb3a693367b9",
+     "move": "6db7f9ab8e36444582756ec1436114f6",
+     "stand": "8ac51c60a35d49b9a0940f41742556ea"
+    }
+   }
+  },
+  {
+   "id": 62,
+   "name": "소울 테니",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 4,
+   "atk": 3,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "raise",
+     "value": 1,
+     "tribe": "언데드",
+     "echo": true
+    }
+   ],
+   "text": "등장: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살리고, 그 드롭을 바로 발동",
+   "art": {
+    "pack": "mob/6230400.img",
+    "ruid": {
+     "attack1": "b0a6f61d60024ee3b840ef9ffc0ec774",
+     "die1": "409c5cc702e5427b9791636cdbcb03db",
+     "hit1": "2243ef05cec34584b6b89b996612bec3",
+     "move": "65870521568c40c99a700acc5418efd1",
+     "stand": "d11188e012d547ae9b73bbbbd406d47f"
+    }
+   }
+  },
+  {
+   "id": 63,
+   "name": "스켈레톤 지휘관",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 5,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "target": "kin_allies",
+     "atk": 2,
+     "hp": 0
+    },
+    {
+     "on": "enter",
+     "op": "haste",
+     "target": "kin_allies"
+    }
+   ],
+   "text": "등장: 내 다른 언데드 모두에 공격력 +2, 이번 턴 신속",
+   "art": {
+    "pack": "mob/7130103.img",
+    "ruid": {
+     "die1": "2d11a182fb8948aa91fa9000118eb9bf",
+     "hit1": "fcdeaaece999433587fd7a953758ae8e",
+     "move": "94003c3d90dd4fd4866c725b29704169",
+     "stand": "ed882269a5d543318ad73e7032632960"
+    }
+   }
+  },
+  {
+   "id": 64,
+   "name": "좀비머쉬맘",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 7,
+   "atk": 5,
+   "hp": 5,
+   "tribes": [
+    "버섯",
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "infect",
+     "target": "all_enemies",
+     "card": 22
+    }
+   ],
+   "text": "등장: 적 몬스터를 모두 감염시킴. 감염된 몬스터가 쓰러지면 내 전장에 좀비버섯으로 일어남",
+   "art": {
+    "pack": "mob/6300005.img",
+    "ruid": {
+     "attack1": "b5e4a508d0e842e1823c2a258d217737",
+     "die1": "e65ef0b7866f498fb942ae749705fd97",
+     "hit1": "452efbf925a34f2291d1ac00b1cd40a6",
+     "move": "d607a7dc605648fbbba53727bf631739",
+     "stand": "a908b6976a9844aea9408a80ec9bdc6b",
+     "skill1": "0a3e975eb04d4f83ab8864218defb04f",
+     "attack1/info/effect": "085fb5d69ee34ce6b008677e52bef80d"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 65,
+   "name": "리치",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 7,
+   "atk": 4,
+   "hp": 7,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "raise",
+     "value": 1,
+     "tribe": "언데드"
+    }
+   ],
+   "text": "내 언데드의 드롭이 두 번 발동. 턴 끝: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살림",
+   "art": {
+    "pack": "mob/6090000.img",
+    "ruid": {
+     "attack1": "2eb9f0c278734f558d87ac12159e09b5",
+     "die1": "ef23a1eab16e4c56adcf4938e3378706",
+     "hit1": "e6bb40a549684e9f9225671eb568835f",
+     "move": "82965e5a9a6a4a9295a9dcb72c158c10",
+     "stand": "8b20897f0de04e76a742460b6cbadb41",
+     "attack2": "05cee9d246ef49e88e41cc4069545913",
+     "attack3": "ea12c442477243f4b1fcfc98a2a1e26e",
+     "skill1": "bed77896b6914b368f9f41b47855ce17",
+     "skill2": "62e29c58bb51460281b93df2479f2509",
+     "attack1/info/hit": "6d1e0018b1a6426ab5e026b9d1a075f1"
+    },
+    "motion": {
+     "turn_end": "skill1",
+     "attack": "attack1"
+    }
+   },
+   "aura": "double_death"
+  },
+  {
+   "id": 66,
+   "name": "스톤마스크",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 2,
+   "atk": 1,
+   "hp": 3,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "buff",
+     "target": "self",
+     "need": "party",
+     "atk": 2,
+     "hp": 0
+    }
+   ],
+   "text": "파티: 공격력 +2",
+   "art": {
+    "pack": "mob/2230111.img",
+    "ruid": {
+     "die1": "1d93baa460404f62bbdc023a929aace8",
+     "hit1": "04ee07ce9c9940bba09928e4a9d3c1f1",
+     "move": "dce454b2fb4e4aed86c182d80bf40d78",
+     "stand": "d3e7f21dd2a24d7497cfae67dd9fcd9d"
+    }
+   }
+  },
+  {
+   "id": 67,
+   "name": "스톤볼",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 1,
+   "hp": 4,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "buff",
+     "target": "self",
+     "atk": 1,
+     "hp": 0
+    }
+   ],
+   "text": "턴 끝: 공격력 +1 (구를수록 세짐)",
+   "art": {
+    "pack": "mob/3000000.img",
+    "ruid": {
+     "attack1": "e9e70877c2f346b196d976dd2a57debb",
+     "die1": "e86f0ececc6b4287ac07ba06dc50f7a9",
+     "hit1": "e2f5544a8c23463e9e8efc886a765125",
+     "move": "ea50dee6f5b34a6dab5a535cfb857718",
+     "stand": "e143037f957b41c0b18e66bbc4a436fb"
+    }
+   }
+  },
+  {
+   "id": 68,
+   "name": "블록골렘",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 4,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 2,
+     "card": 103
+    }
+   ],
+   "text": "길막기. 드롭: 블록(1/1)을 둘 소환",
+   "art": {
+    "pack": "mob/4230109.img",
+    "ruid": {
+     "die1": "f7a291f0d03a497e840bc0e500fda5f5",
+     "hit1": "77852d1c0ff0438fa74cb3baa1d85da4",
+     "move": "a6845cfcf82d492b96378c517cd958cc",
+     "stand": "313597e842e0478683ed4637b039c0f2"
+    }
+   }
+  },
+  {
+   "id": 69,
+   "name": "아이스 골렘",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 5,
+   "atk": 4,
+   "hp": 5,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "freeze",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "등장: 적 몬스터 하나를 빙결",
+   "art": {
+    "pack": "mob/9500150.img",
+    "ruid": {
+     "die1": "3007c880a8d54c12a5df5d52dfe8a680",
+     "hit1": "93d7f70c633c49c494c56c1e35b49f9a",
+     "move": "c9b3e94fd2d14e30912cdba0839d46a9",
+     "stand": "1e6cddcc821348abbad48e255f24bdb5"
+    }
+   }
+  },
+  {
+   "id": 70,
+   "name": "다크 스톤골렘",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 6,
+   "atk": 4,
+   "hp": 6,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt",
+    "drain"
+   ],
+   "effects": [],
+   "text": "길막기, 흡수",
+   "art": {
+    "pack": "mob/5130102.img",
+    "ruid": {
+     "die1": "88be7b8b1d3c4db1b079be1892f3b338",
+     "hit1": "980bb9b4529e4bdcba7529073fcc9e30",
+     "move": "16bcce2e4d9643f88215856853e0849b",
+     "stand": "87eea551f4aa4a44a5c83d17717f1a08"
+    }
+   }
+  },
+  {
+   "id": 71,
+   "name": "믹스골렘",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 6,
+   "atk": 5,
+   "hp": 5,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "mix",
+     "target": "ally_monster"
+    }
+   ],
+   "text": "등장: 내 다른 몬스터 하나를 골라 그 공격력, HP, 키워드를 자신에게 더함",
+   "art": {
+    "pack": "mob/5150000.img",
+    "ruid": {
+     "die1": "ec830bb6a1ee47c1919eaf2dac035a15",
+     "hit1": "bbf91b9ee0e64b2bb36158a13c607987",
+     "move": "d9ad77770e294500bb6a142ad992e0a3",
+     "stand": "5d5767f9d72e4a01b818ba858e1a6ec5"
+    }
+   }
+  },
+  {
+   "id": 72,
+   "name": "스텀피",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 5,
+   "atk": 4,
+   "hp": 6,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "rage",
+     "target": "taunt_allies"
+    }
+   ],
+   "text": "등장: 길막기가 있는 내 다른 몬스터 모두의 공격력을 그 HP만큼 올림",
+   "art": {
+    "pack": "mob/3220000.img",
+    "ruid": {
+     "attack1": "3a3034172ea14fe0b5e636604e352306",
+     "die1": "e1b4fc8f0f0f4991b13728ad30c40039",
+     "hit1": "68ca2cd0ecc04b318660b2b3f14e2acd",
+     "move": "36e33516befa4b2db894d0c7f105b97e",
+     "stand": "0b6c2f6faccc44da980ce832ab636bf6",
+     "attack2": "c2e78c4ac4924aa28e2892d108d22f73",
+     "skill1": "7731041d2d2d4d1daaef345c1c8d8ef5",
+     "attack1/info/hit": "504e309cd9214acf94d450ed1c2a60a6"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 73,
+   "name": "킹 블록골렘",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 8,
+   "atk": 5,
+   "hp": 7,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "hurt",
+     "op": "summon",
+     "value": 1,
+     "card": 103
+    },
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 2,
+     "card": 68
+    }
+   ],
+   "text": "길막기. 피해를 받을 때마다 블록(1/1)이 하나 떨어져 나옴. 드롭: 블록골렘을 둘 소환",
+   "art": {
+    "pack": "mob/4230110.img",
+    "ruid": {
+     "die1": "ed818d0eb175474b964124462acc3c58",
+     "hit1": "28a6605a9d6d450796aad227ced90779",
+     "move": "bee00dd9a504448bb7cec3583a956124",
+     "stand": "7557013792a942949cbdb669319e1995"
+    },
+    "motion": {
+     "attack": "move"
+    }
+   }
+  },
+  {
+   "id": 74,
+   "name": "주니어 네키",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "atk": 2,
+   "hp": 1,
+   "tribes": [],
+   "kw": [
+    "stealth"
+   ],
+   "effects": [],
+   "text": "은신",
+   "art": {
+    "pack": "mob/2130103.img",
+    "ruid": {
+     "die1": "853793e6f8bf4538a2121d59c26a2d27",
+     "hit1": "ff7e7256197644b892f74bfc9a975615",
+     "move": "e005e3b7ad7940df82b36243f058f234",
+     "stand": "03865bd69ec24123a1f06107768bf3c4"
+    }
+   }
+  },
+  {
+   "id": 75,
+   "name": "루팡",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 3,
+   "hp": 2,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "steal"
+    }
+   ],
+   "text": "등장: 상대 손패에서 무작위 카드 1장을 복사해 옴",
+   "art": {
+    "pack": "mob/9100023.img",
+    "ruid": {
+     "attack1": "9933f65e883544a29747533c0c9a442b",
+     "die1": "d51204bc65054225b422926729a21a33",
+     "hit1": "c82ab8aa4bf8478f97e930bbb09e2673",
+     "move": "e905d77312c343b893261a1756b354de",
+     "stand": "11190caf0f704ba981f9d2138f447ec6"
+    }
+   }
+  },
+  {
+   "id": 76,
+   "name": "월묘",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 2,
+   "hp": 4,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "heal",
+     "value": 2,
+     "target": "my_hero"
+    }
+   ],
+   "text": "턴 끝: 내 캐릭터 HP를 2 회복 (떡방아)",
+   "art": {
+    "pack": "mob/4230300.img",
+    "ruid": {
+     "attack1": "9a9351eecf4043759b4390fa0f30e787",
+     "die1": "3d81139f6b3b4c6fb00946598056720d",
+     "hit1": "cea10cdd3f2b4f11ad2870b3d90123f2",
+     "move": "330547dd4fb740bcad08ced3f756c033",
+     "stand": "6fb43d816def4db6ac7efba1cf2d0826"
+    }
+   }
+  },
+  {
+   "id": 77,
+   "name": "샤크",
+   "type": "monster",
+   "rarity": "epic",
+   "cost": 5,
+   "atk": 3,
+   "hp": 5,
+   "tribes": [],
+   "kw": [
+    "double"
+   ],
+   "effects": [],
+   "text": "더블 어택",
+   "art": {
+    "pack": "mob/8150100.img",
+    "ruid": {
+     "attack1": "b36a9430477a46b5a722f31164baaae4",
+     "die1": "bd1345f5ec4548c58e291b78f93c8ef4",
+     "fly": "a92b48ab44934b9d8fd6ac83459e27d7",
+     "hit1": "636f8875664c4ceb9f74e4e5924b5ae5",
+     "move": "5c1f92f9c3b4410fb5b14abdaed83820",
+     "stand": "b95f05df46124b3485d0a15bb79b10fb"
+    }
+   }
+  },
+  {
+   "id": 78,
+   "name": "레드 와이번",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 6,
+   "atk": 4,
+   "hp": 4,
+   "tribes": [],
+   "kw": [
+    "charge"
+   ],
+   "effects": [],
+   "text": "기습",
+   "art": {
+    "pack": "mob/8150300.img",
+    "ruid": {
+     "attack1": "1900f8d280fc40178bbf83459dcf18a0",
+     "die1": "3deeebd6a3b44a8d93c60429420ee0e9",
+     "hit1": "dc7a59cd48a74eccb10b2d044fb964c3",
+     "move": "040fa2b4f613404ca0b75c85243de6df",
+     "stand": "f14f567b9c5149df941cc8929b344b7b"
+    }
+   }
+  },
+  {
+   "id": 79,
+   "name": "마노",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 5,
+   "atk": 2,
+   "hp": 5,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 3
+    },
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 2
+    },
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 1
+    },
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 1,
+     "target": "random_enemy_any",
+     "times": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "text": "등장: 달팽이 세 종류를 하나씩 소환. 턴 끝: 내 달팽이마다 무작위 적에게 피해 1",
+   "art": {
+    "pack": "mob/2220000.img",
+    "ruid": {
+     "die1": "f430051f6fc34f2eb56fe5e62b346eac",
+     "hit1": "452cb740ddcb4837a46b75d7935e2ffc",
+     "move": "3dcd0dc63d2d491b9b8d39b3b9d0a214",
+     "stand": "e035bb90c053401b88de2159dfa230eb",
+     "skill1": "c05453dd21fd4ed581d193930ab4c331"
+    },
+    "motion": {
+     "turn_end": "skill1",
+     "attack": "move"
+    }
+   },
+   "more": "등장: 달팽이, 파란 달팽이, 빨간 달팽이를 하나씩 소환. 턴 끝: 내 달팽이마다 껍질을 던져 무작위 적에게 피해 1"
+  },
+  {
+   "id": 80,
+   "name": "파풀라투스",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 9,
+   "atk": 6,
+   "hp": 7,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "freeze",
+     "target": "all_enemies"
+    },
+    {
+     "on": "enter",
+     "op": "slow",
+     "value": 1
+    }
+   ],
+   "text": "등장: 시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 1장만 낼 수 있음",
+   "art": {
+    "pack": "mob/2600631.img",
+    "ruid": {
+     "attack1": "c4651cd917e34aea994797fb543cb968",
+     "die1": "9369aa7f4dc84776843c2a20aab48d1d",
+     "hit1": "755dded4843640c28d910e0e48346822",
+     "move": "853bf2c7e576432dac8fda3cffceb7a2",
+     "stand": "e610d38361084636874bf267bd5cf8e9",
+     "attack2": "9a180d66d8c74242ba6e855c6de904b3",
+     "attack3": "b353d3b35e28436faf9fa3628c703da7",
+     "skill1": "6cf68c583b854c7eb9e8dad4fc559f9d",
+     "skill2": "17de1c397f694af59d937490ec4809ef",
+     "skill3": "e946b18021de4cfa837dc53d15430595",
+     "skill4": "d9d02836bebc421e8b94ee303b7013fa",
+     "attack1/info/effect": "6163024c163a4b7aa8a9d62f56a84b94",
+     "attack1/info/hit": "d2f0f67b02684e26af83ddfb85246124"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 81,
+   "name": "핑크빈",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 9,
+   "atk": 6,
+   "hp": 6,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "transform",
+     "target": "all_enemies",
+     "card": 1
+    }
+   ],
+   "text": "등장: 적 몬스터를 모두 달팽이(1/2)로 바꿈",
+   "art": {
+    "pack": "mob/8820212.img",
+    "ruid": {
+     "attack1": "fceaedfb68ee434aa7839a0987d8cf59",
+     "attack2": "df6b3fae054f4edd86d17459618b5fa0",
+     "attack3": "1340dfb2dd844712989281fed862bae8",
+     "die1": "c9f1ed5a870c4c5daa7e7ac02134d3b3",
+     "hit1": "45e43e51379744429134ec7d083e696a",
+     "move": "aa7d5f03ff1d45df9c08faa147b64db1",
+     "skill1": "f7a9176cc3cd4609914dc19fa35d1387",
+     "skill2": "5f5e5e5353094b6e8fe17a2e0467063f",
+     "skill3": "9a9d50dc6bc744c4904fc66bbc3ee202",
+     "skill4": "2a72eda8f28d41588347e231f2522bf2",
+     "stand": "3b46d293dceb4a1b9fec2e0316a608eb",
+     "attack1/info/effect": "bd4ecc2ee2034f339f836a78c845ea5f",
+     "attack1/info/hit": "ce1eacae72e84219bb59fe737d2a5d85"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 82,
+   "name": "혼테일",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 10,
+   "atk": 6,
+   "hp": 8,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 107
+    },
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 1,
+     "card": 108
+    },
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "등장: 머리 둘(2/4)을 소환. 턴 끝: 적 몬스터 모두에 피해 2. 머리들도 턴 끝마다 공격",
+   "art": {
+    "pack": "mob/9390302.img",
+    "ruid": {
+     "attack1": "2ba50f7757094fa882afe0bea873c52a",
+     "die1": "7d6ece551cc5407b923b34ff11df9f39",
+     "hit1": "53df2e1e8da94654a85d69bd0a943f31",
+     "stand": "13d52b4932314eb4bb7f726f1ae8a31d"
+    },
+    "motion": {
+     "turn_end": "attack1",
+     "attack": "attack1"
+    }
+   },
+   "more": "등장: 왼쪽 머리와 오른쪽 머리(2/4)를 소환. 턴 끝: 본체는 적 몬스터 모두에 피해 2, 왼쪽 머리는 상대 캐릭터에 피해 2, 오른쪽 머리는 무작위 적 몬스터 하나를 빙결"
+  },
+  {
+   "id": 83,
+   "name": "자쿰",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 10,
+   "atk": 8,
+   "hp": 8,
+   "tribes": [],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "summon",
+     "value": 4,
+     "card": 104
+    },
+    {
+     "on": "guard_death",
+     "op": "damage",
+     "value": 2,
+     "target": "enemy_hero"
+    }
+   ],
+   "text": "등장: 자쿰의 팔을 넷 소환. 팔이 있는 동안 무적. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2",
+   "art": {
+    "pack": "mob/8800000.img",
+    "ruid": {
+     "attack1": "4b6dab57fa75420dabb819a9e7cf2c63",
+     "attack2": "3de22bb3ddda4b4caacf5a2b519ebea1",
+     "attack3": "53b05d48305f474394211f45c34c64c1",
+     "die1": "9fdacaf4318e4196847c5f5e99ffca9a",
+     "hit1": "5afb786233874621b17a286c57ae0a59",
+     "skill1": "774a081dec4b4da2b854072335c3bdca",
+     "skill2": "44e7daeaf1f348f681d2bfb34b069f78",
+     "skill3": "e5f7a394bcc7474a9e00389b8e9af748",
+     "stand": "fead7ba73f674186af7ea326ffad46ff",
+     "attack1/info/effect": "58e099a62e0d47569fc9109e0b8be031",
+     "attack1/info/hit": "bcab07b619dc43ff8d0cd75146fd9347"
+    },
+    "motion": {
+     "enter": "skill1",
+     "guard_death": "skill2",
+     "attack": "attack1"
+    }
+   },
+   "guard": 104,
+   "more": "등장: 자쿰의 팔(1/3, 길막기)을 넷 소환. 팔이 하나라도 있으면 자쿰은 피해를 받지 않음. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2"
+  },
+  {
+   "id": 84,
+   "name": "하이퍼 바디",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 3,
+   "job": "전사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "buff",
+     "target": "all_allies",
+     "atk": 0,
+     "hp": 3
+    }
+   ],
+   "text": "내 몬스터 모두에 HP +3",
+   "art": {
+    "pack": "skill/000.img/skill/0008003",
+    "ruid": {
+     "affected": "df2d826ed24144f681f9d74473f47991",
+     "effect": "2e96311164ef44e384f03de145c9b604",
+     "icon": "a4cbb59314fd4bff89db8ea4f0148fe3"
+    }
+   }
+  },
+  {
+   "id": 85,
+   "name": "메이플 용사",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 4,
+   "job": "전사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "buff",
+     "value": 1,
+     "target": "all_allies"
+    },
+    {
+     "on": "use",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "내 몬스터 모두에 공격력 +1, HP +1. 카드 1장 뽑기",
+   "art": {
+    "pack": "skill/112.img/skill/1121000",
+    "ruid": {
+     "affected": "e4d47514c92a435eb9aa12068c14d127",
+     "effect": "88957120827b4f3a998f051dfaef6251",
+     "icon": "fa01846fb32049d893661d84c7a3ce14"
+    }
+   }
+  },
+  {
+   "id": 86,
+   "name": "드래곤 로어",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 5,
+   "job": "전사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 4,
+     "target": "all_enemies"
+    },
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 4,
+     "target": "my_hero"
+    }
+   ],
+   "text": "적 몬스터 모두에 피해 4. 내 캐릭터도 피해 4를 받음",
+   "art": {
+    "pack": "skill/800032.img/skill/80003289",
+    "ruid": {
+     "affected": "6337b66c57a947e7b2cda8bbf8697094",
+     "effect": "5468cadd2f60428e925bc368968e1a1e",
+     "icon": "f51e31fbe26e488598b567650d921ebb"
+    }
+   }
+  },
+  {
+   "id": 87,
+   "name": "미스틱 도어",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 1,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "bounce",
+     "value": 2,
+     "target": "ally_monster"
+    }
+   ],
+   "text": "내 몬스터 하나를 손패로 되돌리고, 그 카드의 MP를 2 줄임",
+   "art": {
+    "pack": "skill/231.img/skill/2311002",
+    "ruid": {
+     "icon": "e9114903e18e4b83904d163fc9f20791"
+    }
+   }
+  },
+  {
+   "id": 88,
+   "name": "리저렉션",
+   "type": "skill",
+   "rarity": "legendary",
+   "cost": 9,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "raise",
+     "value": 3,
+     "full": true,
+     "best": true
+    }
+   ],
+   "text": "이번 판에 쓰러진 내 몬스터 중 MP가 가장 높은 셋을 온전한 HP로 되살림",
+   "art": {
+    "pack": "skill/232.img/skill/2321006",
+    "ruid": {
+     "affected": "64b8f9ee7c4f43ef98f77296c4ef145b",
+     "effect": "c6f54657879448b496daecc8a15c2918",
+     "icon": "eedb96e2ddbd4ebe9a7fc6e67135ab0f"
+    }
+   },
+   "kw": []
+  },
+  {
+   "id": 89,
+   "name": "블리자드",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 6,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "shatter",
+     "value": 3,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "적 몬스터 모두에 피해 3, 빙결. 이미 빙결된 몬스터는 산산조각 나 쓰러짐",
+   "art": {
+    "pack": "skill/800033.img/skill/80003323",
+    "ruid": {
+     "effect": "96b261657b0c4aa792bd6f3e7d6c6681",
+     "icon": "7aa2a3683ff84a3ca809542b835ef68d"
+    }
+   },
+   "kw": []
+  },
+  {
+   "id": 90,
+   "name": "제네시스",
+   "type": "skill",
+   "rarity": "legendary",
+   "cost": 10,
+   "job": "마법사",
+   "effects": [
+    {
+     "on": "use",
+     "op": "destroy",
+     "target": "all_enemies"
+    },
+    {
+     "on": "use",
+     "op": "heal",
+     "value": 10,
+     "target": "my_hero"
+    },
+    {
+     "on": "use",
+     "op": "recycle",
+     "value": 1
+    }
+   ],
+   "text": "적 몬스터를 모두 쓰러뜨리고 내 캐릭터 HP를 10 회복. 이 카드를 MP를 1 줄여 덱에 다시 섞음",
+   "art": {
+    "pack": "skill/232.img/skill/2321008",
+    "ruid": {
+     "effect": "f0035d3b88da4c9a91689b9db9c6bf7a",
+     "icon": "054c16d663704a87baa9520bf88a0e24",
+     "effect0": "1c434f7cecf94e1cb16b68ee0079b01d",
+     "_audio/Hit": "039d09d0013640b182a7588ac2d34553",
+     "_audio/Use": "d07011d88da0400e8018379396e564b9",
+     "hit/0": "74f5001587c040248e09707c62f92625",
+     "tile/0": "befa4d153d36410ba30ba5ec09c88611",
+     "tile/1": "236a5855f26a4cbeb405a2e6446bef4e",
+     "tile/2": "9bceda8956f74866b6fd65655c85f8d0"
+    }
+   },
+   "kw": []
+  },
+  {
+   "id": 91,
+   "name": "더블 샷",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 3,
+   "job": "궁수",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 2,
+     "target": "any"
+    },
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 2,
+     "target": "any"
+    }
+   ],
+   "text": "대상 하나에 피해 2를 두 번 (첫 발은 보호막을 벗김)",
+   "art": {
+    "pack": "skill/3300.img/skill/33001105",
+    "ruid": {
+     "effect": "963362c63ba74293b734e35fa623b90f",
+     "icon": "27773ad2b26444ab831508db4df0017b"
+    }
+   }
+  },
+  {
+   "id": 92,
+   "name": "애로우 레인",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "job": "궁수",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 1,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "적 몬스터 모두에 피해 1",
+   "art": {
+    "pack": "skill/800033.img/skill/80003326",
+    "ruid": {
+     "effect": "cead408fa00c425489b27b1916da5279",
+     "icon": "e6d3dba1739e4f45931ef84f21c844e5"
+    }
+   }
+  },
+  {
+   "id": 93,
+   "name": "샤프 아이즈",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 3,
+   "job": "궁수",
+   "effects": [
+    {
+     "on": "use",
+     "op": "tempbuff",
+     "value": 2,
+     "target": "all_allies"
+    }
+   ],
+   "text": "이번 턴 내 몬스터 모두에 공격력 +2",
+   "art": {
+    "pack": "skill/1312.img/skill/13121005",
+    "ruid": {
+     "affected": "a47d1b9e06964bf3a4cb3b2433e4cd83",
+     "effect": "98c6606582d04c44a90b8da572698957",
+     "icon": "5a78b6fc281449d08794e132030e258d"
+    }
+   }
+  },
+  {
+   "id": 94,
+   "name": "스나이핑",
+   "type": "skill",
+   "rarity": "epic",
+   "cost": 5,
+   "job": "궁수",
+   "effects": [
+    {
+     "on": "use",
+     "op": "destroy",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "적 몬스터 하나를 쓰러뜨림",
+   "art": {
+    "pack": "skill/322.img/skill/3221007",
+    "ruid": {
+     "ball": "07a44ad4208240eaa8c67ca0e8688014",
+     "effect": "6c7b4f7910af41dfbe1348eaf2f8c9e6",
+     "icon": "804c52c890234d69a6a937d7523bb9f8",
+     "mob": "0c76a3bdd54548988c48bdbdbbd2a5ca"
+    }
+   }
+  },
+  {
+   "id": 95,
+   "name": "다크 사이트",
+   "type": "skill",
+   "rarity": "normal",
+   "cost": 1,
+   "job": "도적",
+   "effects": [
+    {
+     "on": "use",
+     "op": "keyword",
+     "target": "ally_monster",
+     "kw": "stealth"
+    }
+   ],
+   "text": "내 몬스터 하나에 은신",
+   "art": {
+    "pack": "skill/1400.img/skill/14001003",
+    "ruid": {
+     "effect": "abdf05be0b3e4146a6271c4ee1f3b1b1",
+     "icon": "0946f69d84464df29b24b94c744c868d"
+    }
+   }
+  },
+  {
+   "id": 96,
+   "name": "럭키 세븐",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "job": "도적",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 1,
+     "target": "enemy_any",
+     "max": 7,
+     "back": 7,
+     "card": 96
+    }
+   ],
+   "text": "적 하나에 1~7 중 무작위 피해. 7이 나오면 이 카드가 손패로 돌아옴",
+   "art": {
+    "pack": "skill/400.img/skill/4001344",
+    "ruid": {
+     "effect": "0ae88fa494e743158da6ddb81c0c55f2",
+     "icon": "46b22e703399431d9ab0987233cac868"
+    }
+   },
+   "kw": []
+  },
+  {
+   "id": 97,
+   "name": "드레인",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 3,
+   "job": "도적",
+   "effects": [
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 3,
+     "target": "enemy_any"
+    },
+    {
+     "on": "use",
+     "op": "heal",
+     "value": 3,
+     "target": "my_hero"
+    }
+   ],
+   "text": "적 하나에 피해 3. 내 캐릭터 HP 3 회복",
+   "art": {
+    "pack": "skill/2110.img/skill/21101005",
+    "ruid": {
+     "effect": "05c75e952a0b4420974a795abaef79e3",
+     "icon": "b2c8721009e24a088730ec6aeb495553"
+    }
+   }
+  },
+  {
+   "id": 100,
+   "name": "마나 엘릭서",
+   "type": "skill",
+   "rarity": "normal",
+   "token": true,
+   "cost": 0,
+   "effects": [
+    {
+     "on": "use",
+     "op": "mp",
+     "value": 1
+    }
+   ],
+   "text": "이번 턴에 MP +1",
+   "art": {
+    "pack": "item",
+    "ruid": {
+     "icon": "3b778fe9d0b64a52a038b1c72cb58454"
+    }
+   }
+  },
+  {
+   "id": 101,
+   "name": "아기 주황버섯",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "token": true,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "art": {
+    "pack": "mob/1210102.img",
+    "ruid": {
+     "die1": "dddbe2f162184ec89add7440da56eb75",
+     "hit1": "5ebbdaf503964f3e87de155d16650805",
+     "move": "8257566e41aa4234929e81c6c2dab2e4",
+     "stand": "a95cfed2c8fe4d2cb64cbb62db051f92"
+    }
+   }
+  },
+  {
+   "id": 102,
+   "name": "작은 슬라임",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "token": true,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [
+    "슬라임"
+   ],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "art": {
+    "pack": "mob/9300422.img",
+    "ruid": {
+     "die1": "87bdea59bedb4da6af43783dbf4d4141",
+     "hit1": "613121d7d327453b8e327b9944b7ba8c",
+     "move": "00e4d822d8f84539b5737d3853a0985c",
+     "stand": "8694d91526334f22b26d0ed3be75a6c1"
+    }
+   }
+  },
+  {
+   "id": 103,
+   "name": "블록",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "token": true,
+   "atk": 1,
+   "hp": 1,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "art": {
+    "pack": "mob/4230109.img",
+    "ruid": {
+     "die1": "f7a291f0d03a497e840bc0e500fda5f5",
+     "hit1": "77852d1c0ff0438fa74cb3baa1d85da4",
+     "move": "a6845cfcf82d492b96378c517cd958cc",
+     "stand": "313597e842e0478683ed4637b039c0f2"
+    }
+   }
+  },
+  {
+   "id": 104,
+   "name": "자쿰의 팔",
+   "type": "monster",
+   "rarity": "normal",
+   "cost": 1,
+   "token": true,
+   "atk": 1,
+   "hp": 3,
+   "tribes": [],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [],
+   "text": "길막기",
+   "art": {
+    "pack": "mob/9834209.img",
+    "ruid": {
+     "attack1": "e9c3209d23234c8188c7de2c55be416b",
+     "die1": "26acf38a5fbc468c9a633e47dbd8afba",
+     "hit1": "92278b30d4fe4753b1512cb307207290",
+     "stand": "c6c8e01a08064154ba133b4293bcd3a8"
+    }
+   }
+  },
+  {
+   "id": 107,
+   "name": "혼테일 왼쪽 머리",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "token": true,
+   "cost": 4,
+   "atk": 2,
+   "hp": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "enemy_hero"
+    }
+   ],
+   "text": "턴 끝: 상대 캐릭터에 피해 2",
+   "art": {
+    "pack": "mob/8810000.img",
+    "ruid": {
+     "attack1": "02f1d02693b44e79926db6bcab09ad70",
+     "attack2": "e39c6176694341969db2b53197d5142b",
+     "attack3": "4a17382bc4ac4eb898ced664c1e3debf",
+     "die1": "7d488315008f45bb9e18c62990f91f5a",
+     "hit1": "e0eba90bf96a4a6ea60255225d6e8403",
+     "skill1": "dc142f90f17a418bbab16db355f192d9",
+     "skill2": "e2d8cea59467462e95f53cf644a8b8e6",
+     "skill3": "0d4312e6290542f68f0e8782e9aace9a",
+     "stand": "eaee85aad30d456183e34151ca071402",
+     "attack1/info/hit": "aadc7d6769464b2ca76248fc749c65d1"
+    },
+    "motion": {
+     "turn_end": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 108,
+   "name": "혼테일 오른쪽 머리",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "token": true,
+   "cost": 4,
+   "atk": 2,
+   "hp": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "freeze",
+     "target": "random_enemy"
+    }
+   ],
+   "text": "턴 끝: 무작위 적 몬스터 하나를 빙결",
+   "art": {
+    "pack": "mob/8810001.img",
+    "ruid": {
+     "attack1": "654e566e94f44542853da4f10029e400",
+     "attack2": "fef461a89f264fdabbe2f88285784950",
+     "attack3": "d017eaeede84495c851c63ce2c2cee3e",
+     "die1": "c5061ac3f5fb405a863613b924ceb68f",
+     "hit1": "718d01534ede45918dbd72ade88feda9",
+     "skill1": "3c8758102f99407184ca49e3b261d864",
+     "skill2": "275355d0e4784cd8b9f1950b21f99c08",
+     "skill3": "95a13a57bc3844e7906b97521ae43396",
+     "stand": "8f2525b1e37a4dfeac104f6c1f994fd2",
+     "attack1/info/hit": "2e65cd6c2ffe4e9b9429f79ad81189f9"
+    },
+    "motion": {
+     "turn_end": "skill2",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 109,
+   "name": "악몽의 골렘",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "token": true,
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "kw": [
+    "taunt"
+   ],
+   "effects": [],
+   "text": "길막기",
+   "art": {
+    "pack": "mob/8880161.img",
+    "ruid": {
+     "attack1": "145b85122156470d958c91ff4140ea10",
+     "die1": "daa8be3717c64a4f8dc9146acde2a657",
+     "hit1": "0656c11036944badb61c0f97f00862cd",
+     "stand": "e9172b93bf604ac9b603b99f022707b8"
+    },
+    "motion": {
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 98,
+   "name": "스우",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "cost": 9,
+   "atk": 6,
+   "hp": 8,
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "random_enemy_any"
+    },
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "random_enemy_any"
+    },
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "random_enemy_any"
+    },
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 2,
+     "target": "random_enemy_any"
+    }
+   ],
+   "text": "턴 끝: 천장에서 잔해 넷이 떨어져, 하나마다 무작위 적에게 피해 2",
+   "art": {
+    "pack": "mob/8950002.img",
+    "ruid": {
+     "attack1": "d369504c89f147a6b79e8d80802d8a69",
+     "attack2": "ad2a9d79614f4782b629aa6d0bac03f0",
+     "die1": "bbf7bd9bf1aa452bb19abe1868f5bb27",
+     "hit1": "5db978d4197a4b23ae9f49d374e35f70",
+     "move": "4a8407513b164b80aa5b450e74eba06a",
+     "skill1": "7e8919b0736e48669f1e5c473c7c88b3",
+     "skill2": "e277bdbe0f4f4e5fa0a1c85d23bd971e",
+     "skill3": "d4236db1724e4b5e850f2ebf068aea56",
+     "skill4": "236314fb03d448848eba30778762f56f",
+     "stand": "76bf5ac6235b4cc0b61d105d8e9a46c5",
+     "attack1/info/hit": "d26a02bd371a43e5a10045822b2d02fb"
+    },
+    "motion": {
+     "turn_end": "skill1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 99,
+   "name": "루시드",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "cost": 8,
+   "atk": 4,
+   "hp": 7,
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "freeze",
+     "target": "random_enemy"
+    },
+    {
+     "on": "turn_end",
+     "op": "summon",
+     "value": 1,
+     "card": 109
+    }
+   ],
+   "text": "등장: 무작위 적 몬스터 하나를 꿈에 가둬 빙결. 턴 끝: 악몽의 골렘(3/3, 길막기)을 하나 소환",
+   "art": {
+    "pack": "mob/8880140.img",
+    "ruid": {
+     "attack1": "b98018b3447a4fe2827a84956ce55cd9",
+     "attack2": "6848f8c988cb4861810d1d3442f58120",
+     "attack3": "df84aa0ce5bf4fc3b63c50b505fa1cf6",
+     "die1": "38272913aaf840d497e60e3002ed7e2a",
+     "hit1": "9df7295ba8b846b397163a0f7bd8bd98",
+     "skill1": "c1e6c373b439445d9fe69f163a7864b1",
+     "skill2": "a1d5bae403c14f6681a3ecbd718407a2",
+     "skill3": "8f5f3d2813494bd39a7ed3f1e37e47ac",
+     "skill4": "ef1bedb9aca242cf96aff8d8b805262b",
+     "stand": "39136d56de8b46f285b31fcf8ce97c09",
+     "attack1/info/hit": "017626e757e24340920f068b1af5aa68"
+    },
+    "motion": {
+     "enter": "skill1",
+     "turn_end": "skill2",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 125,
+   "name": "바하뮤트의 화신",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "unique",
+   "token": true,
+   "cost": 7,
+   "atk": 6,
+   "hp": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 3,
+     "target": "random_enemy_any"
+    }
+   ],
+   "text": "턴 끝: 무작위 적에게 피해 3",
+   "art": {
+    "pack": "skill/232.img/skill/2321003",
+    "ruid": {
+     "attack1": "9672c9a176af4302a5e8040b9d1c9218",
+     "die1": "80b9b6acd9914b0dbd3d5a5b8fc8245d",
+     "fly": "90ea659d6edb4232885d2178355e3ce3",
+     "stand": "c097193e365b47068d0b76f36090d5eb",
+     "regen": "9755fd27dfd84b1581caf90b5d07b112"
+    },
+    "motion": {
+     "turn_end": "attack1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 126,
+   "name": "불사조",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "epic",
+   "token": true,
+   "cost": 4,
+   "atk": 3,
+   "hp": 3,
+   "kw": [
+    "revive"
+   ],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "damage",
+     "value": 1,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "부활. 턴 끝: 적 몬스터 모두에 피해 1",
+   "art": {
+    "pack": "skill/311.img/skill/3111005",
+    "ruid": {
+     "attack1": "64658cc8a2b54c3bb023593d90a08c7c",
+     "die1": "f5a1e8e491904f24b13a6381ca860b2a",
+     "fly": "b4ff5a77f4bd4de4b685f6356512492d",
+     "move": "5acca2e3f77842bbb4a257c81f3b799c",
+     "stand": "58b437598f4a4206a0dfeb19c044b2aa",
+     "regen": "46198aa7dd8245b59ea37305c57df9f0"
+    },
+    "motion": {
+     "turn_end": "attack1",
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 110,
+   "name": "메테오",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "마법사",
+   "cost": 10,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "storm",
+     "value": 2,
+     "count": 8
+    }
+   ],
+   "text": "운석 8개를 떨어뜨려, 하나마다 무작위 적에게 피해 2",
+   "art": {
+    "pack": "skill/212.img/skill/2121007",
+    "ruid": {
+     "effect": "be4d2e8d3865497f9f607945a1adbebb",
+     "effect0": "a88af228f05d4ef989d7538bd8befab1",
+     "icon": "b10fbed8848f49f685863e595d0909f8",
+     "_audio/Hit": "08e38d11bd3442929a74fded2a73c788",
+     "_audio/Use": "98fbeec0bc974243bcd6625b5e3adf8a",
+     "hit/0": "9dadb8bef6954b6f9bcff0d2a581a938",
+     "tile/0": "75b7e08106624f94b9abc9f7590dab9e",
+     "tile/1": "3591c183e32d401bb4ac8c80a241e0f1",
+     "tile/2": "7e1449436598489eb3f6a47e08eeb003"
+    }
+   }
+  },
+  {
+   "id": 111,
+   "name": "인피니티",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "마법사",
+   "cost": 5,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "infinity",
+     "value": 2
+    }
+   ],
+   "text": "다음 내 턴이 끝날 때까지 내 모든 스킬의 MP가 0",
+   "art": {
+    "pack": "skill/212.img/skill/2121004",
+    "ruid": {
+     "effect": "1140322cfd5a4c40b1134e1159245059",
+     "effect0": "762aa3461a7642c98fd332e68a157596",
+     "icon": "eaf484bba47e4fdb8f55d13d86faf46a",
+     "special": "aba23a644a524deb8a4e2e1e9f981e78"
+    }
+   }
+  },
+  {
+   "id": 112,
+   "name": "생츄어리",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "전사",
+   "cost": 8,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "hp_one",
+     "target": "all_enemies"
+    },
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 5,
+     "target": "enemy_hero"
+    }
+   ],
+   "text": "적 몬스터 모두의 HP를 1로 만들고, 상대 캐릭터에 피해 5",
+   "art": {
+    "pack": "skill/122.img/skill/1221011",
+    "ruid": {
+     "effect": "d577178a8212489e8319a4c5b16e897b",
+     "icon": "7ff10839eb5046eebb9cffc8f8828cfc",
+     "_audio/Hit": "2cc05078af454fa3a7856b9fb65ed61f",
+     "_audio/Use": "aa96c1117c634a23b56440be8de39037",
+     "hit/0": "5df303c326dd488cbeb17028892b5238"
+    }
+   }
+  },
+  {
+   "id": 113,
+   "name": "리인카네이션",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "전사",
+   "cost": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "heal",
+     "value": 10,
+     "target": "my_hero"
+    },
+    {
+     "on": "use",
+     "op": "undying"
+    }
+   ],
+   "text": "내 캐릭터 HP를 10 회복. 다음 내 턴까지 내 캐릭터의 HP는 1 아래로 내려가지 않음",
+   "art": {
+    "pack": "skill/132.img/skill/1320019",
+    "ruid": {
+     "effect": "ad7147680b284af7873883d5bee8794e",
+     "icon": "3cd9d21c91634ddd844c6879802ecbf4",
+     "special": "139d929ee21b4cbfbbb8d40bc15f5117",
+     "_audio/Use": "5be65b82737a47dca7e0d1330e8f9175"
+    }
+   }
+  },
+  {
+   "id": 114,
+   "name": "메소 익스플로젼",
+   "type": "skill",
+   "rarity": "epic",
+   "job": "도적",
+   "cost": 1,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "meso",
+     "value": 2
+    }
+   ],
+   "text": "남은 MP를 모두 메소로 바꿔 터뜨림. MP 1마다 무작위 적에게 피해 2",
+   "art": {
+    "pack": "skill/40000.img/skill/400004110",
+    "ruid": {
+     "effect": "61840689ea7b44f09f91960734232e34",
+     "effect0": "af4c894d04834843880ea0073909b17e",
+     "icon": "0784bfbeea6545e3a1dbbbe2aebfa2b2",
+     "_audio/Hit": "acb0f70275b7422dbcc8a395cbbd9d28",
+     "hit/0": "644458b8c91949b4b4b84ff949eba8ca"
+    }
+   }
+  },
+  {
+   "id": 115,
+   "name": "쉐도우 파트너",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "도적",
+   "cost": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "shadow"
+    }
+   ],
+   "text": "내 몬스터마다 그림자를 하나씩 소환. 그림자는 효과가 같고 공격력은 절반, HP는 1",
+   "art": {
+    "pack": "skill/411.img/skill/4111002",
+    "ruid": {
+     "effect": "8ef08d990aeb452bad114479f6bc76fd",
+     "effect0": "6db426f91ed54b83beddb7837d96fb4c",
+     "icon": "5d79c29ae4e44194a4deda2458adcf08",
+     "_audio/Use": "6c7c28167b9049419435cc53001cef0c"
+    }
+   }
+  },
+  {
+   "id": 116,
+   "name": "폭풍의 시",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "궁수",
+   "cost": 7,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "storm",
+     "value": 1,
+     "count": 10,
+     "extra": 2
+    }
+   ],
+   "text": "화살 10발을 쏴, 한 발마다 무작위 적에게 피해 1. 몬스터를 쓰러뜨릴 때마다 2발 더",
+   "art": {
+    "pack": "skill/1311.img/skill/13111002",
+    "ruid": {
+     "ball": "bb23a0b49290475d952e0139c392584b",
+     "icon": "32fef5885e544e4bad99eeea14eb6e4d",
+     "keydown": "c47d84d453d0493c904046cc1d4ba9f2",
+     "_audio/Hit": "7cd226c20ed540dd80e5cad6f49229e5",
+     "_audio/Use": "5be2bfc98ac5406485fd89dac2278ad4",
+     "hit/0": "f185fdd9ca124a1e9ca757d2b7b44d19"
+    }
+   }
+  },
+  {
+   "id": 117,
+   "name": "스틸",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "도적",
+   "cost": 8,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "control",
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "적 몬스터 하나를 훔쳐 내 편으로 만듦",
+   "art": {
+    "pack": "skill/420.img/skill/4201017",
+    "ruid": {
+     "icon": "0cdc58f4336044e58e07afcd112727d0"
+    }
+   }
+  },
+  {
+   "id": 118,
+   "name": "바하뮤트",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "마법사",
+   "cost": 7,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "summon",
+     "value": 1,
+     "card": 125
+    }
+   ],
+   "text": "바하뮤트의 화신(6/6)을 소환. 화신은 턴 끝마다 무작위 적에게 피해 3",
+   "art": {
+    "pack": "skill/232.img/skill/2321003",
+    "ruid": {
+     "icon": "159dc1694b424ce8bffe2b74c9d604db",
+     "mob": "baff82852aac4776a33f49d6683a6945",
+     "_audio/Hit": "154f797432104a0b9de86cdb7c9e7a6a",
+     "_audio/Use": "5044fe5629044efd8da504d153fae348",
+     "hit/0": "598a38c6f7d747b9aedf97c18dad6dc7"
+    }
+   }
+  },
+  {
+   "id": 119,
+   "name": "연막탄",
+   "type": "skill",
+   "rarity": "epic",
+   "job": "도적",
+   "cost": 3,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "keyword",
+     "target": "all_allies",
+     "kw": "stealth"
+    },
+    {
+     "on": "use",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "내 몬스터 모두에 은신. 카드 1장 뽑기",
+   "art": {
+    "pack": "skill/422.img/skill/4221006",
+    "ruid": {
+     "effect": "d703cc75584b4100af8a921f874b30b8",
+     "icon": "b944ae2274a04a1b96df2875368a8105",
+     "special": "8e5ca7e1fdae4e059db8aaf65fa14df1",
+     "_audio/Use": "ad63f4c64f304b6c876fb68511addb87",
+     "tile/0": "d8017cb7a16c49a196425a03b29d52f8"
+    }
+   }
+  },
+  {
+   "id": 120,
+   "name": "럭키 다이스",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "도적",
+   "cost": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "dice"
+    }
+   ],
+   "text": "주사위 눈에 따라 꽝, 카드 2장, HP 8 회복, 적 모두 피해 3, 내 몬스터 모두 +2/+2. 6이면 전부!",
+   "more": "주사위를 굴림. 1 꽝, 2 카드 2장 뽑기, 3 내 캐릭터 HP 8 회복, 4 적 몬스터 모두에 피해 3, 5 내 몬스터 모두에 공격력 +2, HP +2, 6 앞의 네 가지 모두",
+   "art": {
+    "pack": "skill/1511.img/skill/15111011",
+    "ruid": {
+     "effect": "ced8cb3c14c443f5ae7c78bfabebae49",
+     "icon": "638b0435ec90403b87f1058057f229af",
+     "mob": "039114e5a19d4801afa19734df3fde26",
+     "affected/1": "55c2825c52914e5fb6aaba46a2b4f2b1"
+    }
+   }
+  },
+  {
+   "id": 121,
+   "name": "포이즌 미스트",
+   "type": "skill",
+   "rarity": "epic",
+   "job": "마법사",
+   "cost": 3,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "poison",
+     "value": 2,
+     "target": "all_enemies"
+    }
+   ],
+   "text": "적 몬스터 모두를 중독시킴. 중독된 몬스터는 주인의 턴이 끝날 때마다 피해 2",
+   "art": {
+    "pack": "skill/211.img/skill/2111003",
+    "ruid": {
+     "effect": "b0d47a8948314a5ea04a00690d921fc3",
+     "icon": "6141a148453e4b2aa5223f5a4e385001",
+     "mob": "e42be518ee2f4b838e52deba8bf1316b",
+     "_audio/Hit": "fbc82c9f2524497c81aea0a647043ab9",
+     "_audio/Use": "eb7f504670a14802a48cc94f4eb66848",
+     "tile/0": "eaed7d6a19f0483aa51dc5ff151f7acf",
+     "tile/1": "7f743e56d7cd43c7a3baf9f7061abd3d",
+     "tile/2": "302b1c7f241b400b8544f3b7378eacce"
+    }
+   }
+  },
+  {
+   "id": 122,
+   "name": "피닉스",
+   "type": "skill",
+   "rarity": "epic",
+   "job": "궁수",
+   "cost": 5,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "summon",
+     "value": 1,
+     "card": 126
+    }
+   ],
+   "text": "불사조(3/3, 부활)를 소환. 불사조는 턴 끝마다 적 몬스터 모두에 피해 1",
+   "art": {
+    "pack": "skill/311.img/skill/3111005",
+    "ruid": {
+     "icon": "fd051469cf104e0bb1597e6930619354",
+     "mob": "24a41e7c8ab9445589d9b637528b7a1c",
+     "_audio/Hit": "f283e65591c744da86b634b23f511b54",
+     "_audio/Use": "27144cdcb71e40fba845e2f084b257ab",
+     "hit/0": "3a436ae129ae4aab8ca9533d8864afc7"
+    }
+   }
+  },
+  {
+   "id": 123,
+   "name": "검은 마법사의 창세",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "마법사",
+   "cost": 10,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "destroy",
+     "target": "all_enemies"
+    },
+    {
+     "on": "use",
+     "op": "destroy",
+     "target": "all_allies"
+    },
+    {
+     "on": "use",
+     "op": "burn",
+     "value": 3
+    },
+    {
+     "on": "use",
+     "op": "damage",
+     "value": 5,
+     "target": "enemy_hero"
+    }
+   ],
+   "text": "모든 몬스터를 쓰러뜨림. 상대의 가장 비싼 카드 3장을 없애고, 상대 캐릭터에 피해 5",
+   "more": "모든 몬스터를 쓰러뜨림. 상대 손패와 덱에서 MP가 가장 높은 카드 3장을 없애고, 상대 캐릭터에 피해 5",
+   "art": {
+    "pack": "mob/8645048.img",
+    "ruid": {
+     "icon": "8fbede71fbe34ff49e250a1a7ea03394",
+     "effect": "c536d65459224a7ab72f0444fa834117",
+     "skill1": "c536d65459224a7ab72f0444fa834117",
+     "skill2": "3c8f6eec2d4e462ead3e69d751a26918",
+     "skill3": "cb24d654dbeb4dd7b4a106a91f578b85",
+     "skill4": "ea0498a23f454bdebb45ae59ad6e1869",
+     "skill5": "059e182d2de64328888dc8e764b23636",
+     "skill6": "d06cbedeba584d1aa5ad63f4065d5e51"
+    }
+   }
+  },
+  {
+   "id": 124,
+   "name": "타임 홀딩",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "마법사",
+   "cost": 8,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "freeze",
+     "target": "all_enemies"
+    },
+    {
+     "on": "use",
+     "op": "slow",
+     "value": 0
+    }
+   ],
+   "text": "시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 낼 수 없음",
+   "art": {
+    "pack": "skill/10000.img/skill/100001274",
+    "ruid": {
+     "effect": "76c4f2aa1ca740bf9a937a5f23e6a1be",
+     "icon": "42f8c3b7681e4ab587215dd518411d37",
+     "special": "6c53dc0d07ef4d68904a1ca7b4447e7e",
+     "_audio/Use": "407686b2ad2f419cb2e282c459e28232"
+    }
+   }
+  },
+  {
+   "id": 127,
+   "name": "타임 리와인드",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "마법사",
+   "cost": 9,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "rewind",
+     "value": 5
+    }
+   ],
+   "text": "이번 판에 내가 쓴 서로 다른 스킬을 최근 것부터 5장까지 다시 씀 (대상은 무작위)",
+   "art": {
+    "pack": "skill/10000.img/skill/100001272",
+    "ruid": {
+     "effect": "91782c6d94b349d09a7b72c7a83022f1",
+     "icon": "8ac06a356ff4460d8d6db858ec5f93f2",
+     "special": "29a98267f4574166aea79fa27957bb33",
+     "_audio/Use": "6083bbc3fc344f91a4da269728840d01"
+    }
+   }
+  },
+  {
+   "id": 128,
+   "name": "메이플월드 여신의 축복",
+   "type": "skill",
+   "rarity": "legendary",
+   "job": "전사",
+   "cost": 8,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "bless",
+     "value": 2
+    }
+   ],
+   "text": "이번 판 내내 내 몬스터 모두 +2/+2. 앞으로 나올 몬스터도 포함",
+   "more": "이번 판이 끝날 때까지, 지금 있는 몬스터도 앞으로 나올 몬스터도 내 몬스터는 모두 공격력 +2, HP +2",
+   "art": {
+    "pack": "skill/40000.img/skill/400001042",
+    "ruid": {
+     "effect0": "e5e9bc52ae374c039173a7fc5ceb81fb",
+     "icon": "a9dfa8df218f459386450a8a0b692a62",
+     "_audio/Use": "25437e68eaf242169adeaf80c027b68c"
+    }
+   }
+  },
+  {
+   "id": 129,
+   "name": "메기도 플레임",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "마법사",
+   "cost": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "chain",
+     "value": 5,
+     "target": "enemy_monster"
+    }
+   ],
+   "text": "적 몬스터 하나에 피해 5. 쓰러지면 불길이 다음 적 몬스터로 옮겨붙고, 다 태우면 상대 캐릭터까지 태움",
+   "art": {
+    "pack": "skill/212.img/skill/2121052",
+    "ruid": {
+     "effect": "fce52ddb8a274e529790dc6264283f0a",
+     "icon": "8314aec201764329abfc73d03c9a0dc7",
+     "_audio/Hit": "c0ed29030ffb425bb438a0f45cece263",
+     "_audio/Use": "3cfe15e5a5dd4e9bbedecfef7fdc4e2a",
+     "hit/0": "bba05d790659401eba9f3da4e27dd9a6"
+    }
+   }
+  },
+  {
+   "id": 130,
+   "name": "오버로드 마나",
+   "type": "skill",
+   "rarity": "unique",
+   "job": "마법사",
+   "cost": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "gift",
+     "kind": "skill",
+     "cut": 3
+    }
+   ],
+   "text": "손패를 무작위 스킬로 가득 채움. 그 스킬들은 MP가 3 줄어듦",
+   "art": {
+    "pack": "skill/40002.img/skill/400021000",
+    "ruid": {
+     "effect": "b79bf157adf9421cbe25942f9003284a",
+     "effect0": "4df81ebbe0fb459c84cb8e75ab864d8a",
+     "icon": "c31c1e37cf2a423d90d8883a81c293f9",
+     "special": "d2a62198312546a8adab638d531164be",
+     "_audio/Use": "505f047f3dbc435484ead6ca2cf89dae"
+    }
+   }
+  },
+  {
+   "id": 131,
+   "name": "무릉도장 수련",
+   "type": "skill",
+   "rarity": "unique",
+   "set": "event",
+   "cost": 1,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "train",
+     "value": 3,
+     "target": "ally_monster",
+     "mul": 3
+    }
+   ],
+   "text": "내 몬스터 하나가 수련을 떠남. 내 턴이 세 번 지나면 공격력과 HP가 3배가 되어 돌아옴",
+   "art": {
+    "pack": "npc/9062318.img",
+    "ruid": {
+     "icon": "2f3fc8c5648340018ca19dbd11e613b8",
+     "coach": "640e702884f9439b8b03910a25fb0cb8"
+    }
+   }
+  },
+  {
+   "id": 132,
+   "name": "아무것도 안 했는데",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "set": "event",
+   "cost": 5,
+   "atk": 1,
+   "hp": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "nap"
+    }
+   ],
+   "text": "턴 끝: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배",
+   "more": "턴 끝: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배. \"아무것도 안 했는데 벌써 8/32이야..\"",
+   "flavor": "아무것도 안 했는데 벌써 8/32이야..",
+   "art": {
+    "pack": "chair",
+    "ruid": {
+     "stand": "3bfb2555ba514373b5582813fb984c27",
+     "front": "15b4d968affb48689dd644a48480b0b3",
+     "bubble": "2bba13ecfc184e5db571b0827b526c21",
+     "icon": "119ef859193f440abf2999f7e2f9ca7b"
+    }
+   }
+  },
+  {
+   "id": 133,
+   "name": "미라클 큐브",
+   "type": "skill",
+   "rarity": "epic",
+   "set": "event",
+   "cost": 3,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "cube",
+     "value": 3,
+     "target": "ally_monster"
+    }
+   ],
+   "text": "내 몬스터 하나에 잠재능력 세 줄 (서로 다른 무작위 키워드 셋)",
+   "more": "내 몬스터 하나에 잠재능력 세 줄. 길막기, 기습, 보호막, 은신, 더블 어택, 흡수, 부활 중 서로 다른 셋",
+   "art": {
+    "pack": "sprite",
+    "ruid": {
+     "icon": "358fb90997e84243992bdba43cbf333d"
+    }
+   }
+  },
+  {
+   "id": 134,
+   "name": "주문서 10%",
+   "type": "skill",
+   "rarity": "rare",
+   "set": "event",
+   "cost": 0,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "buff",
+     "value": 10,
+     "target": "ally_monster",
+     "chance": 10
+    }
+   ],
+   "text": "10% 확률로 내 몬스터 하나에 공격력 +10, HP +10. 실패하면 아무 일도 없음",
+   "art": {
+    "pack": "sprite",
+    "ruid": {
+     "icon": "20bbfbc014d8401f9b7c2acff4e2b1e1"
+    }
+   }
+  },
+  {
+   "id": 135,
+   "name": "스타포스 강화",
+   "type": "skill",
+   "rarity": "unique",
+   "set": "event",
+   "cost": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "star",
+     "value": 1,
+     "target": "ally_monster",
+     "boom": 7
+    }
+   ],
+   "text": "내 몬스터 하나를 실패할 때까지 +1/+1씩 강화. 7성 이상에서 실패하면 터짐",
+   "more": "내 몬스터 하나를 실패할 때까지 강화. 성공마다 공격력 +1, HP +1. 확률은 100%에서 10%p씩 줄고, 7성 이상에서 실패하면 터짐",
+   "art": {
+    "pack": "sprite",
+    "ruid": {
+     "icon": "911a2a59ed9f4f92a7e9906a0c1712e7"
+    }
+   }
+  },
+  {
+   "id": 136,
+   "name": "골드애플",
+   "type": "skill",
+   "rarity": "epic",
+   "set": "event",
+   "cost": 3,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "gift",
+     "value": 1,
+     "rarity": "legendary",
+     "cut": 2
+    }
+   ],
+   "text": "무작위 레전드리 카드 1장을 얻고, 그 카드의 MP를 2 줄임",
+   "art": {
+    "pack": "sprite",
+    "ruid": {
+     "icon": "301b843fc7b64332bbc2347db41a623d"
+    }
+   }
+  },
+  {
+   "id": 137,
+   "name": "로얄스타일 쿠폰",
+   "type": "skill",
+   "rarity": "rare",
+   "set": "event",
+   "cost": 2,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "evolve",
+     "value": 2,
+     "target": "ally_monster"
+    }
+   ],
+   "text": "내 몬스터 하나를 MP가 2 높은 무작위 몬스터로 변신시킴",
+   "art": {
+    "pack": "sprite",
+    "ruid": {
+     "icon": "2b7cbf9b74b247408b92e85b20b94996"
+    }
+   }
+  },
+  {
+   "id": 138,
+   "name": "돌의 정령",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "rare",
+   "set": "event",
+   "cost": 3,
+   "atk": 1,
+   "hp": 5,
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "turn_end",
+     "op": "buff",
+     "target": "self",
+     "atk": 0,
+     "hp": 2
+    }
+   ],
+   "text": "길막기. 턴 끝: HP +2 (돌돌돌)",
+   "art": {
+    "pack": "npc/9062785.img",
+    "ruid": {
+     "say": "720a1ac36f9f4dac85388866873a5e09",
+     "stand": "2f83e6880da64d348325a94077306de5"
+    }
+   }
+  },
+  {
+   "id": 139,
+   "name": "전학생",
+   "type": "monster",
+   "tribes": [
+    "버섯",
+    "슬라임",
+    "언데드",
+    "골렘"
+   ],
+   "rarity": "rare",
+   "set": "event",
+   "cost": 3,
+   "atk": 3,
+   "hp": 4,
+   "kw": [],
+   "effects": [],
+   "text": "모든 종족으로 취급돼 어느 파티에나 낄 수 있음",
+   "art": {
+    "pack": "npc/1530304.img",
+    "ruid": {
+     "move": "06615c691a39401195dde5972ee4752c",
+     "stand": "1b9a15eb728c425c824fdf43b0423165"
+    }
+   }
+  },
+  {
+   "id": 140,
+   "name": "슈피겔만",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "legendary",
+   "set": "event",
+   "cost": 9,
+   "atk": 4,
+   "hp": 4,
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "park",
+     "value": 3
+    }
+   ],
+   "text": "등장: 몬스터파크 개장! MP 3 이하 무작위 몬스터로 내 전장을 가득 채움",
+   "art": {
+    "pack": "npc/3003146.img",
+    "ruid": {
+     "say": "d204041aee594b5eabac27c50b385d5d",
+     "stand": "0b4f4cd372864dcd8c3bc44471d38530"
+    }
+   }
+  },
+  {
+   "id": 141,
+   "name": "총알택시",
+   "type": "skill",
+   "rarity": "unique",
+   "set": "event",
+   "cost": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "use",
+     "op": "recruit",
+     "value": 2
+    }
+   ],
+   "text": "내 덱에서 무작위 몬스터 둘을 태워 와 바로 소환. 이번 턴 신속",
+   "art": {
+    "pack": "npc/2023000.img",
+    "ruid": {
+     "icon": "6e238932a4ee406790537130e7835550"
+    }
+   }
+  },
+  {
+   "id": 142,
+   "name": "운영자의 벌룬",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "epic",
+   "set": "event",
+   "cost": 4,
+   "atk": 0,
+   "hp": 6,
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "death",
+     "op": "draw",
+     "value": 3
+    }
+   ],
+   "text": "길막기. 드롭: 풍선이 터지며 선물이 쏟아져 카드 3장 뽑기",
+   "art": {
+    "pack": "mob/9010012.img",
+    "ruid": {
+     "attack1": "6161d83e72df4f209e44be3ec0175221",
+     "attack2": "4422d27137e04e9c82588e0118ef00c6",
+     "attack3": "38f2a02f30af4edf92ba2f0987e60c9e",
+     "die1": "343ab035be74466fbc91c17f3032058c",
+     "hit1": "e72e7c1fd99346379df5e66210f7a953",
+     "move": "72bfb5c4ea894b48bf930d5a12ca9a05",
+     "stand": "aa5b0f75205a4026964c92e692123f88"
+    },
+    "motion": {
+     "death": "die1"
+    }
+   }
+  },
+  {
+   "id": 143,
+   "name": "가위바위보 운영자",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "rare",
+   "set": "event",
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "rps",
+     "value": 5,
+     "hurt": 2
+    }
+   ],
+   "text": "등장: 가위바위보! 이기면 상대 캐릭터에 피해 5, 지면 내 캐릭터에 피해 2, 비기면 다시",
+   "art": {
+    "pack": "npc/9000019.img",
+    "ruid": {
+     "stand": "5720eb7a77af41358d922bd2309c46e3"
+    }
+   }
+  },
+  {
+   "id": 144,
+   "name": "예티와 페페",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "unique",
+   "set": "event",
+   "cost": 7,
+   "atk": 5,
+   "hp": 6,
+   "kw": [],
+   "effects": [
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 1,
+     "card": 26
+    },
+    {
+     "on": "death",
+     "op": "summon",
+     "value": 1,
+     "card": 145
+    }
+   ],
+   "text": "드롭: 예티(6/7)와 페페(3/3)로 나뉨",
+   "art": {
+    "pack": "mob/7130102.img",
+    "ruid": {
+     "attack1": "992f9d470255469ca5bbe69d9551f790",
+     "die1": "c1fc107486d346389713281392ab54b5",
+     "hit1": "47e79fb1077a4c5cb3446d4ba6c0a71a",
+     "move": "0c88f44d6e184a9883f1abf230aff189",
+     "stand": "cbf4102c85be4ed98ac4d9a381bcdd5a",
+     "attack1/info/hit": "cc85267156774c61bf114e29906932fa"
+    },
+    "motion": {
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 145,
+   "name": "페페",
+   "type": "monster",
+   "tribes": [],
+   "rarity": "rare",
+   "set": "event",
+   "token": true,
+   "cost": 3,
+   "atk": 3,
+   "hp": 3,
+   "kw": [],
+   "effects": [],
+   "text": "능력 없음",
+   "art": {
+    "pack": "mob/6130102.img",
+    "ruid": {
+     "die1": "facc93ada5074221a4661f20d34c101b",
+     "hit1": "8da86f8abc704a928e613bdce22ec4be",
+     "move": "810a146dc54c4ce9a9fad09112c22655",
+     "stand": "48dbd76df3fe4ba5a3c1d2ae18a6fc49"
+    }
+   }
+  },
+  {
+   "id": 146,
+   "name": "비올레타",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 5,
+   "atk": 3,
+   "hp": 3,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "draw",
+     "value": 1,
+     "per": "kin"
+    }
+   ],
+   "text": "등장: 내 전장의 버섯 수만큼 카드 뽑기 (자신 포함)",
+   "flavor": "버섯왕국의 공주님을 모두가 도와요.",
+   "art": {
+    "pack": "npc/1302001.img",
+    "ruid": {
+     "stand": "b74ec5943cfe4b678ef9731f32bb7591",
+     "move": "771d663f970849159566f7216633ae3b",
+     "mushroom": "16e8ea483c0b45a5bc8bc96c60bdaf4f",
+     "open": "ad2d1e859f1447cebfbba3dd0ee20f3d",
+     "cry": "073827866fb041fb87f6beb5beb7f70b",
+     "letitgo": "c0dd5487c1eb4a7b9cad9d5dd19b54f6"
+    },
+    "motion": {
+     "enter": "mushroom"
+    }
+   }
+  },
+  {
+   "id": 147,
+   "name": "버섯 잡병",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 2,
+   "atk": 2,
+   "hp": 2,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "enter",
+     "op": "draw",
+     "value": 1,
+     "need": "party"
+    }
+   ],
+   "text": "파티: 카드 1장 뽑기",
+   "flavor": "보초를 서다가 소식을 물어 와요.",
+   "art": {
+    "pack": "npc/1300009.img",
+    "ruid": {
+     "stand": "dcd9739827144c5082af243f409f508f"
+    },
+    "motion": {}
+   }
+  },
+  {
+   "id": 148,
+   "name": "머쉬킹",
+   "type": "monster",
+   "rarity": "legendary",
+   "cost": 5,
+   "atk": 3,
+   "hp": 5,
+   "tribes": [
+    "버섯"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "kin_death",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "내 다른 버섯이 쓰러질 때마다 카드 1장 뽑기",
+   "flavor": "버섯왕국은 아직 무너지지 않았다! 콜록.",
+   "art": {
+    "pack": "npc/1300000.img",
+    "ruid": {
+     "stand": "18b0e4c9b71643c4853713d4ba717133",
+     "say": "1706551ef5164ae7a07a757d087861bf",
+     "caugh": "4a15d5d816f94ee1bfd4c1d6bad283c8"
+    },
+    "motion": {
+     "enter": "say",
+     "kin_death": "caugh"
+    }
+   }
+  },
+  {
+   "id": 149,
+   "name": "우드마스크",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 2,
+   "atk": 2,
+   "hp": 3,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "op": "draw",
+     "value": 1,
+     "on": "enter",
+     "need": "party"
+    }
+   ],
+   "text": "파티: 카드 1장 뽑기",
+   "flavor": "스톤마스크와는 재질이 다른 친구예요.",
+   "art": {
+    "pack": "mob/2230110.img",
+    "ruid": {
+     "die1": "5084aadb533640d6b8dce3b146553ba2",
+     "hit1": "1dae7a7626cd4eeab553a96604c5cb5b",
+     "move": "e137e7f458fb4af3941f78aaa32ea145",
+     "stand": "73ce3620378b471a819c734757a0746a"
+    },
+    "motion": {}
+   }
+  },
+  {
+   "id": 150,
+   "name": "고스텀프",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 4,
+   "atk": 2,
+   "hp": 6,
+   "tribes": [
+    "골렘"
+   ],
+   "kw": [
+    "taunt"
+   ],
+   "effects": [
+    {
+     "on": "hurt",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "길막기. 피해를 받고 살아남을 때마다 카드 1장 뽑기",
+   "flavor": "맞을수록 새싹이 돋아요.",
+   "art": {
+    "pack": "mob/1140100.img",
+    "ruid": {
+     "die1": "9cad6e1fa5b04a078d2876e3a0481b40",
+     "hit1": "4b48cdc7601e4786bf415a0162f4ebbb",
+     "move": "2873d98c57e54e1ab7a398a92e7a0b3f",
+     "stand": "52fc9a75b6174bfa96af66c49dbb3369"
+    },
+    "motion": {}
+   }
+  },
+  {
+   "id": 151,
+   "name": "마이너 좀비",
+   "type": "monster",
+   "rarity": "rare",
+   "cost": 3,
+   "atk": 2,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "on": "attack",
+     "op": "draw",
+     "value": 1
+    }
+   ],
+   "text": "공격하고 살아남을 때마다 카드 1장 뽑기",
+   "flavor": "죽어서도 곡괭이질을 멈추지 못해요.",
+   "art": {
+    "pack": "mob/5130108.img",
+    "ruid": {
+     "attack1": "146608164afa41029eec37f4bca39d54",
+     "die1": "9763a6106a3b4e1aba9b59e94206d875",
+     "hit1": "5362c11134bc4bd8a506a3428fde6480",
+     "move": "2cfaec1131fe475f9fa9d02d1e07ae26",
+     "stand": "a2dc6411ae4a40bc8ddbee6cb0d6ac0f"
+    },
+    "motion": {
+     "attack": "attack1"
+    }
+   }
+  },
+  {
+   "id": 152,
+   "name": "파우스트",
+   "type": "monster",
+   "rarity": "unique",
+   "cost": 4,
+   "atk": 5,
+   "hp": 4,
+   "tribes": [
+    "언데드"
+   ],
+   "kw": [],
+   "effects": [
+    {
+     "op": "draw",
+     "value": 2,
+     "on": "enter",
+     "need": "party"
+    },
+    {
+     "op": "destroy",
+     "target": "ally_monster",
+     "on": "enter",
+     "need": "party"
+    }
+   ],
+   "text": "파티: 카드 2장을 뽑고, 내 다른 몬스터 하나를 쓰러뜨림",
+   "flavor": "인형의 실을 끊으면 비밀이 쏟아져요.",
+   "art": {
+    "pack": "mob/5220002.img",
+    "ruid": {
+     "attack1": "95b69d3223ce4a6c86e45a0557e6d392",
+     "die1": "5cd0f6ea2253494ca18d1bfd1cf62192",
+     "hit1": "a7dc481428ae490c95ddd584456259da",
+     "move": "f0b1b3ee713444e2873711317f5de60d",
+     "skill1": "681d4068577d4610945b63da43f48b9f",
+     "stand": "f7be8b50fd7743eb92b1235ab68ab3f0"
+    },
+    "motion": {
+     "enter": "skill1",
+     "attack": "attack1"
+    }
+   }
+  }
+ ]
+}

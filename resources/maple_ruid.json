@@ -1,0 +1,1208 @@
+{
+ "헤이스트": [
+  {
+   "pack": "skill/000.img/skill/0008000",
+   "names": [
+    "쓸만한 헤이스트",
+    "헤이스트"
+   ],
+   "elements": {
+    "affected": "372fdc6781974004bfb08edd5b5f9914",
+    "effect": "410e6a09f8ec471f87bd8d55c34cc48d",
+    "icon": "75596ddd8cf747a6bfc3e0e1b6a93d79",
+    "iconDisabled": "319ebf3d186c41b38b85c8ad9e4261f0",
+    "iconMouseOver": "4c1bd70e9e6e4a98aaee679c66cb1595",
+    "_audio/Use": "64795afda95e4b7dbdbdfe731e7d405a",
+    "affected/0": "8a324c5ab2e74a48aded1ace07522fb7",
+    "affected/1": "bef8f7047a984daebdc7ccb996125899",
+    "affected/2": "6beee6cd58904cdf96d8a0342f29ef31",
+    "affected/3": "ed56e52175574e5d828ae19f5f31f2ab",
+    "affected/4": "571e7fc998cb452798f3c9a07391816f",
+    "affected/5": "63fc9a2aea734e3dbc76019d0b224869",
+    "effect/0": "c1c19e5d657a473591b2e114dd393294",
+    "effect/1": "1c7578e2aea040ad9358ed2501704109",
+    "effect/2": "0158feb8b3544d118a02346b4e58be04",
+    "effect/3": "4b968753b7cb4e5e9bbebed0dff5fe91",
+    "effect/4": "9b0aef5ad6ae479b8d55a084a63082f3",
+    "effect/5": "358cdba67a0f43cfb2818e1b7cd500c5",
+    "effect/6": "1669d959ad18489884ddb45604ec9f36",
+    "effect/7": "eda6b0aafb9949e9bc24a7463b18bfb6",
+    "effect/8": "63042d366fea400f93525d497891cb79"
+   }
+  }
+ ],
+ "힐": [
+  {
+   "pack": "skill/230.img/skill/2301002",
+   "names": [
+    "힐"
+   ],
+   "elements": {
+    "affected": "ab42514ac987474289817c576332f67a",
+    "affected0": "8607b7e6fa57462485787c05aa9533d4",
+    "effect": "93f3cd96f3b1432693e5d2765d396338",
+    "icon": "4f30579266774c469f4b867cecb74f10",
+    "iconDisabled": "e0f0640089d745a58b21dba7b12cb869",
+    "iconMouseOver": "8b935b7d7066493cb462834bbe287c74",
+    "mob": "5cd1f82eb95243978e2f1a561fa18e87",
+    "_audio/Hit": "4b30c20fe39447409fd6a13d5a792669",
+    "_audio/Use": "a1a425ae3c1c49afa068ee212676c5dc",
+    "hit/0": "64397eb5e0a142408d564d1b37aa3d19",
+    "hit/1": "e093e7153c0048908792b27175cb4c64",
+    "specialAffected/0": "c79686d1b19444219e8c7f4d20ff8f56",
+    "specialAffected/1": "32317a7b7048458fbdba695783694cfc"
+   }
+  },
+  {
+   "pack": "skill/800032.img/skill/80003296",
+   "names": [
+    "힐"
+   ],
+   "elements": {
+    "affected": "e81f0ba3f2b545d7895b98b1cf9be879",
+    "effect": "26a8af1751324d2c9f14b1719a28d3c8",
+    "icon": "44b70137422f425eb486eb7cc5a92aec",
+    "iconDisabled": "b6af69be1d044017985d438e72e876a2",
+    "iconMouseOver": "44e0a39d2a684635b8f9faf25b2e17d7",
+    "hit/0": "2ea4ea3b4d4a492e981d3536b14d7da6"
+   }
+  }
+ ],
+ "디스펠": [
+  {
+   "pack": "skill/231.img/skill/2311001",
+   "names": [
+    "디스펠"
+   ],
+   "elements": {
+    "affected": "3c2e93329b594da9ab8fd560388be170",
+    "effect": "3c7195a8aed946128f15f8f638264ae5",
+    "icon": "a9920316314f4644a5c031719ff81d1d",
+    "iconDisabled": "9ac4b0bbdfcd4282888a3d9e579a8e18",
+    "iconMouseOver": "2822bd5ac4c840888572d9847071f44c",
+    "_audio/Use": "b2d0d0fc18c3441ca40a3d784cbfbfec"
+   }
+  }
+ ],
+ "매직 가드": [
+  {
+   "pack": "skill/1200.img/skill/12001001",
+   "names": [
+    "매직 가드"
+   ],
+   "elements": {
+    "effect": "3878fb0f62bf43a48cd9f43332490315",
+    "icon": "4e13bdd422934dfebd884e0eea3a296f",
+    "iconDisabled": "3a12fcc60ed248d6bd09e7466638b1f1",
+    "iconMouseOver": "c9d4808d9a6d472bba1c3a7eee1d0db1",
+    "_audio/Use": "9c7209d4c09e4149959e92314c5a27c0"
+   }
+  },
+  {
+   "pack": "skill/200.img/skill/2001002",
+   "names": [
+    "매직 가드"
+   ],
+   "elements": {
+    "effect": "7969eaa970fc48b18fd29aea56b1f583",
+    "effect0": "95a6cf7f7f0b46aab39a45b166dc446d",
+    "icon": "4c930291470f4d1490a3bbb31dd09e91",
+    "iconDisabled": "191463d6533541a891c6f010e45747e2",
+    "iconMouseOver": "c3bc1cb372fb4281bdcf4c1348279323",
+    "_audio/Use": "54da9a7be69645a0a75fd4e738020a2b"
+   }
+  }
+ ],
+ "콜드 빔": [
+  {
+   "pack": "skill/220.img/skill/2201008",
+   "names": [
+    "콜드 빔"
+   ],
+   "elements": {
+    "effect": "6c91fa0907cd4247b756ec5f3481ff39",
+    "effect0": "9e8c5830536d48fe93822ed3444c6269",
+    "icon": "31c30270de024b4687f79842a2344fc4",
+    "iconDisabled": "f6934401739d4bb495211f8cc9fc771a",
+    "iconMouseOver": "5a8e59ff303d4a1cbc0e5a6fafaee3bf",
+    "_audio/Hit": "768c8b964e154866b2c79dafc1215d17",
+    "_audio/Use": "2e9dbbaf840b41c5a3385e23c6c16b4e",
+    "effect0/11": "602a12ed6194449d9ecec9499f4f2434",
+    "effect0/12": "8fc1df86298541b9bb1723c2105c0469",
+    "effect0/13": "5d40229e89cc41a3bb27022845e231d8",
+    "effect0/14": "6249509816944aff871c21027135c6fa",
+    "effect0/15": "e446776365e24ce2a5b6c41051ec7936",
+    "effect0/16": "42287500d5fe4b588ffe8844d95b1071",
+    "effect0/17": "e3a52b93c25b413faa7a15b731c1348c",
+    "effect0/18": "219a807816fd49469ac13e575b72c7d8",
+    "hit/0": "9bdeae82f43243ac9d0e271113685f2d",
+    "hit/0/5": "3ff68c2d28a54159bc536fa80999fef7"
+   }
+  }
+ ],
+ "홀리 심볼": [
+  {
+   "pack": "skill/231.img/skill/2311003",
+   "names": [
+    "쓸만한 홀리 심볼",
+    "홀리 심볼"
+   ],
+   "elements": {
+    "affected": "254f867ee9f14b958689cf1f6b079fb8",
+    "effect": "c4eae37be8e948a48e4964b426e283c3",
+    "effect0": "33644426ca8b4aee99e5e1000d1c44a2",
+    "icon": "3dbc656ddfc24480939a125ed4758786",
+    "iconDisabled": "3b4a7a0085ff44e69d9b6dfe3ed8e8c2",
+    "iconMouseOver": "9ef1c75a21e0419d970ba52b656a60ad",
+    "_audio/Use": "a3146f52002b422bb0cdb29a49023448",
+    "effect/16": "588c477d849c4dec969837262f335860",
+    "effect/17": "f0f46d6cbd26465eb7e71fe06f58635e",
+    "effect/18": "273409adaffd4071b1e8216c510ac2c1"
+   }
+  }
+ ],
+ "암살": [
+  {
+   "pack": "skill/40000.img/skill/400004114",
+   "names": [
+    "암살",
+    "암살 강화"
+   ],
+   "elements": {
+    "effect": "15332c6f8dc94dc5a16206cc2bc4fd1e",
+    "icon": "54b26ae2367541ff8c6a209bbbc14d67",
+    "iconDisabled": "41e3b55344b44b83b588bff1eda67e12",
+    "iconMouseOver": "dbaa15855ce9477faaf83b7ffa0f6ee2",
+    "_audio/Hit": "5b472e4debd945f3800189d1e02de2a7",
+    "_audio/Use": "3b830452de5b40beb51fe7a8d4b4825a",
+    "hit/0": "feead72eccff47e398da17f5c11f4cc9",
+    "number/icon0": "da06512da5e14ba7be67e54109df0efa",
+    "number/icon1": "1d86d436d2684839b8e2cafa3285eb93",
+    "number/icon2": "b06d381e760c4459a9f0ab9016d5b138",
+    "number/icon3": "3d8c4dab4c624bcd8d4f3df7d8ba043b",
+    "number/icon4": "b60e024199544506a5b614880561def1",
+    "number/icon5": "f94798846e024f58a8a7d4c4eea4d45c",
+    "hit/0/5": "54ab48827a3d4d0f82f64a06080fc281",
+    "hit/0/6": "020bd191dbce43649f673f36e67027bf",
+    "hit/0/7": "a9ec727e26b44631b8d6959c59f07d15",
+    "state/0/appear": "86d2f0b5c7644c479ca29696b50813a0",
+    "state/0/loop": "19c0a7e7ad7d4475821d78174efcdb7a",
+    "state/1/appear": "3206cee5f866454d9885c86f7d85dccf",
+    "state/1/loop": "24a3558431414422b72316bbd67edd1b",
+    "state/2/appear": "32986855a12f40f0a4b18ab8ecff727c",
+    "state/2/loop": "445d8793c3524b318b09245171df1831",
+    "state/3/appear": "556ff44c9d5c4970a5568db01e51e0c5",
+    "state/3/loop": "497197472c57422ab7eb62b9ae179a19",
+    "state/4/appear": "048da9ebef5f4e4e9dbc97fd5d67874c",
+    "state/4/loop": "5e52a6c8062d4da5834ee9542a1f010d"
+   }
+  },
+  {
+   "pack": "skill/422.img/skill/4221016",
+   "names": [
+    "암살"
+   ],
+   "elements": {
+    "effect": "ceba149628214e589b67b563a776544f",
+    "effect2": "24b3e1cedcba41e7a6bd2d19ffc87b73",
+    "icon": "49603ec663a64f0fa8d3d9ae0b04e753",
+    "iconDisabled": "b40a7ade040f4442bf6d0c1210179c60",
+    "iconMouseOver": "71f3eadf1fea49e291c78150b4b612a7",
+    "_audio/Hit": "d02ad2c1950846cc865dc2d041036564",
+    "_audio/Use": "f56f8b7a7679423ca9e5481febd1e669",
+    "effect/10": "a8afbf67657c4010bf81a2b5fed4ac77",
+    "effect/7": "4f3a276e8f504362be94752495011619",
+    "effect/8": "0116ccf4c7e34ceb905ed3931428e80c",
+    "effect/9": "7c7600fdf17c4254b496674f4257889b",
+    "hit/0": "be55f2b4175c4d83a40d9d09a1520f2d",
+    "hit2/0": "a8261d476cc842a69ffe4df2f72a8c77",
+    "hit/0/5": "05a0eac44ef74d71a091b2c58528bc0a",
+    "hit/0/6": "fb025aa048be460698fd76372ad025f5",
+    "hit/0/7": "79fb2c51e9434253931c13e35cebe35c",
+    "state/0/appear": "dcb1f46fc374465bbe07465c2f0486ce",
+    "state/0/loop": "9edd134c05ce406399499f244285a3dd",
+    "state/1/appear": "b6a58429e1d545fe8dcb6b5cf71180af",
+    "state/1/loop": "bb4919aaeb3e4558a101456de9217b0a",
+    "state/2/appear": "80ee293a15e941bfad47448dbafd7db0",
+    "state/2/loop": "fe9d6c28caea44f9a3e0eeccef6a3533",
+    "state/3/appear": "ace08a0da1184a018b9e678d4e07d925",
+    "state/3/loop": "1e846732b7de427dba3910ed473c8956",
+    "state/4/appear": "b4ccc90f3e004907b52de81447c45144",
+    "state/4/loop": "5cd2e1eb2670469f9db011f1260aa805"
+   }
+  }
+ ],
+ "썬더 볼트": [
+  {
+   "pack": "skill/800033.img/skill/80003321",
+   "names": [
+    "썬더 볼트"
+   ],
+   "elements": {
+    "effect": "7b1fbc817b9a478e9f5c384dfc1a7176",
+    "icon": "5360e76224b14134b8bd00ede1d34e63",
+    "iconDisabled": "4a005710de584337a976259b59fc9e76",
+    "iconMouseOver": "a4bf26817eae48a4b3484414538ed6d8",
+    "hit/0": "bb8d0c3c8b9940dfa5e4678bc642fa8d"
+   }
+  },
+  {
+   "pack": "skill/220.img/skill/2201005",
+   "names": [
+    "썬더 볼트 강화",
+    "썬더 볼트"
+   ],
+   "elements": {
+    "effect": "df732e3d54da4d9bb5b97ca0f938b56f",
+    "icon": "aaf8b238c8b14370b008eed503bec731",
+    "iconDisabled": "899b0b5adbc84418986ab9dfd75870ab",
+    "iconMouseOver": "78bd7a6ef60a41ab96b03c29d2bb9135",
+    "_audio/Hit": "e8e38d3aaf5e4d5c9f9d735e92679835",
+    "_audio/Use": "2a0ed76e4fd344368bad3691347a6006",
+    "effect/12": "06054ced3aa44668b4f0b7cc5f8288f5",
+    "effect/13": "4bad738c09294acbbfdd85f41ca16df1",
+    "hit/0": "33fc60d9910448a2b36035277b28c354",
+    "hit/1": "40042f32e1614a5ead6953c66aafd8be",
+    "hit/0/10": "a044ae728f0b4213a1a3061af71e9918",
+    "hit/0/11": "abf73f72b59a4026b7c26a8925eb09b6"
+   }
+  }
+ ],
+ "파워 스트라이크": [
+  {
+   "pack": "skill/800033.img/skill/80003316",
+   "names": [
+    "파워 스트라이크"
+   ],
+   "elements": {
+    "effect": "522793cef4ff4b79bdf73b9eda9386f8",
+    "icon": "5c61ff8df1544c05a200e598ea9164ce",
+    "iconDisabled": "e30e7b689d6f4d35af421cf733db77c1",
+    "iconMouseOver": "0885ec3daf994e1596f47e24dfc97cf6",
+    "hit/0": "dad03b3a528348bf98295b01edd621a4",
+    "afterimage/swordTL/stabO1/1": "4e050b0cdec3479bb3ea4130b6f5e8a4",
+    "afterimage/swordTL/stabO2/1": "e59f666887f14d498fed28682990f192",
+    "afterimage/swordTL/stabOF/2": "d0515d7c8aef446d98e553a7f7c02696",
+    "afterimage/swordTS/stabO1/1": "0a677798d89042e0bd09db3a225cc0bc",
+    "afterimage/swordTS/stabO2/1": "e4ff435cd6ad454cb48f9e6e70c0101f",
+    "afterimage/swordTS/stabOF/2": "84edb5f7381c47fcb18dccd7c0a12c81",
+    "afterimage/swordTL/swingT1/2/0": "98d2124f4c2740758a7ed92fb5aa3af1",
+    "afterimage/swordTL/swingT2/2/0": "447033cc51594e20a25d15bfe2995d2e",
+    "afterimage/swordTL/swingT3/2/0": "64e8406faa78478dbaccde3db7f074d1",
+    "afterimage/swordTL/swingTF/3/0": "e46fe5e970f84e3f8f75ea914b2e3bf7",
+    "afterimage/swordTS/swingT1/2/0": "32aff8b26faa43ec9fb143f97a52ad73",
+    "afterimage/swordTS/swingT2/2/0": "a654159d8f14498594a46a167cd7b160",
+    "afterimage/swordTS/swingT3/2/0": "c0ca367e66394c1fa367b4f552a79d45",
+    "afterimage/swordTS/swingTF/3/0": "33d809d557f441f5abad0b57a89b5ff8"
+   }
+  }
+ ],
+ "다크 사이트": [
+  {
+   "pack": "skill/424.img/skill/4241005",
+   "names": [
+    "다크 사이트"
+   ],
+   "elements": {
+    "icon": "ae6ed4be8e0e4c5c9eb19326bb0f8fce",
+    "iconDisabled": "28ef6c43583a4fd7b3f214ea15a0ac0e",
+    "iconMouseOver": "e13224c7b36a43c7a99594ddbf0bf436"
+   }
+  },
+  {
+   "pack": "skill/1400.img/skill/14001003",
+   "names": [
+    "다크 사이트",
+    "숨기"
+   ],
+   "elements": {
+    "effect": "abdf05be0b3e4146a6271c4ee1f3b1b1",
+    "icon": "0946f69d84464df29b24b94c744c868d",
+    "iconDisabled": "5e02da75b093445b8c4d1b00eb482d6a",
+    "iconMouseOver": "59c465b9fa4245d68cb8f19976789a69",
+    "_audio/Use": "be18b6cf4ef54178b6bd2bde33bddd27",
+    "effect/4": "a6c02fbd3f6d487c8d558dcecea5eb33",
+    "effect/5": "18bbbb3ff1b74484bcf5b7221c01d53b",
+    "effect/6": "1ac6f5dbeb4a4e69a467e978e5d8b04c",
+    "effect/7": "59d0dae01d634417aefcd21c78979ef7",
+    "effect/8": "6e15015bf4ea4134b337b56dcaf74f03"
+   }
+  }
+ ],
+ "제네시스": [
+  {
+   "pack": "skill/232.img/skill/2321008",
+   "names": [
+    "제네시스",
+    "제네시스/트라이엄프 페더 강화"
+   ],
+   "elements": {
+    "effect": "f0035d3b88da4c9a91689b9db9c6bf7a",
+    "effect0": "1c434f7cecf94e1cb16b68ee0079b01d",
+    "icon": "054c16d663704a87baa9520bf88a0e24",
+    "iconDisabled": "8a570ee30d534a7cb93d3cc80afc9a72",
+    "iconMouseOver": "187b564cb8dc429f9c35bffeeca875c5",
+    "_audio/Hit": "039d09d0013640b182a7588ac2d34553",
+    "_audio/Use": "d07011d88da0400e8018379396e564b9",
+    "hit/0": "74f5001587c040248e09707c62f92625",
+    "tile/0": "befa4d153d36410ba30ba5ec09c88611",
+    "tile/1": "236a5855f26a4cbeb405a2e6446bef4e",
+    "tile/2": "9bceda8956f74866b6fd65655c85f8d0",
+    "tile/3": "623d68d21e784ac9949fd7941ab53f67",
+    "tile/4": "3b377b037832404e9f2246b7f4bfa283",
+    "tile/5": "ef28fe5cc5de4cc7b79c6e358cef614c"
+   }
+  }
+ ],
+ "달팽이": [
+  {
+   "pack": "mob/0100100.img",
+   "names": [
+    "달팽이",
+    "던전의 달팽이",
+    "???",
+    "추억의 달팽이"
+   ],
+   "elements": {
+    "attack1": "a8a1c54cb27f489da57db7cc7ba5db04",
+    "attack2": "7da643c98ff5449ba5a5853a3d463fa5",
+    "die1": "a25ed762135448ccb2307604f3179565",
+    "hit1": "a3feafdb656943baa3f8897a7042b21f",
+    "jump": "b75e5ba0c037463ca3464434bad329be",
+    "move": "663faffc64194c08b9371439b1948eb8",
+    "skill1": "b352794cef1d4e8c8c65cebaccce14ef",
+    "skill2": "cf9c05d375e24f3abe3e2a679abae2cf",
+    "stand": "2db94405cf0445f5be2b60a02c21dda5",
+    "_audio/Damage": "0f213b255ab34a0e8ed258c89f3b62fe",
+    "_audio/Die": "30e5a789e9204111924cafc1bc1ce33f"
+   }
+  }
+ ],
+ "파란 달팽이": [
+  {
+   "pack": "mob/0100101.img",
+   "names": [
+    "파란 달팽이",
+    "???"
+   ],
+   "elements": {
+    "attack1": "781d08d159de4a4fb4d4d4435d2af300",
+    "attack2": "80435a8b3e00417c9d6d876df911785a",
+    "die1": "af2e35a7899d4cc18e4f4aec7f8e9f06",
+    "hit1": "938c814d2142406c8a6480ee2b025ac3",
+    "jump": "967d41a717c4490d9f8717dacd5aca3a",
+    "move": "ca6e5b65e1d643838ba920fbbeb32d8f",
+    "skill1": "ccbed1d932d640e2b088d60e74ebb1a9",
+    "skill2": "504db77e0c6546cf8127ec32d57aa413",
+    "stand": "0c69164656d24f64bd1a1f6ee4019dff",
+    "_audio/Damage": "892c25924e3f49f4a42dcb9a39525800",
+    "_audio/Die": "e704d4ea59f4457ca1833423aef36340"
+   }
+  }
+ ],
+ "스포아": [
+  {
+   "pack": "mob/0120100.img",
+   "names": [
+    "스포아",
+    "추억의 스포아"
+   ],
+   "elements": {
+    "die1": "301b5cb17c3b46e68f3e420a603be564",
+    "hit1": "1f539560199e40bb8bb2dbfe3a26cb89",
+    "move": "4a0350be4a734dffac3f0f14d20caaf6",
+    "stand": "f84d50d06d1c45308d8497e8bf226308",
+    "_audio/Damage": "30401595b3734c6e9d00ddd299d2a459",
+    "_audio/Die": "8fb5827f7c0b48c29d9dace900d7fe75"
+   }
+  }
+ ],
+ "슬라임": [
+  {
+   "pack": "mob/0210100.img",
+   "names": [
+    "슬라임",
+    "사고뭉치 슬라임",
+    "추억의 슬라임",
+    "시스템 몬스터N3"
+   ],
+   "elements": {
+    "die1": "31ecb6c7cbc24599881f00cb01599f09",
+    "fly": "91561f3bd4294f9080f35753cb40ca1b",
+    "hit1": "61c27025a8f14c478f30ede1b49758bc",
+    "jump": "8b89d86b1a9c4c4288650614c6f30e67",
+    "move": "dc932872543f4a02bf41e977ab79e5ad",
+    "stand": "50faf654ee5d479cb2958edce9feaef0",
+    "_audio/Damage": "4623a7a5a7de4e09891c3f0a70f6fb39",
+    "_audio/Die": "79c80c07bf104fedada12695846b09c4"
+   }
+  },
+  {
+   "pack": "mob/9500637.img",
+   "names": [
+    "슬라임"
+   ],
+   "elements": {
+    "attack1": "22e987fe7042429091215d2fa6536029",
+    "hit1": "8a12826af78b43f3ad33a54d57acf307",
+    "stand": "0526104ab3554670a67ae7e32578701e",
+    "_audio/Attack1": "858c93585be54f48b5112fe7d1583f7b",
+    "_audio/CharDam1": "e7d2100caf054a9bb240b570e336c64f",
+    "attack1/info/hit/0": "14e8c3481d9742818d4a997fdb9941b2",
+    "attack1/info/hit/1": "d0f52a9484db4f2ba1723e6fc761dac8",
+    "attack1/info/hit/2": "c343ac06b7f1495dba52d77fe3e80f0f",
+    "attack1/info/hit/3": "181a3b8cf95d46728d5ab9de8f3993b8",
+    "attack1/info/hit/4": "0b8e21f2eb9e4eafbafd75c1051c17f1",
+    "attack1/info/hit/5": "31c1e9f3a604403dbe5e3bc409e0e2b2"
+   }
+  },
+  {
+   "pack": "mob/9300422.img",
+   "names": [
+    "슬라임",
+    "고대 슬라임"
+   ],
+   "elements": {
+    "die1": "87bdea59bedb4da6af43783dbf4d4141",
+    "hit1": "613121d7d327453b8e327b9944b7ba8c",
+    "move": "00e4d822d8f84539b5737d3853a0985c",
+    "stand": "8694d91526334f22b26d0ed3be75a6c1",
+    "_audio/Damage": "620db8ccc4024c298dfc0a4acdb2dae9",
+    "_audio/Die": "6632a9daa4e14fd49fbcbdcf7d01c500"
+   }
+  }
+ ],
+ "주황버섯": [
+  {
+   "pack": "mob/9010026.img",
+   "names": [
+    "주황버섯",
+    "추억의 주황버섯",
+    "???"
+   ],
+   "elements": {
+    "die1": "baab17c233c04a9db3402b93222c935e",
+    "hit1": "bd3cb0d317f84314a4a5f0ccb33938a8",
+    "jump": "8e5a80b154a14ac989f97a692a96337b",
+    "move": "84a6332ed4994e41befad968d38d4255",
+    "stand": "93581503c27b499786db53e26b1645cb",
+    "_audio/Damage": "0f0273a7f31d497c8625054f14acdf64",
+    "_audio/Die": "d18f9a805846411db3b6fbcea0afc3ff"
+   }
+  },
+  {
+   "pack": "mob/1210102.img",
+   "names": [
+    "주황버섯"
+   ],
+   "elements": {
+    "die1": "dddbe2f162184ec89add7440da56eb75",
+    "hit1": "5ebbdaf503964f3e87de155d16650805",
+    "jump": "6df12df0c9ce4caea61385606a4d40d3",
+    "move": "8257566e41aa4234929e81c6c2dab2e4",
+    "stand": "a95cfed2c8fe4d2cb64cbb62db051f92",
+    "_audio/Damage": "6eb2ef8a783c4393bd7ee6a2c199bda7",
+    "_audio/Die": "c49646f7299e4c6e81e953c96e20b294"
+   }
+  },
+  {
+   "pack": "mob/6130101.img",
+   "names": [
+    "머쉬맘",
+    "주황버섯",
+    "돌아온 머쉬맘"
+   ],
+   "elements": {
+    "attack1": "90c5456e2a8a45478df02500797a9afd",
+    "die1": "ec90f0b64a814c4980de89f496d360ec",
+    "hit1": "90fee9416184420a9796a679751d1ec5",
+    "jump": "5ecbcc4002a5491aafd7e1d3191c6ddc",
+    "move": "c745828d831b42739b9a58c07f334864",
+    "skill1": "b9345875a8134c7c9a1b6aed8551d808",
+    "stand": "86015373d23b4b05bb8fcc6086354652",
+    "_audio/Attack1": "f135fc39ffe94be18ef9c0f82d3669c5",
+    "_audio/CharDam1": "7c8e5f1ef0b549c59aec820909458d4f",
+    "_audio/Damage": "c611ae50c5d84814a6d2ccfad8a472c5",
+    "_audio/Die": "d48ec1cc57a247028f390041fc89c97f",
+    "_audio/Skill1": "5da7bb48092947f395e9f76f601323ca",
+    "attack1/info/effect": "05113e9dc86448cb8581731824106d75",
+    "attack1/info/effect/0": "fa423e28fa4946a1b72d461157c56200",
+    "attack1/info/effect/1": "931d1be2aa2a41eebddb025434b69935",
+    "attack1/info/effect/10": "171c4397e35f4bb2aa69ec9312dd56aa",
+    "attack1/info/effect/11": "0fc37fb9262844759e56163b663da00d",
+    "attack1/info/effect/12": "d6155cd015184b5a9dbcd714c2df9298",
+    "attack1/info/effect/13": "f0d6f9d4f0f84ae8b85e4c3646fd8fe0",
+    "attack1/info/effect/2": "199fdb24f4df4d46932fda33bea30436",
+    "attack1/info/effect/3": "0bbc7da2ff25463d82d4563dec1b18bd",
+    "attack1/info/effect/4": "d2acb0f0d57040afb062cc6859d6e40f",
+    "attack1/info/effect/5": "0802348cb2a748c5b97406a4a3b2886d",
+    "attack1/info/effect/6": "f2ecdb6559514ad7811739cb1cf90444",
+    "attack1/info/effect/8": "2c6e34c6955e497ab2324a5583fe05d9",
+    "attack1/info/effect/9": "d56b1581a7934290bb781f4819ffc810"
+   }
+  }
+ ],
+ "리본돼지": [
+  {
+   "pack": "mob/1210101.img",
+   "names": [
+    "리본 돼지",
+    "리본돼지",
+    "추억의 리본돼지"
+   ],
+   "elements": {
+    "die1": "77f8f34df8cc4ba6ae188fd2f1b28bc4",
+    "hit1": "ee7bf6fc53fc48df82db872d8827310a",
+    "jump": "a09f56642db6409b8a41bb97106425db",
+    "move": "efd4d44e0da7496bac4c350def33a108",
+    "stand": "6a699b8c31b94474bb795c7394c3af3b",
+    "_audio/Damage": "b5bc1177f5a44e868195ff2f38287e97",
+    "_audio/Die": "79bfbaa52940459fa25d4329389fd895"
+   }
+  }
+ ],
+ "뿔버섯": [
+  {
+   "pack": "mob/2110200.img",
+   "names": [
+    "뿔버섯",
+    "추억의 뿔버섯",
+    "던전의 뿔버섯"
+   ],
+   "elements": {
+    "die1": "0864ecd7c28144939c2ecd6abb33893b",
+    "hit1": "5007e0c04c374f2d9731c084f5a7f56e",
+    "move": "d3c737e55d0d4405854ebf5be139ea02",
+    "stand": "574596d79f004965a293d2551343633f",
+    "_audio/Damage": "876c6bd9ed0a4606a184ff1c9ade7049",
+    "_audio/Die": "de99395544a84b3095e60e7e020c05d3"
+   }
+  }
+ ],
+ "스텀프": [
+  {
+   "pack": "mob/0130100.img",
+   "names": [
+    "스텀프"
+   ],
+   "elements": {
+    "die1": "61a099877bda46309d038afe28acf9f0",
+    "hit1": "755abcabb6504879ad91a62797756950",
+    "move": "d5de0c972d044d3cad5d0ecb7d8c96e7",
+    "stand": "cf2a470436cd4b2aa265648e15198c45",
+    "_audio/Damage": "b5430bb5b1da4095a3033a408bdbffe3",
+    "_audio/Die": "5a1056a232dd422d933f7e9714c24de5"
+   }
+  }
+ ],
+ "초록버섯": [
+  {
+   "pack": "mob/1110100.img",
+   "names": [
+    "초록버섯",
+    "AGAIN2002",
+    "홍차왕자님",
+    "삐삐",
+    "또 다른 아델",
+    "최고존엄",
+    "미남이",
+    "IlIlIlIlIlIl",
+    "핑크펑크",
+    "lo저승사자ve",
+    "당근당근",
+    "폭풍의전학생",
+    "불꽃남자",
+    "zl존해골맨",
+    "죽창전사",
+    "버터",
+    "블랙빈 추종자",
+    "어이가있네",
+    "궁디팡팡",
+    "한방만",
+    "이슬이",
+    "추억의 초록버섯",
+    "rlaxowns87",
+    "중대장찡",
+    "퐈이아",
+    "던전의 초록버섯",
+    "팡팡",
+    "짱피",
+    "어부",
+    "캠핑매니아"
+   ],
+   "elements": {
+    "attack1": "f93037dbe8374913a7b84e72a5508d5d",
+    "die1": "d8dd7a162fd1415cb55efdd3edba2a7c",
+    "hit1": "505caf7bc60141fe920147c7a84de72e",
+    "move": "2348b2e6cd5e4b72bd2add699cd9b6a2",
+    "stand": "d19573d7348643e19146f82ca34c1fa3",
+    "_audio/Attack1": "70cbe9c5803b4b029d97fb9fd3162f8c",
+    "_audio/Damage": "0909185a3a4245e184e9f33d6fd4d718",
+    "_audio/Die": "9d6373709f0e413aa563464c7be583e5"
+   }
+  }
+ ],
+ "옥토퍼스": [
+  {
+   "pack": "mob/1120100.img",
+   "names": [
+    "옥토퍼스"
+   ],
+   "elements": {
+    "die1": "a88d9b3d60f941e4890dc89a6ccaa8ee",
+    "hit1": "c3cf643b618346c7bfa6574187b396f9",
+    "move": "3e5f23a5c00541c698fe3836b1ea244d",
+    "stand": "d8f014043ce8418f96700c2b6c9ebf6c",
+    "_audio/Damage": "590b667674334ad1aa86eb17e509fbdd",
+    "_audio/Die": "5deff8b7062042b0a0f87da58c43fba5"
+   }
+  }
+ ],
+ "스톤골렘": [
+  {
+   "pack": "mob/5130101.img",
+   "names": [
+    "스톤골렘"
+   ],
+   "elements": {
+    "die1": "871de25edc28418c8fbfef5ea416f2d4",
+    "hit1": "9c7b36710c8542ac8aa2e93a43bee8fb",
+    "move": "736ecda03d4444dea5f9089c02c54eb2",
+    "skill1": "28e55e44b6e34646b37f2fafef14a093",
+    "stand": "23761b84fca14bbfa671436791e4e0bb",
+    "_audio/Damage": "10038a014c684fe88bc8550a8b60ecf8"
+   }
+  }
+ ],
+ "주니어 발록": [
+  {
+   "pack": "mob/9303010.img",
+   "names": [
+    "주니어 발록"
+   ],
+   "elements": {
+    "attack1": "9192d81b6999484583c32eca91019ee1",
+    "attack2": "a44f36b9b6664ec4af0a30e1460a4949",
+    "attack3": "59ea99e471964126b16f52a24237195e",
+    "die1": "4f1effd719f74189a862d6782044ed08",
+    "hit1": "b44e7a84470a40bf9ea6cb01a0b402fa",
+    "move": "9d69405541014ab6be12d6ae9d1f3ae9",
+    "skill1": "ee60d2682c86490c92e215d2b9ad46ef",
+    "stand": "a572cb54ec3b4ab2ba90739e3e309ced",
+    "_audio/Attack1": "d199a2cf30be4192bb375f79bc281795",
+    "_audio/Attack2": "ffafc459af4845519b539dec90edbbc3",
+    "_audio/Attack3": "e00df54f031d43079d14dc9beede4259",
+    "_audio/CharDam3": "30d713aaab2946abacad51188bf12d48",
+    "_audio/Damage": "5b2f02736a204301a8761758ba22be7e",
+    "_audio/Die": "4e9aa7e59ed348ddb9fa863e420628b1",
+    "attack1/info/effect": "88ef5daab5684caf91c6560e5b6fff67",
+    "attack1/info/hit": "e2d56f008b3a400eadb31a3c5b22ef8e",
+    "attack2/info/ball": "ba36ed5e2a7e45cabd9749e03770be2c",
+    "attack2/info/effect": "fd1c91f901bc41bd87347fee0c768248",
+    "attack2/info/hit": "61386f8bbefd40d28b9df15bd06f58cb",
+    "attack3/info/effect": "f7d2da6bbac34a368cc69a62a9f73b1f",
+    "attack3/info/hit": "802d4d6529844057aadd82253456d8ca"
+   }
+  },
+  {
+   "pack": "mob/8130100.img",
+   "names": [
+    "주니어 발록"
+   ],
+   "elements": {
+    "attack1": "45a54fc4b202417bab825bf820698d7e",
+    "attack2": "94ccc3fa961d46ef8f839841493765ad",
+    "attack3": "670661a1a9e8434eb6888cceb6d617c9",
+    "die1": "6489dfbcae58487fb64d9978065b282c",
+    "hit1": "47ef73f20aa245f9ad2cc12c8f4c11da",
+    "move": "4f60f3e6658d439aa7aa35f23a155d9d",
+    "stand": "4b3ad414c1184c02b5eb459b29ee8ece",
+    "_audio/Attack1": "21ac666399fd4adf8a1bfc197c2a20bd",
+    "_audio/Attack2": "5d70c04f900a4a4ba95ca1ecad8f5767",
+    "_audio/Attack3": "dbc755c0609e45f39f6b76a5ed119921",
+    "_audio/CharDam3": "464157c2cc2346ecb161e9e874aed48b",
+    "_audio/Damage": "ebdc6045118f43b78f4d607cebaa58bc",
+    "_audio/Die": "5426f991bb464ae9af69332eeab59a71",
+    "attack1/info/effect": "7607f6c025124ae8a717e1c59dff00c3",
+    "attack1/info/hit": "f02babaa89c7423f8b236e0193b34df0",
+    "attack2/info/ball": "788a0d0288514c17af0c3e35ad6834fa",
+    "attack2/info/effect": "a7b1ea28d99a4f4e91691fed6e3a63a9",
+    "attack2/info/hit": "7a049161810249209cf0c284bbcf50d7",
+    "attack3/info/effect": "5638984319fd476ca3d89e2aaca7f32a",
+    "attack3/info/hit": "e728847c3e974093a7a1837bb0871335"
+   }
+  },
+  {
+   "pack": "mob/9300436.img",
+   "names": [
+    "주니어 발록"
+   ],
+   "elements": {
+    "attack1": "a1c3ccf2d2eb4affb6143db5ddcf8989",
+    "attack2": "1ba43fcadc2244539a469d3db5477a34",
+    "attack3": "9a0ec210253b44f39e4ce309c8cd8dfa",
+    "die1": "5928754122934dbfa64fe6ad39d95c60",
+    "hit1": "0abe5777e9084c07af4f8919a38508f1",
+    "move": "a0c87da041bd49a3b548f9db4b55d746",
+    "stand": "041a0b28ffcb4739bbb3f2aefddc9c79",
+    "attack1/info/ball": "2ce0da5808b44be58000bd2ddba4cdfa",
+    "attack1/info/effect": "2543add282dc438ca4f3b43687a9ebc3",
+    "attack1/info/hit": "32262538be184c00ba1feda5b8715f02",
+    "attack2/info/effect": "bf85d98f24174d729c496d94a4c7cfd3",
+    "attack2/info/hit": "40c4f910a1194b70ad4db5256dc4323c",
+    "attack3/info/hit": "e0f8588bbf8447a18bf0d51829323e5b"
+   }
+  },
+  {
+   "pack": "mob/9833482.img",
+   "names": [
+    "주니어 발록"
+   ],
+   "elements": {
+    "attack1": "64a925eb9a5c4b6d9c5c8ab483b0d4bf",
+    "attack2": "dbc355eac8a347d6b3c6205b6bdfe555",
+    "attack3": "4bc70c10c8ab4c6599f4701a4abfed75",
+    "die1": "683b19cb9891431a83cce3cc60832e7a",
+    "hit1": "34465bd144e147769f789a78393fa45b",
+    "move": "3b7d924a10d24d3e839dbd0407fed39c",
+    "stand": "59ae2a229b3344d6835be00269c1b99b",
+    "_audio/Attack1": "083d89f0efd942d4aa54b661a781e679",
+    "_audio/Attack2": "f495244144904b519f3975d5ecb3fe6c",
+    "_audio/Attack3": "581cd0d32b0d4249b35d503d7ea66a9e",
+    "_audio/CharDam3": "bd8342a067504571938039687b301f93",
+    "_audio/Damage": "b62324c0c6784df395e03932773c9a0e",
+    "_audio/Die": "78ad0f03a1934cb2b55df946ed362c9c",
+    "attack1/info/effect/0": "3878d3c4d13a49919b535facf4619848",
+    "attack1/info/effect/1": "d599985a895940799d9a636708d77e98",
+    "attack1/info/effect/2": "077e2a5372494aee80e6b68095923afb",
+    "attack1/info/effect/3": "c122876facee4b889071f78f919f7c3a",
+    "attack1/info/effect/4": "6a8415b4445d432a878a437c1f94e252",
+    "attack1/info/effect/5": "c337d55b34a2465d81c1bfc2c3f90c5c",
+    "attack1/info/effect/6": "e0f87640b68a42e097a95decc204cf58",
+    "attack1/info/effect/7": "427cbe36ece24628a782c815ce8fb15f",
+    "attack1/info/hit/0": "4635c7b0c878415eab193f390c8a0840",
+    "attack1/info/hit/1": "f1c1759a80a041828e869547fcc33256",
+    "attack1/info/hit/2": "261a844f9e954ed987222e7a86515412",
+    "attack1/info/hit/3": "f6496897ccbb463fb99b04726826f40b",
+    "attack1/info/hit/4": "1298af3a847e4653b3d81de031a84a5e",
+    "attack1/info/hit/5": "0ed876e6791e45f4ad34e46fd02af12d",
+    "attack1/info/hit/6": "346c600f3640467992f47eb076ad6f72",
+    "attack2/info/ball/0": "dbf5a7e81e484f58857519012af14233",
+    "attack2/info/ball/1": "510f6b341f0540f3bada79d492267d55",
+    "attack2/info/ball/2": "9c454a42fe4e46acad9d96c2d6c9950f",
+    "attack2/info/effect/0": "72a60fbdf6464895baaaa8982ae89570",
+    "attack2/info/effect/1": "5fe060617d934451b4998705ced9923d",
+    "attack2/info/effect/2": "b54c2fe6899f43d280ef921885d0b861",
+    "attack2/info/effect/3": "e0dca6e8b2384ce3bbe81e5ec1fd0036",
+    "attack2/info/effect/4": "ea71d90b9d304d84b4c46457f970dc8f",
+    "attack2/info/effect/5": "bedc9100cad241238179ff91172a5635",
+    "attack2/info/effect/6": "5e577a5302974c188082f7b20bceb174",
+    "attack2/info/hit/0": "7e7b8720963f45cc8c70b3ac469c6acb",
+    "attack2/info/hit/1": "ae1843a10e844fd5989b41768346265b",
+    "attack2/info/hit/2": "fd4118dc2a2e44b68982a7c76a90b6fb",
+    "attack2/info/hit/3": "485bc71d3ae74857a5915eec1aecbb89",
+    "attack3/info/effect/0": "31d5abf1556a4937bf259fb67887ba8b",
+    "attack3/info/effect/1": "4fb3dbc0aa0546a79d6c428b602edc72",
+    "attack3/info/effect/2": "feaaeaf5201244aeb1e7197e01ea8fde",
+    "attack3/info/effect/3": "33c46dc6394a4961b8103fda70529233",
+    "attack3/info/hit/0": "66dca1eb50ba4ab5bafc9e3c0b59e401",
+    "attack3/info/hit/1": "d53207b30fbd4367bcd2178d6c5b6fba",
+    "attack3/info/hit/2": "f9fa9e74b34a4b04bd3471f690469d6e",
+    "attack3/info/hit/3": "98e03006ceca40b483550668217f2d87",
+    "attack3/info/hit/4": "8ca8d339c2ec4f74bcb26c47ea158ace"
+   }
+  }
+ ],
+ "플레임 오브": [
+  {
+   "pack": "skill/210.img/skill/2101004",
+   "names": [
+    "플레임 오브",
+    "플레임 오브 강화"
+   ],
+   "elements": {
+    "ball": "520a54db1a1f4c5a9ea65e93784763d1",
+    "effect": "d151372e94b14187a75456547d5618dc",
+    "icon": "4e32882185754890b107de2393ddcb13",
+    "iconDisabled": "5cd27d52b0ab4a6b93c8160eb719852e",
+    "iconMouseOver": "8be8f3f918c546a1ae3ce9fb51405b4f",
+    "_audio/Hit": "7e62c74fe418413cb5b85d191fcc1f53",
+    "_audio/Use": "a70995b9142d41b5aa76586053bc49be",
+    "effect/10": "fad5d21ee1804137845db2a335750955",
+    "effect/11": "b22fb4a0b3014b928a5f717ba585b7b2",
+    "effect/12": "965570e3ecc14fb789461e70d7a2fc0b",
+    "effect/13": "1fa06eb012b341ccbb77e15906cbc1d5",
+    "effect/9": "44dc0bd431a04a3794b7f93e52eda5f4",
+    "hit/0": "bd4b045ba925490d820b2e589e025c59",
+    "hit/0/7": "224cf87474684930bb0bba0829ae25d2"
+   }
+  }
+ ],
+ "빨간 달팽이": [
+  {
+   "pack": "mob/0130101.img",
+   "names": [
+    "빨간 달팽이",
+    "던전의 빨간 달팽이",
+    "추억의 빨간달팽이",
+    "???"
+   ],
+   "elements": {
+    "attack1": "6b6bac121ef1497f985ddf339fc6ed7d",
+    "attack2": "e18b1d8d1cfb4dacb1c285176f4e8757",
+    "die1": "d5fad1d29d4d4254855d8ee1c4bda507",
+    "hit1": "a9c736c7e74544c18740d6eb36b2f103",
+    "jump": "2c77fefa65b3413d8f30f402a452c5c2",
+    "move": "4f8eab1a9fbf4a35b28f986c4fa12f48",
+    "skill1": "4fb38384158d4de6806f124ec7ab7345",
+    "skill2": "5c1be4cab2c4423e8271b56f2273995f",
+    "stand": "ffb9e9fba641457c818e9bf9d724461a",
+    "_audio/Damage": "bbec511b4ba4460ea0e2f03c71695053",
+    "_audio/Die": "c1e92a26ba3444e8a4a7c414995267be"
+   }
+  }
+ ],
+ "돼지": [
+  {
+   "pack": "mob/1210100.img",
+   "names": [
+    "돼지",
+    "Zoo 돼지"
+   ],
+   "elements": {
+    "die1": "0644beff80a44ec7acc011ea0961df57",
+    "hit1": "60e42a918a0342478903cc71adba1dc5",
+    "jump": "c9e27ce6f8344aefba169c5ca6571def",
+    "move": "8baad61512be4b33b2a0879fec7a266e",
+    "stand": "528a8638b12f41b8b5781a05360d2949",
+    "_audio/Damage": "4bd1c1fa96a84ac3858457732ffe9c9c",
+    "_audio/Die": "cafd34c902ba4af2a8747736465a8fb8"
+   }
+  }
+ ],
+ "다크 스텀프": [
+  {
+   "pack": "mob/1110101.img",
+   "names": [
+    "다크 스텀프"
+   ],
+   "elements": {
+    "die1": "b168793b92a844a3a3a6f4ce647a14d2",
+    "hit1": "4763c9bebc9245998c9c499b6316aa9f",
+    "move": "9a4cad470f304753885e06c043156efb",
+    "stand": "ed3908e24d694bb786023fc1ed073489",
+    "_audio/Damage": "0d7e09281e0047318ba7832299328f77",
+    "_audio/Die": "0eddcb1bca304e7197cf1449dcedf463"
+   }
+  }
+ ],
+ "와일드보어": [
+  {
+   "pack": "mob/2230102.img",
+   "names": [
+    "와일드보어"
+   ],
+   "elements": {
+    "die1": "0211fb67c56b4a738b2de3810a7e4509",
+    "hit1": "76b4c7a5c6ec4a4eb3b08e23872f16a5",
+    "jump": "dc89d27986204b4a970026e1fb174fde",
+    "move": "a11cef0c68bf47149f2f5703a04926fd",
+    "stand": "af64c62c1dcf427998c3c52f0a060fec",
+    "_audio/Damage": "99a644b128b347e892a23011eca61cde",
+    "_audio/Die": "d0dc707313934804b4c2c50942154382"
+   }
+  }
+ ],
+ "파이어보어": [
+  {
+   "pack": "mob/3210100.img",
+   "names": [
+    "파이어보어"
+   ],
+   "elements": {
+    "die1": "f71e007e35634cd5b05f6c51e24d8154",
+    "hit1": "aa0b899e8dc84bfe859001bd9238c3ed",
+    "jump": "70d14fb615fe4b709ddf5cc353371df8",
+    "move": "3a153920eaf0427ebc9cbbac9ba20265",
+    "stand": "67523b05f66f470cb86b2c6cc46af861",
+    "_audio/Damage": "60993c4a0c30445f8f2664d6d1cd9d92",
+    "_audio/Die": "099a5f1fb2314c3fb43e38115747e7c3"
+   }
+  }
+ ],
+ "아이언호그": [
+  {
+   "pack": "mob/4090000.img",
+   "names": [
+    "아이언 호그",
+    "아이언호그"
+   ],
+   "elements": {
+    "die1": "af01ec8b8d19418e87158d5d596edbeb",
+    "hit1": "24d7017733b04d1c9de247fe5bd77bfd",
+    "jump": "54b0debf02104f4db2ae346c1dbb9c44",
+    "move": "c3a9242a15e949e29f7d552ed551ca06",
+    "skill1": "8e66814da53d4bb6a6ad1f064c8738f4",
+    "stand": "eadfe08070d343a9afafe0fd6290f1c6",
+    "_audio/Damage": "b5794d2885614ef4bc482ea6ea1ee75b",
+    "_audio/Die": "f2dfb743f9f84037a74c904bc9ba34a0"
+   }
+  }
+ ],
+ "엑스텀프": [
+  {
+   "pack": "mob/1130100.img",
+   "names": [
+    "엑스텀프",
+    "시스템 몬스터F1",
+    "이상한 엑스텀프"
+   ],
+   "elements": {
+    "attack1": "0ff26f307a2941ff9a581b06d6d25849",
+    "die1": "8177fddafdcb4bee958ab1aee7a714cc",
+    "hit1": "dc128e1b65f64548841940cadd8e258d",
+    "move": "4d833dee5c1b4a2b9e5126a1d263e26d",
+    "stand": "9d4f9e8f572548f692438ffa817eb52d",
+    "_audio/Damage": "bcc1777320e547d092985fea3ebff559",
+    "_audio/Die": "21d2706d79c04c8e97a65bb4cebb9006",
+    "attack1/info/hit": "a0bd9381900c455db6dfc0e667741f5a"
+   }
+  }
+ ],
+ "이블아이": [
+  {
+   "pack": "mob/2230100.img",
+   "names": [
+    "이블아이",
+    "던전의 이블아이",
+    "강력한 이블아이"
+   ],
+   "elements": {
+    "die1": "e998acf954cd4ec2b9521372a6d1dfd5",
+    "hit1": "885a9d456ecc4cb6a0bc5d980cfe733c",
+    "jump": "f4bff38a70814b078783d07b67a5c56c",
+    "move": "0abfdfa11eca4866a8dfae041cfa4236",
+    "stand": "81f20348f7c24712922569a2ea4eb0db",
+    "_audio/Damage": "ba58289ca17a4b469673f6be1adda40d",
+    "_audio/Die": "1b56d2ac97464de7bbefa792366ec1e5"
+   }
+  }
+ ],
+ "커즈아이": [
+  {
+   "pack": "mob/3230100.img",
+   "names": [
+    "커즈아이",
+    "강력한 커즈아이",
+    "추억의 커즈아이"
+   ],
+   "elements": {
+    "die1": "f68053f8c69341599832f14909ffc513",
+    "hit1": "125b36b6ffd441d995f76b432ba1d19d",
+    "jump": "a425c97fd4f34cd1aff7649c710256f5",
+    "move": "c190682414b340a18f3df4eaea1afe2f",
+    "stand": "39701cc34097421bb4254e857a57076f",
+    "_audio/Damage": "bd517ccd5d074dfa988b9615088c2d19",
+    "_audio/Die": "cd02ae7dfd5d423cba5bd0d1a00e6cb5"
+   }
+  }
+ ],
+ "콜드아이": [
+  {
+   "pack": "mob/4230100.img",
+   "names": [
+    "콜드아이",
+    "강력한 콜드아이"
+   ],
+   "elements": {
+    "die1": "0d2b38f16df74329866a5ac5066d2be9",
+    "hit1": "3f838ac34e244a89b7de3321d552f281",
+    "jump": "0073eb2251af48a495014bd345ad7b59",
+    "move": "ea801c4fe9064336a3a0f52503fb91af",
+    "stand": "d2526bc21cab4ce8b083393bed6b3841",
+    "_audio/Damage": "8d2fe6cfaa48476abc57f2f6b570e02f"
+   }
+  }
+ ],
+ "좀비버섯": [
+  {
+   "pack": "mob/2230101.img",
+   "names": [
+    "좀비버섯"
+   ],
+   "elements": {
+    "die1": "0be38336b56b477993d5809b1a6ca977",
+    "hit1": "e47274fe9ecd47989d9a9480ee04def4",
+    "jump": "67786aeae2894b37b271540df947a893",
+    "move": "c23b523cd2c14558bf5812999db8690f",
+    "stand": "3ee3fc0f4d2e443cbb9ec424dd2c012f",
+    "_audio/Damage": "5e13b3b194d94f40b93f3f4447564f65",
+    "_audio/Die": "ae5e7ae00b6c4a6781868f8e80c523a7"
+   }
+  }
+ ],
+ "드레이크": [
+  {
+   "pack": "mob/3645307.img",
+   "names": [
+    "드레이크",
+    "던전의 드레이크"
+   ],
+   "elements": {
+    "die1": "2964ac3bd9904c67830f67176cc7234e",
+    "hit1": "364f3fe34c3147aebd6a0b3fe50e9f63",
+    "move": "c1c6069005ef4fb3bf104eea7a52df3d",
+    "stand": "f8cfac4e30394735861603f6bfcb1932",
+    "_audio/Damage": "8984a2486dd744fc86f1b9773bca9005",
+    "_audio/Die": "a348380e90394b6abff2cf351288c2fe"
+   }
+  }
+ ],
+ "레드 드레이크": [
+  {
+   "pack": "mob/6130100.img",
+   "names": [
+    "레드 드레이크"
+   ],
+   "elements": {
+    "attack1": "70db5a195cbd43928c3642c4006a9567",
+    "die1": "d28af565f22340cbb9746e63f8c75ec6",
+    "hit1": "316c8d8da96145a9b8d321d7ee3773fa",
+    "move": "ea1447f3402249a7821058bc1e8323e4",
+    "stand": "098562530e4b405597d0b33ea691f129",
+    "_audio/CharDam1": "9674cf39456b4f5f993cfd26437efb5e",
+    "_audio/Damage": "9663a50fd91e40b5b2fe9fce52b3923d",
+    "attack1/info/ball": "f996a6b795b24c8f89fba18d32930acf",
+    "attack1/info/effect": "d1bf777ac2fb4fb9bb724f1d0b4d3310",
+    "attack1/info/hit": "f81e7d67555944ea9bb7173d439502ed"
+   }
+  }
+ ],
+ "크로노스": [
+  {
+   "pack": "mob/3230306.img",
+   "names": [
+    "크로노스"
+   ],
+   "elements": {
+    "die1": "c34007422581490fb12eb9d5c5d01ffb",
+    "hit1": "9a0ab5e69833499f9b982e401fb3f5c8",
+    "move": "2e361c296dd94cab820ede0791a44553",
+    "stand": "1356c7ad27254459aaf789b51a75875c",
+    "_audio/Damage": "05db1837f8b94d35b80e39bf8198e445",
+    "_audio/Die": "eaacedad1bc14f0b899fd1bc2def289e"
+   }
+  }
+ ],
+ "예티": [
+  {
+   "pack": "mob/6300000.img",
+   "names": [
+    "예티",
+    "설산의 예티",
+    "설원의 예티"
+   ],
+   "elements": {
+    "attack1": "a9e503154e3e4ad5ab0e9e7742dd53ec",
+    "die1": "5a328165fb9a4f47b3810c427b8edbd6",
+    "hit1": "186789a04dd34be797ab716279f7fea7",
+    "move": "02dfd5686d7042768adcea2d24c184b4",
+    "skill1": "48cac2541e4b419d9b21c5758ca5fd59",
+    "stand": "2fa39477afb34d8cb6412b7fe5085f42",
+    "_audio/Attack1": "f935a8b4e0f4435bb2c00524451b6c31",
+    "_audio/CharDam1": "1a107370914341fda238197fe2b56ea0",
+    "_audio/Damage": "c1108ba1ec0e45c3be0ba3ccb5ee0adc",
+    "_audio/Die": "655c74418f4c4d65932641a375e7a4f5",
+    "attack1/info/hit": "91f2fba719ea4fdb95512b0905919306",
+    "attack1/info/hit/0": "7a0be3cb599c4f16b77181c77b613ca4",
+    "attack1/info/hit/1": "ec7e718202e843dfbe6e0b54b208805e",
+    "attack1/info/hit/2": "71a22d9c3e004955bec11ba192756c48",
+    "attack1/info/hit/3": "97625b193a5f4ef89123e98c4dc83355"
+   }
+  }
+ ],
+ "타우로마시스": [
+  {
+   "pack": "mob/7130100.img",
+   "names": [
+    "타우로마시스",
+    "던전의 타우로마시스"
+   ],
+   "elements": {
+    "attack1": "a81c0e470e3b40b19fe7ef15f878c80a",
+    "die1": "00bb89f4a87a4cafb52268392817afbf",
+    "hit1": "ae9cdda9f26c4ccba9fdb28709e90ec3",
+    "move": "c62af154ef414ebaa329a68d79b5cc37",
+    "stand": "5ef751fd743e41609bf98e03de4df51c",
+    "_audio/Attack1": "a4fa84597fe8427c8183ada7478eabd1",
+    "_audio/Damage": "dd3108a49bb44549a7d0ba53cb2dbd7d",
+    "_audio/Die": "c8d2adaa391548378d340f5ff469c64b",
+    "attack1/info/hit": "3cbd85dcfe3c41c4989adec59385c257",
+    "attack1/info/hit/0": "0d3c7403f5924b7f9a8ce772dfe5e4d5",
+    "attack1/info/hit/1": "9cdb1a26cce54c439fef29ee4f7bf8ce",
+    "attack1/info/hit/2": "3f577dd3da5a47ea8b52a2be59ac4841"
+   }
+  }
+ ],
+ "타우로스피어": [
+  {
+   "pack": "mob/7130101.img",
+   "names": [
+    "타우로스피어",
+    "던전의 타우로스피어"
+   ],
+   "elements": {
+    "attack1": "62734b5c006147129fea110071c6af9c",
+    "attack2": "657d4853196c45c2ab06f212e29c993f",
+    "die1": "49f6637de4a341dd908ef1660a58cd75",
+    "hit1": "baafc92060f848859b4c75dc518b6292",
+    "move": "6ac5e72c53934afb9277c39f533f8de0",
+    "stand": "2d67591d75ef429d98414cd123499dfe",
+    "_audio/Attack1": "8e72515d990942819990b3baf9336d45",
+    "_audio/Attack2": "fb2922e0445f48b68a201e2c2e47b923",
+    "_audio/CharDam1": "53886556ff3e4d1c95e326a3ac4bbf1e",
+    "_audio/CharDam2": "55c2fbeec8ae477cac8297cd77a586b0",
+    "_audio/Damage": "b020753389f94f39abc29826528508a5",
+    "_audio/Die": "ba51f048210d4c9bb0326dbbc6da2e84"
+   }
+  }
+ ],
+ "머쉬맘": [
+  {
+   "pack": "mob/6130101.img",
+   "names": [
+    "머쉬맘",
+    "주황버섯",
+    "돌아온 머쉬맘"
+   ],
+   "elements": {
+    "attack1": "90c5456e2a8a45478df02500797a9afd",
+    "die1": "ec90f0b64a814c4980de89f496d360ec",
+    "hit1": "90fee9416184420a9796a679751d1ec5",
+    "jump": "5ecbcc4002a5491aafd7e1d3191c6ddc",
+    "move": "c745828d831b42739b9a58c07f334864",
+    "skill1": "b9345875a8134c7c9a1b6aed8551d808",
+    "stand": "86015373d23b4b05bb8fcc6086354652",
+    "_audio/Attack1": "f135fc39ffe94be18ef9c0f82d3669c5",
+    "_audio/CharDam1": "7c8e5f1ef0b549c59aec820909458d4f",
+    "_audio/Damage": "c611ae50c5d84814a6d2ccfad8a472c5",
+    "_audio/Die": "d48ec1cc57a247028f390041fc89c97f",
+    "_audio/Skill1": "5da7bb48092947f395e9f76f601323ca",
+    "attack1/info/effect": "05113e9dc86448cb8581731824106d75",
+    "attack1/info/effect/0": "fa423e28fa4946a1b72d461157c56200",
+    "attack1/info/effect/1": "931d1be2aa2a41eebddb025434b69935",
+    "attack1/info/effect/10": "171c4397e35f4bb2aa69ec9312dd56aa",
+    "attack1/info/effect/11": "0fc37fb9262844759e56163b663da00d",
+    "attack1/info/effect/12": "d6155cd015184b5a9dbcd714c2df9298",
+    "attack1/info/effect/13": "f0d6f9d4f0f84ae8b85e4c3646fd8fe0",
+    "attack1/info/effect/2": "199fdb24f4df4d46932fda33bea30436",
+    "attack1/info/effect/3": "0bbc7da2ff25463d82d4563dec1b18bd",
+    "attack1/info/effect/4": "d2acb0f0d57040afb062cc6859d6e40f",
+    "attack1/info/effect/5": "0802348cb2a748c5b97406a4a3b2886d",
+    "attack1/info/effect/6": "f2ecdb6559514ad7811739cb1cf90444",
+    "attack1/info/effect/8": "2c6e34c6955e497ab2324a5583fe05d9",
+    "attack1/info/effect/9": "d56b1581a7934290bb781f4819ffc810"
+   }
+  }
+ ]
+}

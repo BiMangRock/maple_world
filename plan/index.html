@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>메월드 카드게임 설계 계획서</title>
+<meta name="claude:search" content="메이플스토리 월드용 턴제 카드게임의 설계 계획서. 위에서 내려다보는 전투 화면 그림, 화면 흐름도, 시스템 구조도와 첫 버전 범위, 그림 준비 목록, 제작 순서를 담았다. 맵을 바꿔 보고 카드에 마우스를 올려 설명을 볼 수 있다. 한국어 문서로, 카드게임 기획서나 게임 디자인 문서로도 찾을 수 있다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10262e);--ink:light-dark(#17323b,#e9f5f4);--sky:light-dark(#9fdcf5,#17495c);--soft:light-dark(#e2f5fc,#183841);--line:light-dark(#17323b,#cfe6e6);--hot:light-dark(#c8410b,#ff9a5c);--panel:light-dark(#fff,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+section,header{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1160px)/2))}
+header{background:var(--sky);padding-bottom:clamp(24px,3vw,40px)}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:21px;margin-bottom:8px}
+p{max-width:44em;margin:10px 0}
+.soft{background:var(--soft)}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;height:auto;min-width:780px}
+header .scroll{margin-top:20px;border-radius:16px}
+figure{margin:20px 0 0}figcaption{font-size:14px;margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+ul,ol{padding-left:1.2em;margin:0}li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:top}
+th{font-weight:700}td:first-child{font-weight:700}
+.big{font:400 clamp(34px,5vw,48px)/1 Jua,sans-serif;color:var(--hot);display:block;margin-bottom:6px}
+.steps{list-style:none;padding:0;display:grid;gap:0;margin-top:18px}.steps li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:14px 0;margin:0;border-top:2px solid var(--line)}
+.steps b{font:400 19px/1.3 Jua,sans-serif}
+@media(max-width:560px){.steps li{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:14px}}
+a{color:inherit}
+#battle image{image-rendering:pixelated}
+.stage{position:relative}
+.hot{cursor:pointer;outline:none}.hot:hover,.hot:focus{filter:drop-shadow(0 0 5px #ffe34d) drop-shadow(0 0 2px #ffe34d)}
+#tip{position:absolute;z-index:3;width:272px;padding:14px 16px;background:#f7e6bd;color:#3a2414;border:5px solid #a8721f;border-radius:14px;box-shadow:0 0 0 3px #2b1a10,0 10px 24px #0007;font-size:14px;line-height:1.5;pointer-events:none}#tip[hidden]{display:none}
+#tip p{margin:7px 0 0}.dh{display:flex;gap:10px;align-items:center;font:400 22px/1.2 Jua,sans-serif}.dh b{background:#1f7fd6;color:#fff;border:3px solid #2b1a10;border-radius:9px;min-width:36px;text-align:center;font-weight:400}.dh strong{font-weight:400}
+.dp{display:grid;place-items:center;border-radius:8px;background:#bfe6f2}.dp{height:112px;margin-top:9px}.dp img{height:84px;max-width:150px;object-fit:contain;image-rendering:pixelated}.dp.skill{background:#4a3b63}
+.ds{display:flex;gap:16px;font-weight:700}.ds img{width:20px;vertical-align:-5px;margin-right:4px}.dk{border-top:1px solid #a8721f88;padding-top:6px}.df{color:#6b4a1c}
+#maps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#maps button{font:400 17px/1 Jua,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}#maps button[aria-pressed=true]{background:var(--line);color:var(--bg)}button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#list{margin-top:20px}#list details{border-top:2px solid var(--line)}#list summary{font:400 21px/1.3 Jua,sans-serif;padding:14px 0;cursor:pointer}#list table{margin:0 0 20px;min-width:640px;font-size:15px}.cl td:nth-child(-n+4){white-space:nowrap}
+</style></head><body>
+<header>
+<h1>메이플 사냥터에서 벌이는 카드 대전</h1>
+<p>하스스톤처럼 판을 위에서 내려다봐요. 카드를 내면 메이플 몬스터가 풀밭 위에 서요. 첫 버전은 카드 132종으로 AI와 한 판을 끝까지 하는 것이 목표예요.</p>
+<div id="maps" role="group" aria-label="맵 바꿔 보기"><button data-m="grass">풀밭</button><button data-m="sand">사막</button><button data-m="snow">설원</button><button data-m="city">도시</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="전투 화면 그림"><div class="stage"><svg id="battle" viewBox="0 0 1280 720" role="img" aria-label="위에서 내려다본 전투 화면. 위쪽 줄에 상대 몬스터, 아래쪽 줄에 내 몬스터가 있고 맨 아래에 손패, MP, 턴 종료 버튼이 있다" font-family="Jua,'Noto Sans KR',sans-serif"></svg><div id="tip" role="tooltip" hidden></div></div></div>
+<p style="font-size:14px"><b>몬스터나 카드에 마우스를 올리면 자세한 카드가 떠요.</b> 휴대폰에서는 누르면 돼요. 판, 카드, 몬스터, 버튼 모두 메월드 기본 에셋을 조합한 시안이에요. 양쪽 캐릭터 자리에는 플레이어의 아바타가 들어가요. 카드 수치는 예시예요.</p>
+</header>
+
+<section>
+<h2>하스스톤과 이렇게 달라져요</h2>
+<p>위아래로 마주 보는 구도와 익숙한 규칙은 그대로 두고, 판과 카드 모양, 위치, 용어를 바꿔요.</p>
+<table><thead><tr><th>요소</th><th>하스스톤</th><th>우리 게임</th></tr></thead><tbody>
+<tr><td>판</td><td>나무와 돌로 된 상자</td><td>길이 가운데를 지나는 풀밭 사냥터</td></tr>
+<tr><td>영웅</td><td>위아래 가운데의 초상화</td><td>대각선 구석에 선 메월드 아바타</td></tr>
+<tr><td>소환된 몬스터</td><td>타원 액자 속 그림</td><td>액자 없이 발판 위에서 움직이는 몬스터, 머리 위 HP 바</td></tr>
+<tr><td>도발(길막기)</td><td>액자가 방패 모양으로 바뀜</td><td>한 걸음 앞으로 나와 나무 울타리를 세움. 공격할 때는 때릴 수 없는 대상이 흐려짐</td></tr>
+<tr><td>능력치</td><td>액자 아래 양쪽 구석의 숫자</td><td>교차한 칼 옆이 공격력, 하트 안이 HP</td></tr>
+<tr><td>자원</td><td>마나 수정</td><td>왼쪽 아래 10칸짜리 MP 바</td></tr>
+<tr><td>손패</td><td>부채꼴</td><td>아래쪽에 반듯하게 한 줄</td></tr>
+<tr><td>턴 종료 버튼</td><td>판 오른쪽 가운데</td><td>오른쪽 아래, 손패 옆</td></tr>
+<tr><td>용어</td><td>전투의 함성, 죽음의 메아리</td><td>등장, 드롭</td></tr>
+</tbody></table>
+<h3 style="margin-top:32px">옆모습 몬스터를 내려다보는 판에 세우는 법</h3>
+<p>메이플 몬스터 그림은 모두 옆모습이에요. 그래서 판만 위에서 본 모양으로 그리고, 몬스터는 발판과 그림자 위에 세워요. 내 몬스터는 오른쪽, 상대 몬스터는 왼쪽을 보게 해서 편을 구분해요. 주황버섯이나 슬라임처럼 공격 동작이 없는 몬스터가 많아서, 공격은 상대에게 뛰어가 몸으로 부딪히는 연출로 통일해요.</p>
+</section>
+
+<section class="soft">
+<h2>스킬 카드는 실제 메이플 스킬이에요</h2>
+<p>헤이스트, 힐, 썬더 볼트처럼 메이플에서 쓰던 스킬을 카드로 옮겨요. 스킬을 아는 사람은 이름만 봐도 효과를 짐작할 수 있어요. 카드에 나오는 말은 우리 용어로 통일해요.</p>
+<table><thead><tr><th>용어</th><th>뜻</th><th>하스스톤에서는</th></tr></thead><tbody>
+<tr><td>길막기</td><td>상대는 다른 대상보다 먼저 이 몬스터를 공격해야 해요.</td><td>도발</td></tr><tr><td>신속</td><td>나온 턴에 바로 적 몬스터를 공격할 수 있어요.</td><td>속공</td></tr><tr><td>기습</td><td>나온 턴에 상대 캐릭터까지 바로 공격할 수 있어요.</td><td>돌진</td></tr><tr><td>보호막</td><td>처음 받는 피해를 한 번 막아요.</td><td>천상의 보호막</td></tr><tr><td>은신</td><td>공격하기 전까지 상대가 고를 수 없어요.</td><td>은신</td></tr><tr><td>더블 어택</td><td>한 턴에 두 번 공격할 수 있어요.</td><td>질풍</td></tr><tr><td>흡수</td><td>공격으로 준 피해만큼 내 캐릭터가 회복해요.</td><td>생명력 흡수</td></tr><tr><td>부활</td><td>처음 쓰러지면 HP 1로 다시 일어나요.</td><td>환생</td></tr><tr><td>빙결</td><td>다음 공격 기회를 한 번 잃어요.</td><td>빙결</td></tr><tr><td>등장</td><td>손에서 낼 때 발동해요.</td><td>전투의 함성</td></tr><tr><td>드롭</td><td>쓰러질 때 발동해요.</td><td>죽음의 메아리</td></tr><tr><td>파티</td><td>같은 종족의 다른 내 몬스터가 있으면 발동해요.</td><td>없음</td></tr></tbody></table>
+</section>
+
+<section>
+<h2>카드 132종과 덱 5개</h2>
+<p>몬스터 82종과 스킬 50종이에요. 종족은 버섯, 슬라임, 언데드, 골렘이고, 종족마다 30장짜리 기본 덱이 하나씩 있어요. 여기에 옛 이벤트 카드를 모은 추억 덱이 더 있어요. 등급은 노멀, 레어, 에픽, 유니크, 레전드리 순서로 올라가요. 같은 카드는 두 장까지, 레전드리는 한 장만 넣어요.</p>
+<p>레전드리는 능력치보다 효과가 세고 색달라요. 종족이 둘인 카드는 양쪽에 모두 나와요.</p>
+<div id="list"><details><summary>버섯 13종</summary><div class="scroll" tabindex="0" role="region" aria-label="버섯 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>스포아</td><td>노멀</td><td>1</td><td>공격력 1, HP 1</td><td>드롭: 내 버섯 하나에 공격력 +1, HP +1</td></tr><tr><td>초록버섯</td><td>노멀</td><td>2</td><td>공격력 2, HP 3</td><td>등장: 대상 하나의 HP를 3 회복</td></tr><tr><td>뿔버섯</td><td>노멀</td><td>2</td><td>공격력 2, HP 2</td><td>등장: 대상 하나에 피해 1</td></tr><tr><td>우는 파란버섯</td><td>레어</td><td>2</td><td>공격력 2, HP 1</td><td>드롭: 카드 1장 뽑기</td></tr><tr><td>주황버섯</td><td>노멀</td><td>3</td><td>공격력 3, HP 3</td><td>등장: 아기 주황버섯(1/1)을 하나 소환</td></tr><tr><td>파란버섯</td><td>노멀</td><td>3</td><td>공격력 3, HP 4</td><td>파티: 보호막을 얻음</td></tr><tr><td>짜증내는 좀비버섯</td><td>레어</td><td>3</td><td>공격력 3, HP 2</td><td>신속, 흡수</td></tr><tr><td>전학생</td><td>레어</td><td>3</td><td>공격력 3, HP 4</td><td>모든 종족으로 취급돼 어느 파티에나 낄 수 있음</td></tr><tr><td>좀비버섯</td><td>에픽</td><td>4</td><td>공격력 3, HP 2</td><td>신속, 부활</td></tr><tr><td>분노한 뿔버섯</td><td>유니크</td><td>4</td><td>공격력 3, HP 3</td><td>등장: 적 하나에 내 전장의 버섯 수만큼 피해 (자신 포함)</td></tr><tr><td>블루머쉬맘</td><td>레전드리</td><td>7</td><td>공격력 5, HP 6</td><td>등장: 내 버섯 모두에 보호막. 내 버섯의 보호막이 깨질 때마다 아기 주황버섯을 하나 소환</td></tr><tr><td>좀비머쉬맘</td><td>레전드리</td><td>7</td><td>공격력 5, HP 5</td><td>등장: 적 몬스터를 모두 감염시킴. 감염된 몬스터가 쓰러지면 내 전장에 좀비버섯으로 일어남</td></tr><tr><td>머쉬맘</td><td>레전드리</td><td>10</td><td>공격력 6, HP 6</td><td>길막기. 등장: 이번 판에 쓰러진 내 버섯을 모두 되살리고, 내 버섯 수만큼 내 몬스터 모두에 +1/+1</td></tr></tbody></table></div></details><details><summary>슬라임 11종</summary><div class="scroll" tabindex="0" role="region" aria-label="슬라임 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>버블링</td><td>노멀</td><td>1</td><td>공격력 1, HP 2</td><td>드롭: 작은 슬라임(1/1)을 하나 소환</td></tr><tr><td>슬라임</td><td>노멀</td><td>2</td><td>공격력 2, HP 2</td><td>드롭: 작은 슬라임을 하나 소환</td></tr><tr><td>큐브슬라임</td><td>노멀</td><td>2</td><td>공격력 2, HP 3</td><td>길막기</td></tr><tr><td>골드 슬라임</td><td>레어</td><td>3</td><td>공격력 3, HP 3</td><td>드롭: 카드 1장 뽑기</td></tr><tr><td>폭탄 슬라임</td><td>레어</td><td>3</td><td>공격력 3, HP 3</td><td>드롭: 무작위 적 몬스터 하나에 피해 2</td></tr><tr><td>헤일로 슬라임</td><td>레어</td><td>3</td><td>공격력 3, HP 3</td><td>등장: 내 다른 몬스터 하나에 보호막</td></tr><tr><td>전학생</td><td>레어</td><td>3</td><td>공격력 3, HP 4</td><td>모든 종족으로 취급돼 어느 파티에나 낄 수 있음</td></tr><tr><td>레드 슬라임</td><td>에픽</td><td>4</td><td>공격력 4, HP 4</td><td>등장: 내 다른 슬라임 모두에 공격력 +1, HP +1</td></tr><tr><td>블랙 크레센도 슬라임</td><td>유니크</td><td>5</td><td>공격력 4, HP 4</td><td>드롭: 절반 크기의 둘로 갈라짐. 1/1이 될 때까지 계속 갈라짐</td></tr><tr><td>킹슬라임</td><td>레전드리</td><td>7</td><td>공격력 4, HP 4</td><td>길막기. 등장: 내 다른 슬라임 모두와 가장 약한 적을 삼켜 그 능력치를 얻음. 드롭: 삼킨 슬라임을 뱉음</td></tr><tr><td>가디언 엔젤 슬라임</td><td>레전드리</td><td>8</td><td>공격력 4, HP 7</td><td>등장: 내 전장의 빈칸을 작은 슬라임으로 채움. 턴 끝: 내 슬라임 모두에 보호막</td></tr></tbody></table></div></details><details><summary>언데드 15종</summary><div class="scroll" tabindex="0" role="region" aria-label="언데드 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>주니어 레이스</td><td>노멀</td><td>1</td><td>공격력 2, HP 1</td><td>드롭: 무작위 적 몬스터 하나에 피해 1</td></tr><tr><td>좀비루팡</td><td>노멀</td><td>2</td><td>공격력 2, HP 3</td><td>드롭: 상대 캐릭터에 피해 2</td></tr><tr><td>스켈독</td><td>노멀</td><td>2</td><td>공격력 3, HP 1</td><td>부활</td></tr><tr><td>스켈레톤 사병</td><td>노멀</td><td>3</td><td>공격력 3, HP 4</td><td>파티: 공격력 +1, HP +1</td></tr><tr><td>짜증내는 좀비버섯</td><td>레어</td><td>3</td><td>공격력 3, HP 2</td><td>신속, 흡수</td></tr><tr><td>머미독</td><td>레어</td><td>3</td><td>공격력 3, HP 4</td><td>흡수</td></tr><tr><td>레이스</td><td>레어</td><td>3</td><td>공격력 4, HP 2</td><td>은신. 드롭: 카드 1장 뽑기</td></tr><tr><td>전학생</td><td>레어</td><td>3</td><td>공격력 3, HP 4</td><td>모든 종족으로 취급돼 어느 파티에나 낄 수 있음</td></tr><tr><td>스켈레톤 장교</td><td>레어</td><td>4</td><td>공격력 4, HP 3</td><td>파티: 적 몬스터 하나에 피해 3</td></tr><tr><td>좀비버섯</td><td>에픽</td><td>4</td><td>공격력 3, HP 2</td><td>신속, 부활</td></tr><tr><td>소울 테니</td><td>에픽</td><td>4</td><td>공격력 3, HP 4</td><td>등장: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살리고, 그 드롭을 바로 발동</td></tr><tr><td>크로노스</td><td>레어</td><td>5</td><td>공격력 3, HP 4</td><td>등장: 이번 턴에 MP +3</td></tr><tr><td>스켈레톤 지휘관</td><td>유니크</td><td>5</td><td>공격력 4, HP 4</td><td>등장: 내 다른 언데드 모두에 공격력 +2, 이번 턴 신속</td></tr><tr><td>좀비머쉬맘</td><td>레전드리</td><td>7</td><td>공격력 5, HP 5</td><td>등장: 적 몬스터를 모두 감염시킴. 감염된 몬스터가 쓰러지면 내 전장에 좀비버섯으로 일어남</td></tr><tr><td>리치</td><td>레전드리</td><td>7</td><td>공격력 4, HP 7</td><td>내 언데드의 드롭이 두 번 발동. 턴 끝: 이번 판에 쓰러진 내 언데드 하나를 무작위로 HP 1로 되살림</td></tr></tbody></table></div></details><details><summary>골렘 13종</summary><div class="scroll" tabindex="0" role="region" aria-label="골렘 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>스텀프</td><td>노멀</td><td>1</td><td>공격력 1, HP 3</td><td>길막기</td></tr><tr><td>다크 스텀프</td><td>노멀</td><td>2</td><td>공격력 1, HP 4</td><td>길막기</td></tr><tr><td>스톤마스크</td><td>노멀</td><td>2</td><td>공격력 1, HP 3</td><td>파티: 공격력 +2</td></tr><tr><td>엑스텀프</td><td>노멀</td><td>3</td><td>공격력 2, HP 4</td><td>길막기. 피해를 받을 때마다 공격력 +1 (박힌 도끼가 아파서 화냄)</td></tr><tr><td>스톤볼</td><td>레어</td><td>3</td><td>공격력 1, HP 4</td><td>턴 끝: 공격력 +1 (구를수록 세짐)</td></tr><tr><td>전학생</td><td>레어</td><td>3</td><td>공격력 3, HP 4</td><td>모든 종족으로 취급돼 어느 파티에나 낄 수 있음</td></tr><tr><td>스톤골렘</td><td>노멀</td><td>4</td><td>공격력 3, HP 5</td><td>길막기. 턴 끝: 자신의 HP를 모두 회복</td></tr><tr><td>블록골렘</td><td>레어</td><td>4</td><td>공격력 3, HP 3</td><td>길막기. 드롭: 블록(1/1)을 둘 소환</td></tr><tr><td>아이스 골렘</td><td>레어</td><td>5</td><td>공격력 4, HP 5</td><td>등장: 적 몬스터 하나를 빙결</td></tr><tr><td>스텀피</td><td>레전드리</td><td>5</td><td>공격력 4, HP 6</td><td>등장: 길막기가 있는 내 다른 몬스터 모두의 공격력을 그 HP만큼 올림</td></tr><tr><td>다크 스톤골렘</td><td>에픽</td><td>6</td><td>공격력 4, HP 6</td><td>길막기, 흡수</td></tr><tr><td>믹스골렘</td><td>유니크</td><td>6</td><td>공격력 5, HP 5</td><td>등장: 내 다른 몬스터 하나를 골라 그 공격력, HP, 키워드를 자신에게 더함</td></tr><tr><td>킹 블록골렘</td><td>레전드리</td><td>8</td><td>공격력 5, HP 7</td><td>길막기. 피해를 받을 때마다 블록(1/1)이 하나 떨어져 나옴. 드롭: 블록골렘을 둘 소환</td></tr></tbody></table></div></details><details><summary>종족 없는 몬스터 36종</summary><div class="scroll" tabindex="0" role="region" aria-label="종족 없는 몬스터 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>달팽이</td><td>노멀</td><td>1</td><td>공격력 1, HP 2</td><td>능력 없음</td></tr><tr><td>파란 달팽이</td><td>노멀</td><td>1</td><td>공격력 1, HP 1</td><td>등장: 카드 1장 뽑기</td></tr><tr><td>빨간 달팽이</td><td>노멀</td><td>1</td><td>공격력 1, HP 1</td><td>보호막</td></tr><tr><td>주니어 네키</td><td>노멀</td><td>1</td><td>공격력 2, HP 1</td><td>은신</td></tr><tr><td>돼지</td><td>노멀</td><td>2</td><td>공격력 2, HP 1</td><td>등장: 내 다른 몬스터 하나에 공격력 +1, HP +1</td></tr><tr><td>와일드보어</td><td>노멀</td><td>2</td><td>공격력 2, HP 2</td><td>신속</td></tr><tr><td>파이어보어</td><td>노멀</td><td>3</td><td>공격력 3, HP 2</td><td>등장: 대상 하나에 피해 2</td></tr><tr><td>리본돼지</td><td>노멀</td><td>3</td><td>공격력 2, HP 3</td><td>등장: 내 다른 몬스터 하나에 공격력 +1, HP +1</td></tr><tr><td>아이언호그</td><td>노멀</td><td>3</td><td>공격력 2, HP 3</td><td>보호막</td></tr><tr><td>옥토퍼스</td><td>노멀</td><td>3</td><td>공격력 2, HP 3</td><td>등장: 대상 하나의 HP를 4 회복</td></tr><tr><td>루팡</td><td>레어</td><td>3</td><td>공격력 3, HP 2</td><td>등장: 상대 손패에서 무작위 카드 1장을 복사해 옴</td></tr><tr><td>월묘</td><td>레어</td><td>3</td><td>공격력 2, HP 4</td><td>턴 끝: 내 캐릭터 HP를 2 회복 (떡방아)</td></tr><tr><td>돌의 정령</td><td>레어</td><td>3</td><td>공격력 1, HP 5</td><td>길막기. 턴 끝: HP +2 (돌돌돌)</td></tr><tr><td>가위바위보 운영자</td><td>레어</td><td>3</td><td>공격력 3, HP 3</td><td>등장: 가위바위보! 이기면 상대 캐릭터에 피해 5, 지면 내 캐릭터에 피해 2, 비기면 다시</td></tr><tr><td>이블아이</td><td>노멀</td><td>4</td><td>공격력 4, HP 5</td><td>능력 없음</td></tr><tr><td>콜드아이</td><td>노멀</td><td>4</td><td>공격력 3, HP 4</td><td>등장: 적 몬스터 하나를 빙결</td></tr><tr><td>커즈아이</td><td>레어</td><td>4</td><td>공격력 3, HP 3</td><td>등장: 카드 1장 뽑기</td></tr><tr><td>운영자의 벌룬</td><td>에픽</td><td>4</td><td>공격력 0, HP 6</td><td>길막기. 드롭: 풍선이 터지며 선물이 쏟아져 카드 3장 뽑기</td></tr><tr><td>드레이크</td><td>노멀</td><td>5</td><td>공격력 5, HP 6</td><td>능력 없음</td></tr><tr><td>레드 드레이크</td><td>레어</td><td>5</td><td>공격력 4, HP 4</td><td>등장: 대상 하나에 피해 3</td></tr><tr><td>샤크</td><td>에픽</td><td>5</td><td>공격력 3, HP 5</td><td>더블 어택</td></tr><tr><td>마노</td><td>레전드리</td><td>5</td><td>공격력 2, HP 5</td><td>등장: 달팽이 세 종류를 하나씩 소환. 턴 끝: 내 달팽이마다 무작위 적에게 피해 1</td></tr><tr><td>아무것도 안 했는데</td><td>레전드리</td><td>5</td><td>공격력 1, HP 4</td><td>턴 끝: 이번 턴에 공격하지 않았으면 공격력과 HP가 두 배</td></tr><tr><td>예티</td><td>노멀</td><td>6</td><td>공격력 6, HP 7</td><td>능력 없음</td></tr><tr><td>타우로마시스</td><td>레어</td><td>6</td><td>공격력 5, HP 5</td><td>등장: 대상 하나에 피해 4</td></tr><tr><td>타우로스피어</td><td>에픽</td><td>6</td><td>공격력 4, HP 5</td><td>등장: 적 몬스터 모두에 피해 2</td></tr><tr><td>레드 와이번</td><td>유니크</td><td>6</td><td>공격력 4, HP 4</td><td>기습</td></tr><tr><td>예티와 페페</td><td>유니크</td><td>7</td><td>공격력 5, HP 6</td><td>드롭: 예티(6/7)와 페페(3/3)로 나뉨</td></tr><tr><td>주니어 발록</td><td>레전드리</td><td>7</td><td>공격력 7, HP 6</td><td>기습. 등장: 내 캐릭터가 피해 4를 받음. 공격으로 몬스터를 쓰러뜨리면 한 번 더 공격</td></tr><tr><td>루시드</td><td>레전드리</td><td>8</td><td>공격력 4, HP 7</td><td>등장: 무작위 적 몬스터 하나를 꿈에 가둬 빙결. 턴 끝: 악몽의 골렘(3/3, 길막기)을 하나 소환</td></tr><tr><td>파풀라투스</td><td>레전드리</td><td>9</td><td>공격력 6, HP 7</td><td>등장: 시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 1장만 낼 수 있음</td></tr><tr><td>핑크빈</td><td>레전드리</td><td>9</td><td>공격력 6, HP 6</td><td>등장: 적 몬스터를 모두 달팽이(1/2)로 바꿈</td></tr><tr><td>스우</td><td>레전드리</td><td>9</td><td>공격력 6, HP 8</td><td>턴 끝: 천장에서 잔해 넷이 떨어져, 하나마다 무작위 적에게 피해 2</td></tr><tr><td>슈피겔만</td><td>레전드리</td><td>9</td><td>공격력 4, HP 4</td><td>등장: 몬스터파크 개장! MP 3 이하 무작위 몬스터로 내 전장을 가득 채움</td></tr><tr><td>혼테일</td><td>레전드리</td><td>10</td><td>공격력 6, HP 8</td><td>등장: 머리 둘(2/4)을 소환. 턴 끝: 적 몬스터 모두에 피해 2. 머리들도 턴 끝마다 공격</td></tr><tr><td>자쿰</td><td>레전드리</td><td>10</td><td>공격력 8, HP 8</td><td>등장: 자쿰의 팔을 넷 소환. 팔이 있는 동안 무적. 팔이 쓰러질 때마다 상대 캐릭터에 피해 2</td></tr></tbody></table></div></details><details><summary>스킬 50종</summary><div class="scroll" tabindex="0" role="region" aria-label="스킬 카드 목록"><table class="cl"><thead><tr><th>이름</th><th>등급</th><th>MP</th><th>능력치</th><th>효과</th></tr></thead><tbody><tr><td>주문서 10%</td><td>레어</td><td>0</td><td>공용</td><td>10% 확률로 내 몬스터 하나에 공격력 +10, HP +10. 실패하면 아무 일도 없음</td></tr><tr><td>힐</td><td>노멀</td><td>1</td><td>마법사</td><td>대상 하나의 HP를 5 회복. 언데드에게는 대신 피해 3</td></tr><tr><td>디스펠</td><td>노멀</td><td>1</td><td>마법사</td><td>적 몬스터 하나의 능력과 상태를 모두 없앰</td></tr><tr><td>다크 사이트</td><td>노멀</td><td>1</td><td>도적</td><td>내 몬스터 하나에 은신</td></tr><tr><td>미스틱 도어</td><td>레어</td><td>1</td><td>마법사</td><td>내 몬스터 하나를 손패로 되돌리고, 그 카드의 MP를 2 줄임</td></tr><tr><td>메소 익스플로젼</td><td>에픽</td><td>1</td><td>도적</td><td>남은 MP를 모두 메소로 바꿔 터뜨림. MP 1마다 무작위 적에게 피해 2</td></tr><tr><td>무릉도장 수련</td><td>유니크</td><td>1</td><td>공용</td><td>내 몬스터 하나가 수련을 떠남. 내 턴이 세 번 지나면 공격력과 HP가 3배가 되어 돌아옴</td></tr><tr><td>매직 가드</td><td>노멀</td><td>2</td><td>마법사</td><td>내 몬스터 하나에 보호막</td></tr><tr><td>플레임 오브</td><td>노멀</td><td>2</td><td>마법사</td><td>대상 하나에 피해 3</td></tr><tr><td>콜드 빔</td><td>노멀</td><td>2</td><td>마법사</td><td>적 몬스터 하나에 피해 1, 빙결</td></tr><tr><td>애로우 레인</td><td>레어</td><td>2</td><td>궁수</td><td>적 몬스터 모두에 피해 1</td></tr><tr><td>럭키 세븐</td><td>레어</td><td>2</td><td>도적</td><td>적 하나에 1~7 중 무작위 피해. 7이 나오면 이 카드가 손패로 돌아옴</td></tr><tr><td>로얄스타일 쿠폰</td><td>레어</td><td>2</td><td>공용</td><td>내 몬스터 하나를 MP가 2 높은 무작위 몬스터로 변신시킴</td></tr><tr><td>홀리 심볼</td><td>노멀</td><td>3</td><td>마법사</td><td>카드 2장 뽑기</td></tr><tr><td>더블 샷</td><td>노멀</td><td>3</td><td>궁수</td><td>대상 하나에 피해 2를 두 번 (첫 발은 보호막을 벗김)</td></tr><tr><td>헤이스트</td><td>레어</td><td>3</td><td>도적</td><td>이번 턴 내 몬스터 모두에 신속. 카드 1장 뽑기</td></tr><tr><td>하이퍼 바디</td><td>레어</td><td>3</td><td>전사</td><td>내 몬스터 모두에 HP +3</td></tr><tr><td>드레인</td><td>레어</td><td>3</td><td>도적</td><td>적 하나에 피해 3. 내 캐릭터 HP 3 회복</td></tr><tr><td>암살</td><td>에픽</td><td>3</td><td>도적</td><td>공격력 5 이상인 적 몬스터 하나를 쓰러뜨림. 보호막 무시</td></tr><tr><td>샤프 아이즈</td><td>에픽</td><td>3</td><td>궁수</td><td>이번 턴 내 몬스터 모두에 공격력 +2</td></tr><tr><td>연막탄</td><td>에픽</td><td>3</td><td>도적</td><td>내 몬스터 모두에 은신. 카드 1장 뽑기</td></tr><tr><td>포이즌 미스트</td><td>에픽</td><td>3</td><td>마법사</td><td>적 몬스터 모두를 중독시킴. 중독된 몬스터는 주인의 턴이 끝날 때마다 피해 2</td></tr><tr><td>미라클 큐브</td><td>에픽</td><td>3</td><td>공용</td><td>내 몬스터 하나에 잠재능력 세 줄 (서로 다른 무작위 키워드 셋)</td></tr><tr><td>골드애플</td><td>에픽</td><td>3</td><td>공용</td><td>무작위 레전드리 카드 1장을 얻고, 그 카드의 MP를 2 줄임</td></tr><tr><td>썬더 볼트</td><td>노멀</td><td>4</td><td>마법사</td><td>적 몬스터 모두에 피해 2</td></tr><tr><td>파워 스트라이크</td><td>노멀</td><td>4</td><td>전사</td><td>대상 하나에 피해 6</td></tr><tr><td>메이플 용사</td><td>에픽</td><td>4</td><td>전사</td><td>내 몬스터 모두에 공격력 +1, HP +1. 카드 1장 뽑기</td></tr><tr><td>리인카네이션</td><td>유니크</td><td>4</td><td>전사</td><td>내 캐릭터 HP를 10 회복. 다음 내 턴까지 내 캐릭터의 HP는 1 아래로 내려가지 않음</td></tr><tr><td>럭키 다이스</td><td>유니크</td><td>4</td><td>도적</td><td>주사위 눈에 따라 꽝, 카드 2장, HP 8 회복, 적 모두 피해 3, 내 몬스터 모두 +2/+2. 6이면 전부!</td></tr><tr><td>스타포스 강화</td><td>유니크</td><td>4</td><td>공용</td><td>내 몬스터 하나를 실패할 때까지 +1/+1씩 강화. 7성 이상에서 실패하면 터짐</td></tr><tr><td>드래곤 로어</td><td>에픽</td><td>5</td><td>전사</td><td>적 몬스터 모두에 피해 4. 내 캐릭터도 피해 4를 받음</td></tr><tr><td>스나이핑</td><td>에픽</td><td>5</td><td>궁수</td><td>적 몬스터 하나를 쓰러뜨림</td></tr><tr><td>피닉스</td><td>에픽</td><td>5</td><td>궁수</td><td>불사조(3/3, 부활)를 소환. 불사조는 턴 끝마다 적 몬스터 모두에 피해 1</td></tr><tr><td>인피니티</td><td>레전드리</td><td>5</td><td>마법사</td><td>다음 내 턴이 끝날 때까지 내 모든 스킬의 MP가 0</td></tr><tr><td>블리자드</td><td>에픽</td><td>6</td><td>마법사</td><td>적 몬스터 모두에 피해 3, 빙결. 이미 빙결된 몬스터는 산산조각 나 쓰러짐</td></tr><tr><td>메기도 플레임</td><td>유니크</td><td>6</td><td>마법사</td><td>적 몬스터 하나에 피해 5. 쓰러지면 불길이 다음 적 몬스터로 옮겨붙고, 다 태우면 상대 캐릭터까지 태움</td></tr><tr><td>오버로드 마나</td><td>유니크</td><td>6</td><td>마법사</td><td>손패를 무작위 스킬로 가득 채움. 그 스킬들은 MP가 3 줄어듦</td></tr><tr><td>총알택시</td><td>유니크</td><td>6</td><td>공용</td><td>내 덱에서 무작위 몬스터 둘을 태워 와 바로 소환. 이번 턴 신속</td></tr><tr><td>쉐도우 파트너</td><td>레전드리</td><td>6</td><td>도적</td><td>내 몬스터마다 그림자를 하나씩 소환. 그림자는 효과가 같고 공격력은 절반, HP는 1</td></tr><tr><td>바하뮤트</td><td>유니크</td><td>7</td><td>마법사</td><td>바하뮤트의 화신(6/6)을 소환. 화신은 턴 끝마다 무작위 적에게 피해 3</td></tr><tr><td>폭풍의 시</td><td>레전드리</td><td>7</td><td>궁수</td><td>화살 10발을 쏴, 한 발마다 무작위 적에게 피해 1. 몬스터를 쓰러뜨릴 때마다 2발 더</td></tr><tr><td>스틸</td><td>유니크</td><td>8</td><td>도적</td><td>적 몬스터 하나를 훔쳐 내 편으로 만듦</td></tr><tr><td>생츄어리</td><td>레전드리</td><td>8</td><td>전사</td><td>적 몬스터 모두의 HP를 1로 만들고, 상대 캐릭터에 피해 5</td></tr><tr><td>타임 홀딩</td><td>레전드리</td><td>8</td><td>마법사</td><td>시간을 멈춤. 적 몬스터를 모두 빙결시키고, 상대는 다음 턴에 카드를 낼 수 없음</td></tr><tr><td>메이플월드 여신의 축복</td><td>레전드리</td><td>8</td><td>전사</td><td>이번 판 내내 내 몬스터 모두 +2/+2. 앞으로 나올 몬스터도 포함</td></tr><tr><td>리저렉션</td><td>레전드리</td><td>9</td><td>마법사</td><td>이번 판에 쓰러진 내 몬스터 중 MP가 가장 높은 셋을 온전한 HP로 되살림</td></tr><tr><td>타임 리와인드</td><td>레전드리</td><td>9</td><td>마법사</td><td>이번 판에 내가 쓴 서로 다른 스킬을 최근 것부터 5장까지 다시 씀 (대상은 무작위)</td></tr><tr><td>제네시스</td><td>레전드리</td><td>10</td><td>마법사</td><td>적 몬스터를 모두 쓰러뜨리고 내 캐릭터 HP를 10 회복. 이 카드를 MP를 1 줄여 덱에 다시 섞음</td></tr><tr><td>메테오</td><td>레전드리</td><td>10</td><td>마법사</td><td>운석 8개를 떨어뜨려, 하나마다 무작위 적에게 피해 2</td></tr><tr><td>검은 마법사의 창세</td><td>레전드리</td><td>10</td><td>마법사</td><td>모든 몬스터를 쓰러뜨림. 상대의 가장 비싼 카드 3장을 없애고, 상대 캐릭터에 피해 5</td></tr></tbody></table></div></details></div><!--/list-->
+</section>
+
+<section class="soft">
+<h2>맵을 여러 가지로 바꿔 즐겨요</h2>
+<p>맨 위 시안의 풀밭, 사막, 설원, 도시 버튼을 눌러 보세요. 맵 하나는 바닥, 장식, 몬스터 발판, 배경음악 묶음이라서 에셋만 바꾸면 새 맵이 돼요.</p>
+<div class="cols">
+<div><h3>첫 버전</h3><p>풀밭 한 곳으로 시작해요. 다만 맵을 바꿔 끼울 수 있는 구조로 처음부터 만들어요.</p></div>
+<div><h3>그다음</h3><p>사막, 설원, 도시를 더하고, 판을 시작할 때 무작위로 고르거나 플레이어가 고르게 해요. 이때 맵은 겉모습만 달라요.</p></div>
+<div><h3>모험 모드</h3><p>맵마다 규칙을 하나씩 붙여요. 예를 들어 설원에서는 턴이 끝날 때 무작위 몬스터 하나가 빙결돼요. 유저 대전은 공평하도록 규칙 없이 해요.</p></div>
+</div>
+</section>
+
+<section>
+<h2><img src="a/dice.png" alt="" width="36" height="36" style="vertical-align:-5px;image-rendering:pixelated"> 주사위 대결로 판을 뒤집어요</h2>
+<p>첫 버전이 재미있게 돌아간 다음에 넣어요. 아래 숫자는 초안이에요.</p>
+<ol><li>3턴마다 두 사람이 동시에 주사위를 굴려요.</li><li>높은 쪽이 이기고, 눈 차이가 클수록 센 보너스를 받아요. 같은 줄에 보너스가 둘이면 무작위로 하나예요.</li><li>진 쪽은 다음 대결에서 눈 +1을 받아요. 운만으로 계속 지지 않게 하려는 장치예요.</li></ol>
+<table><thead><tr><th>눈 차이</th><th>이긴 쪽 보너스</th></tr></thead><tbody>
+<tr><td>0 (비김)</td><td>둘 다 카드 1장 뽑기</td></tr>
+<tr><td>1~2</td><td>카드 1장 뽑기, 또는 내 캐릭터 HP 3 회복</td></tr>
+<tr><td>3~4</td><td>내 몬스터 하나에 공격력 +2와 HP +2, 또는 이번 턴 MP +2</td></tr>
+<tr><td>5</td><td>상대 손패에서 무작위 카드 1장 뺏어 오기</td></tr>
+</tbody></table>
+<p><b>뺏은 카드는 그 판에서만 써요.</b> 판이 끝나면 돌려주고 골드도 걸지 않아요. 골드나 카드를 영구히 잃게 하면 메월드 <a href="https://m.nexon.com/terms/699">운영정책</a>이 금지하는 베팅으로 보일 수 있어요.</p>
+<p>나중에는 "다음 대결에서 눈 +2" 같은 카드도 넣어 주사위 덱을 짤 수 있게 해요. 주사위 등급은 모험에서만 쓰고, 유저 대전에서는 모두 같은 주사위를 써요.</p>
+</section>
+
+<section class="soft">
+<h2>화면은 이 순서로 이어져요</h2>
+<figure><div class="scroll" tabindex="0" role="region" aria-label="화면 흐름도"><svg id="flow" viewBox="0 0 1100 330" role="img" aria-label="로비에서 덱을 고르고 손패를 교체한 뒤 전투와 결과를 거쳐 로비로 돌아온다" font-family="'Noto Sans KR',sans-serif"></svg></div>
+<figcaption>실선이 첫 버전이에요. 점선인 모험과 유저 대전은 같은 전투 화면을 그대로 쓰고 나중에 붙여요. 순서는 제안이라 바꿀 수 있어요.</figcaption></figure>
+</section>
+
+<section>
+<h2>승패는 서버가 정하고, 화면은 보여 주기만 해요</h2>
+<figure><div class="scroll" tabindex="0" role="region" aria-label="시스템 구조도"><svg id="arch" viewBox="0 0 1100 430" role="img" aria-label="플레이어 화면이 행동을 서버에 보내면 서버의 규칙 엔진이 판정해 결과 순서를 돌려준다" font-family="'Noto Sans KR',sans-serif"></svg></div>
+<figcaption>상대 손패는 화면으로 보내지 않아요. 처음부터 이렇게 만들면 나중에 유저 대전을 붙일 때 AI 자리에 사람만 바꿔 넣으면 돼요.</figcaption></figure>
+</section>
+
+<section class="soft">
+<h2>그림은 메월드 기본 에셋으로 만들어요</h2>
+<p>맨 위 시안을 기본 에셋만으로 만들어 봤고, 새로 그린 그림은 없어요. 캐릭터를 뺀 에셋의 번호(RUID)를 적어 두어서 메이커에서 그대로 불러올 수 있어요.</p>
+<div class="cols">
+<div><h3>메월드 리소스로 해결</h3><ul><li>몬스터와 카드 속 그림</li><li>플레이어 캐릭터(아바타)</li><li>맵 배경과 발판</li><li>타격, 화염, 냉기, 회복 이펙트</li><li>효과음과 배경음악</li></ul></div>
+<div><h3>UI도 기본 에셋으로</h3><ul><li>카드 틀은 작은 액자 에셋을 늘려서</li><li>카드 뒷면, 나무판, HP 바와 MP 바</li><li>공격력과 길막기 아이콘, 화살표</li><li>턴 종료 버튼은 시안에서 "확인" 버튼의 글자를 지워 썼어요. 메이커에서는 글자 없는 버튼을 찾아 써요</li></ul></div>
+<div><h3>찾아본 결과</h3><ul><li>스킬 50종은 모두 아이콘과 이펙트가 있어요</li><li>카드로 쓸 몬스터 82종도 모두 있어요</li><li>먼저 살펴본 12종은 모두 대기, 이동, 피격, 사망 동작이 있어요</li><li>세부 사용 조건은 <a href="https://maplestoryworlds-creators.nexon.com/ko/docs/?postId=1161">IP 활용 범위 안내</a>에서 공개 전에 확인해야 해요</li></ul></div>
+</div>
+<p style="margin-top:22px"><b>카드도 모두 메이플 몬스터와 스킬이에요.</b> 처음에는 옛 카드의 능력치를 빌렸고, 지금은 종족에 맞춰 효과를 새로 지었어요.</p>
+</section>
+
+<section>
+<h2>옛 게임에서는 규칙과 AI의 방식만 가져와요</h2>
+<div class="cols">
+<div><span class="big">132종</span>카드는 옛 게임의 398장을 옮기지 않고 메이플 몬스터와 스킬로 새로 만들었어요.</div>
+<div><span class="big">규칙 AI</span>점수를 매겨 수를 고르는 AI(중급2)를 옮겨 첫 상대로 써요. 난이도 조절도 쉬워요.</div>
+<div><span class="big">약 25만 개</span>강화학습 모델의 숫자 개수예요. 모델은 있지만 학습 코드는 이 저장소에 없어서, 첫 버전에서는 쓰지 않아요.</div>
+</div>
+<table><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>
+<tr><td>방식을 살려 mlua로 다시 쓰기</td><td>턴 진행, 공격과 사망 처리, 카드 데이터, 규칙 AI, 덱 검사, 고정 난수로 같은 판을 재현하는 방식</td></tr>
+<tr><td>나중에 가져오기</td><td>영웅 능력, 보스 특성 아이디어, 강화학습 모델</td></tr>
+<tr><td>가져오지 않기</td><td>웹 화면과 로그인 서버, 배팅, 대학과 수능 컨셉, 카드 제작기, 기출 문제 그림</td></tr>
+<tr><td>공개하면 안 되는 것</td><td>요그사론, 데스윙 같은 블리자드 캐릭터 카드, 하스스톤 카드 그림으로 보이는 이미지, 상용 음원</td></tr>
+</tbody></table>
+<h3 style="margin-top:32px">강화학습은 카드가 많아진 뒤에 값을 해요</h3>
+<p>저장된 모델을 규칙 AI와 붙여 봤어요. 기본 카드 덱에서는 400판 중 57%, 전체 카드로 만든 무작위 덱에서는 200판 중 84%를 이겼어요. 기본 카드만 쓸 때는 차이가 작아요. 카드와 규칙이 바뀌면 다시 학습하는 편이 맞고, 그러려면 옛 학습 프로젝트(card_rl2)가 필요해요.</p>
+</section>
+
+<section class="soft">
+<h2>첫 버전은 이만큼이에요</h2>
+<div class="cols">
+<div><h3>넣는 것</h3><ul><li>AI 대전 한 가지 모드</li><li>카드 132종, 30장짜리 덱 5개</li><li>HP 30, MP 최대 10, 전장 7칸</li><li>손패 교체와 후공 보정</li><li>길막기, 흡수, 드롭, 파티 같은 용어 12가지</li></ul></div>
+<div><h3>다음에 넣는 것</h3><ul><li>덱 편집과 카드 모으기</li><li>모험 모드와 보스</li><li>유저 대전</li><li>주사위 대결과 새 맵</li><li>강화학습 보스</li></ul></div>
+<div><h3>완성으로 보는 기준</h3><ul><li>시작부터 결과 화면까지 막힘없이 진행</li><li>AI끼리 1,000판을 오류 없이 완주</li><li>선공 승률이 45~55% 안</li><li>휴대폰에서도 카드 글자가 읽힘</li></ul></div>
+</div>
+</section>
+
+<section>
+<h2>만드는 순서</h2>
+<ol class="steps">
+<li><b>규칙 엔진</b><span>다 만들었어요. AI끼리 붙인 1,280판을 오류 없이 마쳤고, 선공 승률은 기본 덱끼리 55.8%, 무작위 덱끼리 54.2%예요. 목표인 45~55%를 조금 넘어서 더 맞춰야 해요.</span></li>
+<li><b>전투 화면</b><span>로비, 손패 교체, 전투, 결과 화면을 만들어 메이커에서 실행했어요. 카드를 끌어서 원하는 자리에 내고, 왼쪽에서 전투 기록을 볼 수 있어요. 고친 화면을 메이커에서 확인하는 중이에요.</span></li>
+<li><b>그림과 연출</b><span>몬스터와 스킬 이펙트는 이미 들어갔어요. 소리와 아바타, 더 화려한 연출을 붙여요.</span></li>
+<li><b>로비와 저장</b><span>덱 선택, 결과 화면, 전적 저장을 붙이고 시험 공개해요.</span></li>
+<li><b>모드 늘리기</b><span>모험, 유저 대전 순서를 제안해요.</span></li>
+</ol>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const F={"snail": [["snail_0.png", 40, 28, 18.0, 0.0]], "slime": [["slime_0.png", 64, 52, 27.0, 0.0], ["slime_1.png", 72, 52, 28.0, 0.0], ["slime_2.png", 60, 52, 26.0, 0.0]], "shroom": [["shroom_0.png", 64, 60, 27.0, 0.0], ["shroom_1.png", 64, 56, 27.0, 0.0]], "horn": [["horn_0.png", 56, 52, 27.0, 0.0], ["horn_1.png", 56, 52, 27.0, 0.0], ["horn_2.png", 56, 52, 27.0, 0.0]], "golem": [["golem_0.png", 176, 156, 90.0, 0.0], ["golem_1.png", 180, 160, 91.0, 0.0], ["golem_2.png", 180, 160, 92.0, 0.0]], "stump": [["stump_0.png", 64, 52, 31.0, 0.0]], "pig": [["pig_0.png", 68, 52, 34.0, 0.0], ["pig_1.png", 68, 48, 34.0, 0.0], ["pig_2.png", 72, 48, 34.0, 0.0]], "hit": [["hit_0.png", 72, 76, 34.0, 37.0], ["hit_1.png", 104, 120, 75.0, 60.0]], "me": [["me_0.png", 68, 84, 31.0, 2.0]], "foe": [["m2_0.png", 80, 152, 38.0, 0.0], ["m2_1.png", 80, 152, 38.0, -3.0], ["m2_2.png", 80, 152, 38.0, -7.0], ["m2_3.png", 80, 152, 38.0, -3.0]]};
+const CARDS=[{"id": 1, "type": "monster", "name": "달팽이", "cost": 1, "atk": 1, "hp": 2, "kw": [], "flavor": "느리지만 언젠가는 도착해요.", "pic": "m00", "text": "능력 없이 공격력과 HP로 싸워요."}, {"id": 4, "type": "monster", "name": "스텀프", "cost": 1, "atk": 1, "hp": 3, "kw": ["taunt"], "flavor": "그루터기인 척하다가 길을 막아요.", "pic": "m03", "text": "길막기"}, {"id": 6, "type": "monster", "name": "슬라임", "cost": 2, "atk": 1, "hp": 4, "kw": [], "flavor": "때려도 말랑해서 잘 안 터져요.", "pic": "m05", "text": "능력 없이 공격력과 HP로 싸워요."}, {"id": 10, "type": "monster", "name": "뿔버섯", "cost": 2, "atk": 2, "hp": 1, "kw": [], "flavor": "인사 대신 뿔로 콕 찔러요.", "pic": "m09", "effect": "damage", "value": 1, "text": "등장: 몬스터나 캐릭터 하나에게 피해를 1 줘요."}, {"id": 12, "type": "monster", "name": "주황버섯", "cost": 3, "atk": 3, "hp": 3, "kw": [], "flavor": "헤네시스에서 제일 유명한 버섯이에요.", "pic": "m11", "text": "능력 없이 공격력과 HP로 싸워요."}, {"id": 14, "type": "monster", "name": "리본돼지", "cost": 3, "atk": 2, "hp": 3, "kw": [], "flavor": "리본을 매 주면 힘이 난대요.", "pic": "m13", "effect": "buff", "value": 1, "text": "등장: 다른 내 몬스터 하나에게 공격력 +1, HP +1를 줘요."}, {"id": 20, "type": "monster", "name": "스톤골렘", "cost": 4, "atk": 4, "hp": 6, "kw": ["taunt"], "flavor": "천 년째 같은 자리를 지켜요.", "pic": "m19", "text": "길막기"}, {"id": 31, "type": "skill", "name": "헤이스트", "cost": 3, "effect": "haste_all", "value": 0, "kw": [], "flavor": "발이 빨라지는 도적의 보조 스킬", "pic": "s00", "text": "이번 턴에 나온 몬스터를 포함해 내 몬스터 모두에게 신속을 줘요."}, {"id": 35, "type": "skill", "name": "플레임 오브", "cost": 2, "effect": "damage", "value": 3, "kw": [], "flavor": "불덩이를 날리는 불 속성 스킬", "pic": "s04", "text": "몬스터나 캐릭터 하나에게 피해를 3 줘요."}],BY=Object.fromEntries(CARDS.map(c=>[c.name,c]));
+const hot=(name,at,s)=>`<g class="hot" tabindex="0" role="button" data-card="${name}" data-at="${at}" aria-label="${name} 카드 자세히 보기">${s}</g>`;
+const im=(n,x,y,w,h,o='')=>`<image href="a/${n}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${o}/>`;
+const spr=(n,x,y,k,f=1)=>`<g transform="translate(${x} ${y}) scale(${f*k} ${k})">${F[n].map(([s,w,h,px,py],i)=>`<image class="fr" data-n="${F[n].length}" data-i="${i}" href="a/${s}" x="${-px}" y="${py-h}" width="${w}" height="${h}" ${i?'visibility="hidden"':''}/>`).join('')}</g>`;
+const out=(x,y,s,t,c='#fff',a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" stroke="#2b1a10" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="${a}">${t}</text>`;
+const hp=(x,y,w,v,m,t)=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="16" rx="3" fill="#2b1a10"/><svg x="${x-w/2+2}" y="${y+2}" width="${(w-4)*v/m}" height="12" viewBox="6 4 20 7" preserveAspectRatio="none"><image href="a/hp.png" width="40" height="16"/></svg>${out(x,y+15,17,t||v)}`;
+const X=i=>286+i*118,OY=196,MY=430;
+const pad=(x,y,e)=>`<g class="pad" ${e?'opacity=".5"':''}>${im('pad',x-52,y-12,104,54)}</g>`;
+const badge=(x,y,k,a,hpv,low)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-62" y="-19" width="124" height="38" rx="10" fill="#2b1a10" stroke="#fff3d6" stroke-width="2"/>${im('swords',-58,-16,35,32)}${out(-9,12,33,a,'#ffe34d')}${im('heart',10,-18,46,37)}${out(33,11,30,hpv,low?'#ffd0c8':'#fff')}</g>`;
+const mob=(n,name,x,y,f,k,top,v,dim)=>{const c=BY[name],g=c.kw.includes('taunt'),dy=g?(f>0?18:-18):0;y+=dy;return hot(name,x+','+y+','+v,`<rect x="${x-58}" y="${y-top}" width="116" height="${top+56}" fill="transparent"/><g ${dim?'opacity=".45"':''}>`+pad(x,y)+spr(n,x,y+(g?-8:6),k,f)+(g?im('fence',x-63,y-36,126,62)+`<rect x="${x-37}" y="${y-top-24}" width="74" height="25" rx="7" fill="#ffd21f" stroke="#2b1a10" stroke-width="3"/><text x="${x}" y="${y-top-5}" font-size="18" fill="#2b1a10" text-anchor="middle">길막기</text>`:'')+hp(x,y-top+4,70,v,c.hp,' ')+badge(x,y+36,.86,c.atk,v,v<c.hp)+'</g>')};
+const card=(x,y,name,pic,txt,sel)=>{const c=BY[name],s=c.type=='skill';return hot(name,(x+69)+','+(y+20)+',',`<g transform="translate(${x} ${y})">${sel?'<rect x="-5" y="-5" width="148" height="196" rx="12" fill="#ffe34d"/>':''}${im(s?'cards':'cardm',0,0,138,186)}<rect x="14" y="32" width="110" height="60" rx="4" fill="${s?'#4a3b63':'#bfe6f2'}"/>${pic}<rect x="-6" y="-6" width="34" height="34" rx="8" fill="#1f7fd6" stroke="#2b1a10" stroke-width="3"/>${out(11,19,22,c.cost)}<text x="78" y="25" font-size="16" fill="#3a2414" text-anchor="middle">${name}</text>${txt.map((t,i)=>`<text x="69" y="${(s?115:txt.length>1?110:122)+i*19}" font-size="15" fill="#3a2414" text-anchor="middle">${t}</text>`).join('')}${s?'':badge(71,160,.8,c.atk,c.hp)}</g>`)};
+$('battle').innerHTML=`<g id="ground"></g>
+${Array.from({length:12},(_,i)=>im('plank',i*110-10,282,112,20)).join('')}
+<g id="deco"></g>
+${[0,1,2,3].map(i=>im('back',545+i*50,-22,48,80)).join('')}${im('back',420,-6,48,80)}${out(444,92,17,'덱 18')}
+${[0,1,5,6].map(i=>pad(X(i),OY,1)).join('')}${[0,4,5,6].map(i=>pad(X(i),MY,1)).join('')}
+${mob('golem','스톤골렘',X(2),OY,1,.72,132,6)}${mob('horn','뿔버섯',X(3),OY,1,1.45,100,1,1)}${mob('pig','리본돼지',X(4),OY,1,1.4,96,3,1)}
+${mob('slime','슬라임',X(1),MY,-1,1.4,94,4)}${mob('stump','스텀프',X(2),MY,-1,1.4,94,3)}${mob('shroom','주황버섯',X(3),MY,-1,1.4,104,2)}
+<g opacity=".45">${pad(1180,206)}${spr('foe',1180,212,.85)}</g>${hp(1180,44,130,18,30,'18 / 30')}
+${pad(100,450)}${spr('me',100,456,1.49,-1)}${hp(100,308,130,24,30,'24 / 30')}
+<g pointer-events="none">${spr('hit',X(2)+6,OY-46,.85)}</g>
+<g pointer-events="none" transform="translate(${X(2)+62} 296) rotate(-22)">${im('arrow',-24,-32,48,62)}</g>
+${Array.from({length:3},(_,i)=>im('wood',i*480,540,480,180)).join('')}${Array.from({length:12},(_,i)=>im('plank',i*110-10,532,112,20)).join('')}
+${out(28,592,24,'MP 4 / 6','#fff','start')}<rect x="26" y="606" width="236" height="26" rx="13" fill="#1a120c"/><svg x="29" y="609" width="92" height="20" viewBox="0 0 57 16" preserveAspectRatio="none"><image href="a/mp.png" width="144" height="16"/></svg>${Array.from({length:9},(_,i)=>`<rect x="${49+i*23}" y="608" width="2" height="22" fill="#1a120c"/>`).join('')}<rect x="167" y="609" width="92" height="20" fill="#000" opacity=".45"/>
+${im('back',28,642,40,66)}${out(80,684,19,'덱 17','#fff','start')}
+${card(290,528,'달팽이',spr('snail',69,88,1.7,-1),['능력 없음'])}${card(436,516,'주황버섯',spr('shroom',69,90,.94,-1),['능력 없음'],1)}${card(582,528,'플레임 오브',im('orb',45,38,48,48),['몬스터나 캐릭터','하나에게','피해 3'])}${card(728,528,'헤이스트',im('haste',45,38,48,48),['내 몬스터 모두','나온 턴에도','바로 공격'])}${card(874,528,'스톤골렘',spr('golem',69,90,.36,-1),['길막기'])}
+${im('btn',1040,590,220,84)}${out(1150,643,31,'턴 종료')}
+<rect x="1030" y="262" width="176" height="42" rx="8" fill="#2b1a10"/>${out(1118,291,21,'내 턴 0:42')}`;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let t=0;const fr=[...document.querySelectorAll('.fr')].filter(e=>e.dataset.n>1);setInterval(()=>{t++;for(const e of fr)e.setAttribute('visibility',t%e.dataset.n==e.dataset.i?'visible':'hidden')},200)}
+const tile=(n,w,h)=>{let s='';for(let y=0;y<560;y+=h)for(let x=0;x<1280;x+=w)s+=im(n,x,y,w+3,h+3);return s};
+const MAPS={
+grass:{pad:['pad',-52,-12,104,54],g:()=>im('bg',0,0,1280,720),d:()=>im('bush1',-60,-14,272,92)+im('bush2',960,-34,344,96)+im('grass',-30,232,272,88)+im('grass',1030,232,272,88)+im('bush1',1070,470,272,92)},
+sand:{pad:['pad_stump',-50,-10,100,52],g:()=>tile('sand',404,404),d:()=>im('cactus1',-40,-30,227,144)+im('cactus2',215,14,92,80)+im('rock',860,-60,162,148)+im('cactus2',1196,440,92,80)+im('rock',-70,160,144,131)},
+snow:{pad:['pad_snow',-46,-20,92,72],g:()=>tile('snow',100,100),d:()=>im('pine',-6,-20,92,140)+im('pine',88,-44,92,140)+im('pine',910,-58,92,140)+im('pine',1000,-40,92,140)+im('pine',1204,370,92,140)+im('pine',-34,150,92,140)},
+city:{pad:['pad_stone',-56,-20,112,56],g:()=>tile('stone',180,120),d:()=>im('sign',-4,-30,198,209)+im('bin',900,-4,128,80)+im('bin',1170,454,128,80)}};
+const setMap=k=>{const m=MAPS[k];$('ground').innerHTML=m.g();$('deco').innerHTML=m.d();document.querySelectorAll('#battle .pad image').forEach(e=>{const w=+e.dataset.x||(e.dataset.x=+e.getAttribute('x')+52,+e.dataset.x),q=+e.dataset.y||(e.dataset.y=+e.getAttribute('y')+12,+e.dataset.y),[n,a,b,c,d]=m.pad;e.setAttribute('href','a/'+n+'.png');e.setAttribute('x',w+a);e.setAttribute('y',q+b);e.setAttribute('width',c);e.setAttribute('height',d)});document.querySelectorAll('#maps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==k))};
+['pad_stump','pad_snow','pad_stone','sand','snow','stone','sign','bin','pine','rock','cactus1','cactus2',...CARDS.map(c=>c.pic)].forEach(n=>{new Image().src='a/'+n+'.png'});
+setMap('grass');$('maps').onclick=e=>{const b=e.target.closest('button');if(b)setMap(b.dataset.m)};
+const KW={taunt:['길막기','이 몬스터가 있으면 상대는 다른 대상보다 먼저 이 몬스터를 공격해야 해요.'],shield:['보호막','처음 받는 피해를 한 번 막아요.'],rush:['신속','나온 턴에 바로 적 몬스터를 공격할 수 있어요.'],charge:['기습','나온 턴에 상대 캐릭터까지 바로 공격할 수 있어요.'],revive:['부활','처음 쓰러지면 HP 1로 다시 일어나요.'],freeze:['빙결','다음 공격 기회를 한 번 잃어요.'],enter:['등장','손에서 낼 때 한 번 발동해요.']};
+const keys=c=>[...c.kw,...(c.effect=='haste_all'?['rush']:c.effect=='give_shield'?['shield']:c.effect=='freeze'?['freeze']:[]),...(c.type=='monster'&&c.effect?['enter']:[])];
+const detail=(c,v)=>`<div class="dh"><b>${c.cost}</b><strong>${c.name}</strong></div><div class="dp ${c.type}"><img src="a/${c.pic}.png" alt=""></div><p class="dt">${c.type=='skill'?'스킬 카드':'몬스터 카드'}, MP ${c.cost}</p>${c.type=='monster'?`<p class="ds"><span><img src="a/swords.png" alt="">공격력 ${c.atk}</span><span><img src="a/heart.png" alt="">HP ${v&&v!=c.hp?v+' / ':''}${c.hp}</span></p>`:''}${c.kw.length&&!c.effect?'':`<p>${c.text}</p>`}${keys(c).map(k=>`<p class="dk"><b>${KW[k][0]}</b> ${KW[k][1]}</p>`).join('')}<p class="df">${c.flavor}</p>`;
+const tip=$('tip'),st=$('battle');
+const showTip=g=>{const [x,,v]=g.dataset.at.split(',');tip.innerHTML=detail(BY[g.dataset.card],v);tip.hidden=false;const k=st.clientWidth/1280,w=tip.offsetWidth;const sc=st.closest('.scroll'),a=sc.scrollLeft,b=a+sc.clientWidth;let l=x*k+72*k+8;if(l+w>b-8)l=x*k-72*k-8-w;tip.style.left=Math.max(a+6,Math.min(l,b-w-6))+'px';tip.style.top=Math.max(4,Math.min((st.clientHeight-tip.offsetHeight)/2,40))+'px'};
+const hideTip=()=>{tip.hidden=true};
+document.querySelectorAll('.hot').forEach(g=>{g.addEventListener('pointerenter',()=>showTip(g));g.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')hideTip()});g.addEventListener('focus',()=>showTip(g));g.addEventListener('blur',hideTip);g.addEventListener('click',()=>showTip(g))});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')hideTip()});
+
+const mk=(id)=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs>`;
+const box=(x,y,w,h,t,s=[],o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--panel)" stroke="${o==='hot'?'var(--hot)':'currentColor'}" stroke-width="${o==='hot'?4:2}" ${o==='dash'?'stroke-dasharray="8 6"':''}/><text x="${x+w/2}" y="${y+30}" font-size="18" font-weight="700" fill="currentColor" text-anchor="middle">${t}</text>${s.map((l,i)=>`<text x="${x+w/2}" y="${y+56+i*21}" font-size="14" fill="currentColor" text-anchor="middle">${l}</text>`).join('')}`;
+const ln=(m,d,t,x,y,dash)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5" ${dash?'stroke-dasharray="8 6"':''} marker-end="url(#${m})"/>${t?`<text x="${x}" y="${y}" font-size="14" fill="currentColor" text-anchor="middle">${t}</text>`:''}`;
+$('flow').innerHTML=mk('a')+box(10,30,150,88,'로비',['모드 고르기'])+box(240,30,150,88,'덱 고르기',['기본 덱 2개'])+box(470,30,150,88,'손패 교체',['바꿀 카드 선택'])+box(700,30,150,88,'전투',['턴 반복'],'hot')+box(930,30,150,88,'결과',['승패와 전적'])
++ln('a','M160 74H238','AI 대전',199,62)+ln('a','M390 74H468')+ln('a','M620 74H698')+ln('a','M850 74H928','HP 0',889,62)
++ln('a','M1005 118V166H85V120','다시 로비로',545,158)
++box(240,226,150,88,'모험 지도',['보스 고르기'],'dash')+box(470,226,150,88,'상대 찾기',['유저 대전'],'dash')
++ln('a','M50 118V270H238','',0,0,1)+ln('a','M50 270V322H440V270H468','',0,0,1)+ln('a','M390 250H430V190H740V120','',0,0,1)+ln('a','M620 270H790V120','나중에 추가',850,240,1);
+$('arch').innerHTML=mk('b')+`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5"><rect x="8" y="40" width="270" height="380" rx="16"/><rect x="430" y="40" width="330" height="380" rx="16"/><rect x="880" y="40" width="212" height="380" rx="16"/></g><g font-size="17" font-weight="700" fill="currentColor"><text x="12" y="26">플레이어 화면</text><text x="434" y="26">메월드 서버</text><text x="884" y="26">데이터</text></g>`
++box(30,70,226,110,'입력',['카드 끌어서 내기','공격 대상 고르기'])+box(30,280,226,110,'연출',['몬스터 동작, 이펙트','숫자와 효과음 재생'])
++box(460,60,270,86,'전투 진행',['순서와 제한 시간 관리'])+box(460,178,270,100,'규칙 엔진',['낼 수 있는지 검사','피해, 사망, 승패 계산'],'hot')+box(460,318,270,86,'규칙 AI',['가능한 수마다 점수 계산'])
++box(900,70,172,100,'카드표',['능력치, 효과','그림 번호'])+box(900,290,172,100,'저장소',['덱, 전적'])
++ln('b','M256 104H458','행동 요청',354,94)+ln('b','M460 250H350V335H258','결과 순서대로',354,240)
++ln('b','M560 146V176')+ln('b','M560 318V280','고른 수',522,304)+ln('b','M640 278V316','현재 상황',690,302)
++ln('b','M900 140H820V215H732','카드 읽기',784,206)+ln('b','M730 90H845V340H898','판이 끝나면 저장',818,384);
+}
+</script></body></html>

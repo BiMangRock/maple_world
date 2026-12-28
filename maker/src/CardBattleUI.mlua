@@ -1,0 +1,2198 @@
+@Logic
+script CardBattleUI extends Logic
+
+	-- 화면을 그리고 누른 것을 서버에 알린다. 규칙 판정은 하지 않는다
+	property Entity root = ""
+
+	property Entity defaultGroup = "43c6c6ce-7ffe-4e42-8911-a5c27c577d37"
+
+	property table ents = {}
+
+	property table links = {}
+
+	property table view = nil
+
+	property table queue = {}
+
+	property table slots = {}
+
+	property table picks = {}
+
+	property table numbers = {}
+
+	property integer numberAt = 0
+
+	property boolean playing = false
+
+	property number beat = 0
+
+	property boolean waiting = false
+
+	property string selKind = ""
+
+	property integer selUid = 0
+
+	property integer deck = 1
+
+	property integer level = 2
+
+	property integer toastTimer = 0
+
+	-- 끌기. dragKind 는 "play"(손패) 나 "attack"(내 몬스터), dropAt 은 몬스터를 세울 자리(0 이면 맨 끝)
+	property string dragKind = ""
+
+	property number dragEnd = 0
+
+	property integer dropAt = 0
+
+	property table handX = {}
+
+	-- 연출하는 동안 화면에 보이는 손패. held 는 내 카드 목록, heldFoe 는 상대 카드 수
+	property table held = {}
+
+	property integer heldFoe = 0
+
+	-- 이펙트. fxAt 은 마지막에 쓴 자리(X1~X16), hitBy 는 지금 피해를 주는 카드 번호
+	property integer fxAt = 0
+
+	property table fxTimers = {}
+
+	property integer hitBy = 0
+
+	-- 연출하는 동안 화면에 서 있는 몬스터. 한 사람마다 { uid, id, atk, hp, maxHp, kw, gone ... } 목록이고 gone 은 사라질 몬스터다
+	property table boards = {}
+
+	-- 손에서 전장으로 날아올 카드 { card, x, y, k }. 없으면 nil
+	property any flying = nil
+
+	-- 내가 카드를 놓은 자리. 카드가 여기서부터 날아간다
+	property any dropFrom = nil
+
+	-- 화살표가 가리키는 곳
+	property any aim = nil
+
+	property boolean aimOn = false
+
+	property boolean mute = false
+
+	property table heard = {}
+
+	-- 하늘에서 떨어지는 이펙트가 땅에 닿을 때까지 기다릴 시간
+	property number hold = 0
+
+	-- 전투 기록. logs 는 { text, color, card } 목록, logBack 은 위로 올려 본 줄 수, names 는 몬스터 uid 로 찾는 카드 번호
+	property table logs = {}
+
+	property integer logBack = 0
+
+	property table names = {}
+
+	-- ---------- 준비 ----------
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		-- 기본 화면(조이스틱, 채팅)을 끄고 로비를 보여 준다
+		self.ents = {}
+		self.links = {}
+		self.queue = {}
+		self.slots = {}
+		self.picks = {}
+		self.numbers = {}
+		self.fxTimers = {}
+		if isvalid(self.defaultGroup) then
+			self.defaultGroup.Enable = false
+		end
+		self.root.Enable = true
+		for i = 1, 7 do
+			local n = i
+			self:Click("Battle/M" .. n, function() self:OnBoard(1, n) end)
+			self:Click("Battle/F" .. n, function() self:OnBoard(2, n) end)
+			self:Drag("Battle/M" .. n, function() self:BeginAttack(n) end, function(p) self:MoveAttack(p) end, function(p) self:DropAttack(p) end)
+			self:Hover("Battle/M" .. n, function() self:HoverBoard(1, n) end)
+			self:Hover("Battle/F" .. n, function() self:HoverBoard(2, n) end)
+		end
+		for i = 1, 10 do
+			local n = i
+			self:Click("Battle/H" .. n, function() self:OnHand(n) end)
+			self:Drag("Battle/H" .. n, function() self:BeginCard(n) end, function(p) self:MoveCard(n, p) end, function(p) self:DropCard(n, p) end)
+			self:Hover("Battle/Log/L" .. n, function() self:HoverLog(n) end)
+			self:Hover("Battle/H" .. n, function() self:HoverHand(n) end)
+		end
+		for i = 1, 5 do
+			local n = i
+			self:Click("Lobby/D" .. n, function() self:PickDeck(n) end)
+		end
+		for i = 1, 4 do
+			local n = i
+			self:Click("Mull/G" .. n, function() self:OnMulligan(n) end)
+		end
+		self:Click("Battle/HeroM", function() self:OnTarget({ seat = 1, id = 0 }) end)
+		self:Click("Battle/HeroF", function() self:OnTarget({ seat = 2, id = 0 }) end)
+		self:Click("Battle/Field", function() self:OnField() end)
+		self:Click("Battle/End", function() self:OnEnd() end)
+		self:Click("Battle/LogUp", function() self:DrawLog(self.logBack + 5) end)
+		self:Click("Battle/LogDown", function() self:DrawLog(self.logBack - 5) end)
+		self:Click("Battle/Mute", function() self:ToggleMute() end)
+		self:Click("Battle/Quit", function() self:GoLobby() end)
+		self:Click("Mull/Ok", function() self:SendMulligan() end)
+		self:Click("Lobby/Easy", function() self:PickLevel(1) end)
+		self:Click("Lobby/Normal", function() self:PickLevel(2) end)
+		self:Click("Lobby/Start", function() self:StartGame() end)
+		self:Click("Result/Again", function() self:StartGame() end)
+		self:Click("Result/Lobby", function() self:GoLobby() end)
+		local decks = _CardData:Cards().decks
+		for i = 1, 5 do
+			local d = decks[i]
+			self:Show("Lobby/D" .. i, d ~= nil)
+			if d ~= nil then
+				self:Text("Lobby/D" .. i .. "/Name", d.name .. " 덱")
+				self:Text("Lobby/D" .. i .. "/Info", d.info or "")
+				local art = _CardData:Art()[d.face]
+				self:Monster("Lobby/D" .. i .. "/Mon", art, art, -45, 1.15, false)
+			end
+		end
+		self:PickDeck(1)
+		self:PickLevel(2)
+		self:GoLobby()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEndPlay()
+		-- 이은 이벤트를 모두 푼다
+		for _, l in ipairs(self.links) do
+			if isvalid(l.entity) then
+				l.entity:DisconnectEvent(l.kind, l.link)
+			end
+		end
+		self.links = {}
+		if self.toastTimer > 0 then
+			_TimerService:ClearTimer(self.toastTimer)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 대상을 고르는 동안 시작점에서 마우스까지 화살표를 그린다
+		if self.view == nil or self.playing or self.waiting or self.selKind == "" then
+			if self.aimOn and not self.playing then
+				self:HideArrow()
+			end
+			return
+		end
+		local acts = self:Acts(self.selKind, self.selUid)
+		if #acts == 0 or acts[1].target == nil then
+			return
+		end
+		local from = self:AimFrom()
+		if self.dragKind == "" then
+			self.aim = _UILogic:ScreenToUIPosition(_InputService:GetCursorPosition())
+		elseif self.dragKind == "play" and self:Card(from.id).type == "monster" then
+			-- 몬스터 카드는 자리를 먼저 정하고, 놓은 다음에 대상을 고른다
+			return
+		end
+		if self.aim == nil then
+			return
+		end
+		local t, hot = self:TargetAt(self.aim), nil
+		if t ~= nil then
+			for _, a in ipairs(acts) do
+				if a.target.seat == t.seat and a.target.id == t.id then
+					hot = self:Where(t.seat, t.id)
+				end
+			end
+		end
+		if hot ~= nil then
+			self:Arrow(from, hot, true)
+		else
+			self:Arrow(from, self.aim, false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method table AimFrom()
+		-- 화살표가 시작하는 곳. 고른 몬스터, 설 자리, 손패 가운데 하나다
+		if self.selKind == "attack" then
+			return self.slots[self.selUid]
+		end
+		for i, h in ipairs(self.view.seats[1].hand) do
+			if h.uid == self.selUid then
+				if self.dropAt > 0 then
+					local at = self:Ent("Battle/Gap").UITransformComponent.anchoredPosition
+					return { x = at.x, y = at.y + 60, id = h.id }
+				end
+				return { x = self.handX[i], y = -230, id = h.id }
+			end
+		end
+		return { x = 0, y = -230, id = 0 }
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Angle(number dx, number dy)
+		-- 오른쪽을 0 으로 잰 각도
+		local far = math.sqrt(dx * dx + dy * dy)
+		if far < 0.01 then
+			return 0
+		end
+		local turn = math.deg(math.acos(math.max(-1, math.min(1, dx / far))))
+		if dy < 0 then
+			turn = -turn
+		end
+		return turn
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Arrow(any from, any to, boolean hot)
+		-- 휘어진 화살표를 그린다. hot 이면 고를 수 있는 대상 위라는 뜻으로 붉어지고 과녁이 뜬다
+		self.aimOn = true
+		local dx, dy = to.x - from.x, to.y - from.y
+		local far = math.sqrt(dx * dx + dy * dy)
+		-- 가운데를 옆으로 밀어 활처럼 휘게 한다
+		local cx, cy = from.x + dx / 2 - dy * 0.12, from.y + dy / 2 + math.abs(dx) * 0.12
+		local count = math.min(16, math.floor(far / 44))
+		local color = Color(1, 0.85, 0.2, 1)
+		if hot then
+			color = Color(1, 0.25, 0.15, 1)
+		end
+		for i = 1, 16 do
+			local path = "Battle/L" .. i
+			self:Show(path, i <= count)
+			if i <= count then
+				local t = i / (count + 1)
+				self:Place(path, (1 - t) * (1 - t) * from.x + 2 * t * (1 - t) * cx + t * t * to.x, (1 - t) * (1 - t) * from.y + 2 * t * (1 - t) * cy + t * t * to.y)
+				self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, self:Angle((1 - t) * (cx - from.x) + t * (to.x - cx), (1 - t) * (cy - from.y) + t * (to.y - cy)))
+				self:Ent(path).SpriteGUIRendererComponent.Color = color
+			end
+		end
+		self:Show("Battle/Head", true)
+		self:Place("Battle/Head", to.x, to.y)
+		self:Ent("Battle/Head").UITransformComponent.UIRotation = Vector3(0, 0, self:Angle(to.x - cx, to.y - cy))
+		self:Show("Battle/Aim", hot)
+		self:Place("Battle/Aim", to.x, to.y)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void HideArrow()
+		self.aimOn = false
+		for i = 1, 16 do
+			self:Show("Battle/L" .. i, false)
+		end
+		self:Show("Battle/Head", false)
+		self:Show("Battle/Aim", false)
+	end
+
+	-- ---------- 소리 ----------
+	@ExecSpace("ClientOnly")
+	method void Sound(any id)
+		-- 소리를 한 번 낸다. 같은 소리가 잇따르거나 여러 소리가 한꺼번에 나면 건너뛴다
+		if id == nil or self.mute then
+			return
+		end
+		local now, busy = _UtilLogic.ElapsedSeconds, 0
+		local recent = {}
+		for _, h in ipairs(self.heard) do
+			if now - h.at < 0.25 then
+				recent[#recent + 1] = h
+				if h.id == id then
+					return
+				end
+				busy = busy + 1
+			end
+		end
+		self.heard = recent
+		if busy >= 3 then
+			return
+		end
+		recent[#recent + 1] = { id = id, at = now }
+		_SoundService:PlaySound(id, 0.55)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Sfx(string kind)
+		self:Sound(_CardData:Sounds().common[kind])
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Voice(integer id, string kind)
+		-- 카드(몬스터나 스킬)의 소리. 없으면 공통 소리를 낸다
+		local list = _CardData:Sounds().card[id]
+		if list ~= nil and list[kind] ~= nil then
+			self:Sound(list[kind])
+		else
+			self:Sfx(kind)
+		end
+	end
+
+	-- ---------- 작은 도구 ----------
+	@ExecSpace("ClientOnly")
+	method Entity Ent(string path)
+		-- "Battle/M1/Mon" 처럼 적은 길로 화면 조각을 찾고 기억해 둔다
+		local e = self.ents[path]
+		if e == nil then
+			e = self.root
+			for name in string.gmatch(path, "[^/]+") do
+				e = e:GetChildByName(name)
+				if e == nil then
+					log_error("화면 조각이 없어요: " .. path)
+					return nil
+				end
+			end
+			self.ents[path] = e
+		end
+		return e
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Click(string path, any fn)
+		-- 버튼에 할 일을 잇는다. 끌다가 놓은 것은 누른 것으로 치지 않는다
+		local e = self:Ent(path)
+		self.links[#self.links + 1] = { entity = e, kind = ButtonClickEvent, link = e:ConnectEvent(ButtonClickEvent, function()
+			if self.dragKind == "" and _UtilLogic.ElapsedSeconds - self.dragEnd > 0.15 then
+				fn()
+			end
+		end) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Drag(string path, any begin, any move, any drop)
+		-- 끌기 시작, 끄는 중, 놓기를 잇는다. move 와 drop 은 화면 가운데가 (0, 0) 인 위치를 받는다
+		local e = self:Ent(path)
+		self.links[#self.links + 1] = { entity = e, kind = UITouchBeginDragEvent, link = e:ConnectEvent(UITouchBeginDragEvent, begin) }
+		self.links[#self.links + 1] = { entity = e, kind = UITouchDragEvent, link = e:ConnectEvent(UITouchDragEvent, function(event)
+			if self.dragKind ~= "" then
+				move(_UILogic:ScreenToUIPosition(event.TouchPoint))
+			end
+		end) }
+		self.links[#self.links + 1] = { entity = e, kind = UITouchEndDragEvent, link = e:ConnectEvent(UITouchEndDragEvent, function(event)
+			if self.dragKind ~= "" then
+				self.dragKind = ""
+				self.dragEnd = _UtilLogic.ElapsedSeconds
+				drop(_UILogic:ScreenToUIPosition(event.TouchPoint))
+			end
+		end) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Hover(string path, any fn)
+		-- 마우스가 올라오면 fn 을 부르고, 나가면 자세한 카드를 닫는다
+		local e = self:Ent(path)
+		self.links[#self.links + 1] = { entity = e, kind = UITouchEnterEvent, link = e:ConnectEvent(UITouchEnterEvent, fn) }
+		self.links[#self.links + 1] = { entity = e, kind = UITouchExitEvent, link = e:ConnectEvent(UITouchExitEvent, function() self:Show("Battle/Detail", false) end) }
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Show(string path, boolean on)
+		self:Ent(path).Enable = on
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Text(string path, string text)
+		self:Ent(path).TextGUIRendererComponent.Text = text
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Num(string path, number n)
+		-- 숫자를 소수점 없이 쓴다
+		self:Text(path, tostring(math.floor(n)))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Place(string path, number x, number y)
+		self:Ent(path).UITransformComponent.anchoredPosition = Vector2(x, y)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Alpha(string path, number a)
+		self:Ent(path).CanvasGroupComponent.GroupAlpha = a
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Scale(string path, number k)
+		self:Ent(path).UITransformComponent.UIScale = Vector3(k, k, 1)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Image(string path, string ruid)
+		self:Ent(path).SpriteGUIRendererComponent.ImageRUID = DataRef(ruid)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Monster(string path, table pic, table art, number foot, number scale, boolean flip)
+		-- 몬스터 그림을 놓는다. pic 은 서 있는 그림(art)이나 다른 동작이고, 어느 동작이든 기준점이 같은 자리에 온다
+		local x = art.x
+		if flip then
+			x = -x
+		end
+		self:Image(path, pic.r or pic.stand)
+		self:Ent(path).UITransformComponent.RectSize = Vector2(pic.w * scale, pic.h * scale)
+		self:Place(path, x * scale, foot + art.y * scale)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Toast(string text)
+		-- 화면 가운데에 짧은 안내를 띄운다
+		self:Text("Toast/Text", text)
+		self:Show("Toast", true)
+		if self.toastTimer > 0 then
+			_TimerService:ClearTimer(self.toastTimer)
+		end
+		self.toastTimer = _TimerService:SetTimerOnce(function()
+			self.toastTimer = 0
+			self:Show("Toast", false)
+		end, 1.4)
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Card(integer id)
+		return _CardCore:Engine().Cards[id]
+	end
+
+	-- ---------- 로비, 손패 교체, 결과 ----------
+	@ExecSpace("ClientOnly")
+	method void Screen(string name)
+		-- 한 화면만 켠다. 손패 교체와 결과는 전투 화면 위에 겹친다
+		self:Show("Lobby", name == "Lobby")
+		self:Show("Battle", name ~= "Lobby")
+		self:Show("Mull", name == "Mull")
+		self:Show("Result", name == "Result")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void ToggleMute()
+		self.mute = not self.mute
+		if self.mute then
+			self:Text("Battle/Mute/Label", "소리 켜기")
+		else
+			self:Text("Battle/Mute/Label", "소리 끄기")
+			self:Sfx("click")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void GoLobby()
+		if self.view ~= nil then
+			_CardBattle:RequestLeave()
+		end
+		self.view = nil
+		self.queue = {}
+		self:HideArrow()
+		self:Place("Battle", 0, 0)
+		self:Screen("Lobby")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickDeck(integer n)
+		self.deck = n
+		for i = 1, 5 do
+			self:Show("Lobby/D" .. i .. "/On", i == n)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PickLevel(integer n)
+		self.level = n
+		self:Show("Lobby/Easy/On", n == 1)
+		self:Show("Lobby/Normal/On", n == 2)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void StartGame()
+		-- 서버에 새 판을 부탁한다
+		self.view = nil
+		self.queue = {}
+		self.picks = {}
+		self.logs = {}
+		self.names = {}
+		self:DrawLog(0)
+		self.waiting = true
+		_CardBattle:RequestStart(self.deck, self.level)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnMulligan(integer n)
+		self.picks[n] = not self.picks[n]
+		self:Show("Mull/G" .. n .. "/Swap", self.picks[n])
+	end
+
+	@ExecSpace("ClientOnly")
+	method void SendMulligan()
+		if self.waiting then
+			return
+		end
+		local s = ""
+		for i = 1, 4 do
+			if self.picks[i] then
+				s = s .. tostring(i)
+			end
+		end
+		self.waiting = true
+		_CardBattle:RequestMulligan(s)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawMulligan()
+		-- 처음 받은 카드를 보여 준다
+		local hand = self.view.seats[1].hand
+		for i = 1, 4 do
+			local h = hand[i]
+			self:Show("Mull/G" .. i, h ~= nil)
+			if h ~= nil then
+				self.picks[i] = false
+				self:Show("Mull/G" .. i .. "/Swap", false)
+				self:DrawCard("Mull/G" .. i, h.id, 0)
+				self:Place("Mull/G" .. i, (i - (#hand + 1) / 2) * 300, 10)
+			end
+		end
+	end
+
+	-- ---------- 그리기 ----------
+	@ExecSpace("ClientOnly")
+	method void DrawCard(string path, integer id, integer cut)
+		-- 카드 한 장을 그린다. cut 은 줄어든 비용이다
+		local c = self:Card(id)
+		local art = _CardData:Art()[id]
+		local monster = c.type == "monster"
+		self:Ent(path .. "/Frame").SpriteGUIRendererComponent.Color = Color.FromHexCode(_CardData:Cards().rarity[c.rarity].color)
+		self:Show(path .. "/Skill", not monster)
+		self:Num(path .. "/Cost", math.max(0, c.cost - cut))
+		self:Text(path .. "/Name", c.name)
+		self:Text(path .. "/Text", c.text)
+		self:Show(path .. "/Stat", monster)
+		if monster then
+			self:Num(path .. "/Stat/Atk", c.atk)
+			self:Num(path .. "/Stat/Hp", c.hp)
+		end
+		self:Show(path .. "/Art", art ~= nil)
+		local box = self:Ent(path .. "/Sky").UITransformComponent
+		if art ~= nil and art.stand == nil then
+			-- 아이콘도 기준점(ix, iy)이 자리 가운데에 오므로, 그림의 가운데가 칸 가운데에 오게 옮긴다
+			local k = math.min(box.RectSize.x * 0.94 / art.iw, box.RectSize.y * 0.94 / art.ih)
+			self:Image(path .. "/Art", art.icon)
+			self:Ent(path .. "/Art").UITransformComponent.RectSize = Vector2(art.iw * k, art.ih * k)
+			self:Place(path .. "/Art", (art.ix - art.iw / 2) * k, box.anchoredPosition.y + (art.iy - art.ih / 2) * k)
+		elseif art ~= nil then
+			-- 그림 칸 안에 들어가게 줄인다
+			local k = math.min(box.RectSize.x * 0.94 / art.vw, box.RectSize.y * 0.92 / art.vh)
+			self:Monster(path .. "/Art", art, art, box.anchoredPosition.y - box.RectSize.y * 0.45, k, false)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method number Size(integer count)
+		-- 몬스터가 적을수록 크게 그린다. 7마리가 서도 겹치지 않는다
+		return math.min(1.32, 1350 / (178 * math.max(1, count)))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawSlot(string path, any m, integer seat, number x, number k)
+		-- 전장의 몬스터 하나를 k 배로 그린다. m 이 없으면 숨긴다
+		self:Show(path, m ~= nil)
+		if m == nil then
+			return
+		end
+		local y = 245
+		if seat == 1 then
+			y = -95
+		end
+		self:Place(path, x, y)
+		self:Scale(path, k)
+		self.slots[m.uid] = { uid = m.uid, path = path, x = x, y = y, k = k, id = m.id, seat = seat, flip = seat == 1 }
+		self.names[m.uid] = m.id
+		self:Alpha(path, 1)
+		-- 말풍선 글자가 든 그림은 뒤집지 않는다
+		local art = _CardData:Art()[m.id]
+		local front = art.front ~= nil
+		local flip = seat == 1 and not front
+		local wall = m.kw.taunt == true
+		local mon = self:Ent(path .. "/Mon").SpriteGUIRendererComponent
+		mon.AnimClipPlayType = SpriteAnimClipPlayType.Loop
+		mon.FlipX = flip
+		self:Monster(path .. "/Mon", art, art, -62, 1, flip)
+		self:Show(path .. "/Front", front)
+		self:Show(path .. "/Lv", front)
+		if front then
+			self:Monster(path .. "/Front", art.front, art, -62, 1, false)
+			self:Place(path .. "/Lv", art.x + art.lv.x, -62 + art.lv.y)
+			self:Text(path .. "/Lv", tostring(math.floor(m.atk)) .. "/" .. tostring(math.floor(m.hp)))
+		end
+		-- 은신은 몬스터만 비쳐 보이게 한다. 공격력과 HP 는 또렷하게 둔다
+		local body = Color(1, 1, 1, 1)
+		if m.kw.stealth then
+			body = Color(1, 1, 1, 0.4)
+		end
+		mon.Color = body
+		self:Ent(path .. "/Front").SpriteGUIRendererComponent.Color = body
+		self:Ent(path .. "/Pad").SpriteGUIRendererComponent.Color = body
+		-- 길막기는 뒤에 선 방패, 보호막은 노란 막, 빙결은 얼음, 중독은 독안개로 보인다
+		local mid = art.vh / 2 - 62
+		self:Show(path .. "/Wall", wall)
+		self:Show(path .. "/Bubble", m.kw.shield == true)
+		local round = math.max(1.35, math.min(1.9, math.max(art.vw, art.vh) * 1.15 / 100))
+		self:Scale(path .. "/Bubble", round)
+		self:Place(path .. "/Bubble", 0, mid - 38 * round)
+		self:Show(path .. "/Ice", m.frozen == true)
+		self:Ent(path .. "/Ice").UITransformComponent.RectSize = Vector2(math.max(170, art.vw * 1.25), math.max(140, art.vh * 1.15))
+		self:Place(path .. "/Ice", 0, mid - 4)
+		local cloud = nil
+		if m.poison then
+			cloud = _CardData:Fx().common.poisoned
+		elseif m.infect then
+			cloud = _CardData:Fx().common.infected
+		end
+		self:Show(path .. "/Cloud", cloud ~= nil)
+		if cloud ~= nil then
+			self:Image(path .. "/Cloud", cloud.r)
+			self:Scale(path .. "/Cloud", cloud.k)
+			self:Place(path .. "/Cloud", cloud.x, cloud.y - 30)
+		end
+		-- 봉인은 능력이 사라진 것이라 글자로만 알린다
+		self:Show(path .. "/Note", m.silenced == true)
+		self:Place(path .. "/Note", 0, art.vh - 40)
+		self:DrawStat(path, m)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawStat(string path, table m)
+		-- 공격력과 HP 숫자. 다친 몬스터의 HP 는 붉다
+		self:Num(path .. "/Stat/Atk", m.atk)
+		self:Num(path .. "/Stat/Hp", math.max(0, m.hp))
+		local color = Color(1, 1, 1, 1)
+		if m.hp < m.maxHp then
+			color = Color(1, 0.75, 0.7, 1)
+		end
+		self:Ent(path .. "/Stat/Hp").TextGUIRendererComponent.FontColor = color
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Redraw(integer seat)
+		-- 한 사람의 전장을 지금 서 있는 몬스터(boards)로 다시 그린다
+		local list, side = {}, "M"
+		if seat == 2 then
+			side = "F"
+		end
+		for _, m in ipairs(self.boards[seat]) do
+			if not m.gone then
+				list[#list + 1] = m
+			end
+		end
+		self.boards[seat] = list
+		local slots = {}
+		for uid, slot in pairs(self.slots) do
+			if slot.seat ~= seat then
+				slots[uid] = slot
+			end
+		end
+		self.slots = slots
+		local k = self:Size(#list)
+		for i = 1, 7 do
+			self:DrawSlot("Battle/" .. side .. i, list[i], seat, (i - (#list + 1) / 2) * 178 * k, k)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method any Find(integer uid)
+		-- 화면에 서 있는 몬스터를 번호로 찾는다. 없으면 nil
+		for seat = 1, 2 do
+			for _, m in ipairs(self.boards[seat]) do
+				if m.uid == uid then
+					return m
+				end
+			end
+		end
+		return nil
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Render()
+		-- 받은 상태 그대로 전투 화면을 다시 그린다
+		local v = self.view
+		self.slots = {}
+		self.dropAt = 0
+		self:Show("Battle/Gap", false)
+		self:HideArrow()
+		self.boards = { {}, {} }
+		for seat = 1, 2 do
+			local p, side = v.seats[seat], "M"
+			if seat == 2 then
+				side = "F"
+			end
+			for i, m in ipairs(p.board) do
+				self.boards[seat][i] = m
+			end
+			self:Redraw(seat)
+			self:Num("Battle/Hero" .. side .. "/Hp", math.max(0, p.hp))
+			local note = ""
+			if p.bless then
+				note = "축복 +" .. tostring(math.floor(p.bless))
+			end
+			if p.infinity then
+				note = note .. "\n인피니티"
+			end
+			if p.undying then
+				note = note .. "\n리인카네이션"
+			end
+			self:Text("Battle/Hero" .. side .. "/Note", note)
+			self:Text("Battle/Deck" .. side, "덱 " .. tostring(math.floor(p.deckCount)))
+		end
+		self:DrawFoeHand(math.floor(v.seats[2].handCount))
+		local me = v.seats[1]
+		self:Text("Battle/Mp", "MP " .. tostring(math.floor(me.mp)) .. " / " .. tostring(math.floor(me.maxMp)))
+		for i = 1, 10 do
+			self:Show("Battle/Pip" .. i, i <= me.maxMp or i <= me.mp)
+			local tint = Color(0.25, 0.72, 1, 1)
+			if i > me.mp then
+				tint = Color(0.25, 0.25, 0.3, 1)
+			end
+			self:Ent("Battle/Pip" .. i).SpriteGUIRendererComponent.Color = tint
+		end
+		self.held = {}
+		for i, h in ipairs(me.hand) do
+			self.held[i] = h
+		end
+		self:DrawHand()
+		self:Mark()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawHand()
+		-- 보이는 손패(held)를 한 줄로 늘어놓는다
+		local step = math.min(205, 1160 / math.max(1, #self.held))
+		for i = 1, 10 do
+			local h, path = self.held[i], "Battle/H" .. i
+			self:Show(path, h ~= nil)
+			if h ~= nil then
+				self:DrawCard(path, h.id, self:Cut(h))
+				self.handX[i] = 10 + (i - (#self.held + 1) / 2) * step
+				self:Place(path, self.handX[i], -398)
+				self:Scale(path, 1)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawFoeHand(integer count)
+		-- 상대 손패를 뒷면으로 늘어놓는다
+		self.heldFoe = count
+		self:Text("Battle/HandF", "손패 " .. tostring(count))
+		for i = 1, 10 do
+			self:Show("Battle/FB" .. i, i <= count)
+			self:Place("Battle/FB" .. i, (i - (count + 1) / 2) * 46, 512)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method integer Cut(table h)
+		-- 이 손패 카드의 비용이 얼마나 줄었는지
+		local c = self:Card(h.id)
+		if self.view.seats[1].infinity and c.type == "skill" then
+			return c.cost
+		end
+		return h.cut or 0
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean MyTurn()
+		return self.view ~= nil and self.view.phase == "play" and self.view.turn == 1 and not self.playing and not self.waiting
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Acts(string kind, integer uid)
+		-- 이 카드나 몬스터로 지금 할 수 있는 행동. n 은 서버에 보낼 번호다
+		local out = {}
+		if self.view ~= nil and self.view.legal ~= nil then
+			for i, a in ipairs(self.view.legal) do
+				if a.type == kind and a.uid == uid then
+					out[#out + 1] = { n = i, target = a.target }
+				end
+			end
+		end
+		return out
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Mark()
+		-- 고른 것, 쓸 수 있는 것, 때릴 수 있는 대상을 밝기로 알려 준다
+		local v = self.view
+		local mine = self:MyTurn()
+		local acts, targeting = {}, false
+		if self.selKind ~= "" then
+			acts = self:Acts(self.selKind, self.selUid)
+			targeting = #acts > 0 and acts[1].target ~= nil
+		end
+		local can = {}
+		for _, a in ipairs(acts) do
+			if a.target ~= nil then
+				can[tostring(math.floor(a.target.seat)) .. ":" .. tostring(math.floor(a.target.id))] = true
+			end
+		end
+		for seat = 1, 2 do
+			local side = "M"
+			if seat == 2 then
+				side = "F"
+			end
+			for i, m in ipairs(v.seats[seat].board) do
+				local path = "Battle/" .. side .. i
+				local on = can[seat .. ":" .. tostring(math.floor(m.uid))] == true
+				local ready = mine and seat == 1 and self.selKind == "" and #self:Acts("attack", m.uid) > 0
+				local chosen = self.selKind == "attack" and self.selUid == m.uid
+				self:Show(path .. "/Ring", on or ready or chosen)
+				local color = Color(0.35, 1, 0.3, 1)
+				if on then
+					color = Color(1, 0.35, 0.25, 1)
+				elseif chosen then
+					color = Color(1, 0.9, 0.2, 1)
+				end
+				self:Ent(path .. "/Ring").SpriteGUIRendererComponent.Color = color
+				self:Ent(path .. "/Glow").SpriteGUIRendererComponent.Color = color
+				self:Show(path .. "/Glow", on or ready or chosen)
+				local a = 1
+				if targeting and not on and not chosen then
+					a = 0.45
+				end
+				self:Alpha(path, a)
+			end
+			local on = can[seat .. ":0"] == true
+			self:Show("Battle/Hero" .. side .. "/Ring", on)
+			local a = 1
+			if targeting and not on then
+				a = 0.45
+			end
+			self:Alpha("Battle/Hero" .. side, a)
+		end
+		for i, h in ipairs(v.seats[1].hand) do
+			local path = "Battle/H" .. i
+			local chosen = self.selKind == "play" and self.selUid == h.uid
+			local usable = mine and #self:Acts("play", h.uid) > 0
+			self:Show(path .. "/Ring", chosen or usable)
+			self:Show(path .. "/Dim", mine and not usable)
+			local y = -398
+			if chosen then
+				y = -340
+			end
+			self:Place(path, self.handX[i], y)
+		end
+		local tint = Color(0.49, 0.71, 0.09, 1)
+		if not mine then
+			tint = Color(0.4, 0.4, 0.4, 1)
+		end
+		self:Ent("Battle/End/Body").SpriteGUIRendererComponent.Color = tint
+		if v.phase == "mulligan" then
+			self:Text("Battle/Turn", "준비 중")
+		elseif v.turn == 1 then
+			self:Text("Battle/Turn", "내 턴")
+			self:Text("Battle/End/Label", "턴 종료")
+		else
+			self:Text("Battle/Turn", "상대 턴")
+			self:Text("Battle/End/Label", "상대 턴")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Detail(integer id, number x, number y)
+		-- 자세한 카드를 띄운다
+		local c = self:Card(id)
+		self:DrawCard("Battle/Detail", id, 0)
+		self:Text("Battle/Detail/Text", c.more or c.text)
+		local line = _CardData:Cards().rarity[c.rarity].name
+		if c.type == "skill" then
+			line = line .. " 스킬"
+			if c.job ~= nil then
+				line = line .. ", " .. c.job
+			end
+		elseif c.tribes ~= nil then
+			line = line .. ", " .. table.concat(c.tribes, ", ")
+		end
+		if c.set == "event" then
+			line = line .. ", 이벤트"
+		end
+		self:Text("Battle/Detail/Kind", line)
+		local help = _CardData:Help(id)
+		self:Text("Battle/Detail/Help", help)
+		self:Show("Battle/Detail/Help", help ~= "")
+		self:Show("Battle/Detail/HelpEdge", help ~= "")
+		self:Show("Battle/Detail/HelpBg", help ~= "")
+		self:Place("Battle/Detail", math.max(-740, math.min(740, x)), y)
+		self:Show("Battle/Detail", true)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void HoverBoard(integer seat, integer n)
+		if self.view == nil or self.playing or self.dragKind ~= "" then
+			return
+		end
+		local m = self.view.seats[seat].board[n]
+		if m == nil then
+			return
+		end
+		local x = self.slots[m.uid].x
+		if x > 300 then
+			x = x - 330
+		else
+			x = x + 330
+		end
+		self:Detail(m.id, x, 120)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void HoverHand(integer n)
+		if self.view == nil or self.playing or self.dragKind ~= "" then
+			return
+		end
+		local h = self.view.seats[1].hand[n]
+		if h ~= nil then
+			self:Detail(h.id, self:Ent("Battle/H" .. n).UITransformComponent.anchoredPosition.x, 120)
+		end
+	end
+
+	-- ---------- 누르기 ----------
+	@ExecSpace("ClientOnly")
+	method void Send(integer n)
+		-- 고른 행동을 서버에 보낸다
+		self.selKind = ""
+		self.waiting = true
+		self:HideArrow()
+		self:Show("Battle/Detail", false)
+		self:Mark()
+		_CardBattle:RequestAct(self.view.seq, n, self.dropAt)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Select(string kind, integer uid)
+		self.selKind = kind
+		self.selUid = uid
+		self.aim = nil
+		self.dropFrom = nil
+		if kind ~= "" then
+			self:Sfx("click")
+		end
+		self:Gap(0)
+		self:Mark()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Gap(integer at)
+		-- 내 몬스터 사이를 벌려 at 번째에 설 자리를 보여 준다. 0 이면 원래대로 모은다
+		self.dropAt = at
+		self:Show("Battle/Gap", at > 0)
+		local board = self.view.seats[1].board
+		local k = self:Size(#board + 1)
+		for i, m in ipairs(board) do
+			local slot = self.slots[m.uid]
+			local x, size = slot.x, slot.k
+			if at > 0 then
+				local n = i
+				if i >= at then
+					n = i + 1
+				end
+				x, size = (n - (#board + 2) / 2) * 178 * k, k
+			end
+			self:Place(slot.path, x, slot.y)
+			self:Scale(slot.path, size)
+		end
+		if at > 0 then
+			self:Place("Battle/Gap", (at - (#board + 2) / 2) * 178 * k, -95 - 70 * k)
+			self:Scale("Battle/Gap", k)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method any TargetAt(Vector2 p)
+		-- 이 위치에 있는 몬스터나 캐릭터. 없으면 nil
+		for uid, slot in pairs(self.slots) do
+			if math.abs(slot.x - p.x) < 88 * slot.k and math.abs(slot.y - p.y) < 118 * slot.k then
+				return { seat = slot.seat, id = uid }
+			end
+		end
+		for seat = 1, 2 do
+			local at = self:Where(seat, 0)
+			if math.abs(at.x - p.x) < 115 and math.abs(at.y - p.y) < 140 then
+				return { seat = seat, id = 0 }
+			end
+		end
+		return nil
+	end
+
+	@ExecSpace("ClientOnly")
+	method void BeginCard(integer n)
+		-- 손패를 끌기 시작한다
+		if not self:MyTurn() then
+			return
+		end
+		local h = self.view.seats[1].hand[n]
+		if h == nil then
+			return
+		end
+		if #self:Acts("play", h.uid) == 0 then
+			self:Refuse(h)
+			return
+		end
+		self:Show("Battle/Detail", false)
+		self:Select("play", h.uid)
+		self.dragKind = "play"
+	end
+
+	@ExecSpace("ClientOnly")
+	method void MoveCard(integer n, Vector2 p)
+		-- 카드가 손을 따라온다. 몬스터면 설 자리를 벌려 보여 주고, 대상을 고르는 스킬이면 카드는 두고 화살표만 움직인다
+		self.aim = p
+		local h = self.view.seats[1].hand[n]
+		if self:Card(h.id).type ~= "monster" then
+			local acts = self:Acts("play", h.uid)
+			if acts[1].target == nil then
+				self:Place("Battle/H" .. n, p.x, p.y)
+			end
+			return
+		end
+		self:Place("Battle/H" .. n, p.x, p.y)
+		local at = 0
+		if p.y > -260 then
+			at = 1
+			for _, m in ipairs(self.view.seats[1].board) do
+				if self.slots[m.uid].x < p.x then
+					at = at + 1
+				end
+			end
+		end
+		if at ~= self.dropAt then
+			self:Gap(at)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DropCard(integer n, Vector2 p)
+		-- 전장 위에 놓으면 카드를 낸다. 손패 쪽에 놓으면 취소다
+		if not self:MyTurn() then
+			return
+		end
+		local h = self.view.seats[1].hand[n]
+		if p.y <= -260 then
+			self:Select("", 0)
+			return
+		end
+		self:MoveCard(n, p)
+		self.dropFrom = p
+		local acts = self:Acts("play", h.uid)
+		if acts[1].target == nil then
+			self:Send(acts[1].n)
+			self:Show("Battle/H" .. n, false)
+		elseif self:Card(h.id).type == "monster" then
+			-- 자리는 정했으니 이제 대상을 고른다
+			self:Mark()
+			self:Toast("대상을 골라 주세요")
+		else
+			local t = self:TargetAt(p)
+			if t ~= nil then
+				self:OnTarget(t)
+			else
+				self:Toast("대상 위에 놓아 주세요")
+			end
+			if self.waiting then
+				self:Show("Battle/H" .. n, false)
+			else
+				self:Select("", 0)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void BeginAttack(integer n)
+		-- 내 몬스터를 끌어 공격할 대상을 고른다
+		if not self:MyTurn() then
+			return
+		end
+		local m = self.view.seats[1].board[n]
+		if m == nil or #self:Acts("attack", m.uid) == 0 then
+			return
+		end
+		self:Show("Battle/Detail", false)
+		self:Select("attack", m.uid)
+		self.dragKind = "attack"
+	end
+
+	@ExecSpace("ClientOnly")
+	method void MoveAttack(Vector2 p)
+		self.aim = p
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DropAttack(Vector2 p)
+		if not self:MyTurn() then
+			return
+		end
+		local t = self:TargetAt(p)
+		if t ~= nil and t.seat == 2 then
+			self:OnTarget(t)
+		end
+		if not self.waiting then
+			self:Select("", 0)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Refuse(table h)
+		-- 이 카드를 왜 못 내는지 알려 준다
+		local cost = math.max(0, self:Card(h.id).cost - self:Cut(h))
+		if self.view.seats[1].limited then
+			self:Toast("시간이 멈춰서 이번 턴에는 카드를 더 낼 수 없어요")
+		elseif cost > self.view.seats[1].mp then
+			self:Toast("MP가 부족해요")
+		elseif #self.view.seats[1].board >= 7 and self:Card(h.id).type == "monster" then
+			self:Toast("전장이 가득 찼어요")
+		else
+			self:Toast("쓸 수 있는 대상이 없어요")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnHand(integer n)
+		if not self:MyTurn() then
+			return
+		end
+		local h = self.view.seats[1].hand[n]
+		if h == nil then
+			return
+		end
+		local acts = self:Acts("play", h.uid)
+		if #acts == 0 then
+			self:Refuse(h)
+			return
+		end
+		if self.selKind == "play" and self.selUid == h.uid then
+			if acts[1].target == nil then
+				self:Send(acts[1].n)
+			else
+				self:Select("", 0)
+			end
+			return
+		end
+		self:Select("play", h.uid)
+		if acts[1].target == nil then
+			self:Toast("전장에 끌어다 놓거나 한 번 더 누르세요")
+		else
+			self:Toast("대상을 골라 주세요")
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnField()
+		-- 빈 전장을 누르면 고른 카드를 내거나, 고른 것을 취소한다
+		if not self:MyTurn() or self.selKind == "" then
+			return
+		end
+		local acts = self:Acts(self.selKind, self.selUid)
+		if self.selKind == "play" and #acts > 0 and acts[1].target == nil then
+			self:Send(acts[1].n)
+		else
+			self:Select("", 0)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnBoard(integer seat, integer n)
+		if not self:MyTurn() then
+			return
+		end
+		local m = self.view.seats[seat].board[n]
+		if m == nil then
+			return
+		end
+		if self.selKind == "" or (seat == 1 and self.selKind == "attack") then
+			if seat == 2 then
+				return
+			end
+			if self.selKind == "attack" and self.selUid == m.uid then
+				self:Select("", 0)
+			elseif #self:Acts("attack", m.uid) > 0 then
+				self:Select("attack", m.uid)
+			else
+				self:Toast("지금은 공격할 수 없어요")
+			end
+			return
+		end
+		self:OnTarget({ seat = seat, id = m.uid })
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnTarget(table t)
+		-- 고른 카드나 몬스터의 대상을 정한다
+		if not self:MyTurn() or self.selKind == "" then
+			return
+		end
+		local acts = self:Acts(self.selKind, self.selUid)
+		for _, a in ipairs(acts) do
+			if a.target ~= nil and a.target.seat == t.seat and a.target.id == t.id then
+				self:Send(a.n)
+				return
+			end
+		end
+		if self.selKind == "play" and #acts > 0 and acts[1].target == nil then
+			self:Send(acts[1].n)
+			return
+		end
+		if self.selKind == "attack" and t.seat == 2 then
+			for _, m in ipairs(self.view.seats[2].board) do
+				if m.kw.taunt and not m.kw.stealth then
+					self:Toast("길막기 몬스터부터 공격해야 해요")
+					return
+				end
+			end
+		end
+		self:Toast("고를 수 없는 대상이에요")
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEnd()
+		if not self:MyTurn() then
+			return
+		end
+		for i, a in ipairs(self.view.legal) do
+			if a.type == "end" then
+				self:Send(i)
+				return
+			end
+		end
+	end
+
+	-- ---------- 서버에서 받기와 연출 ----------
+	@ExecSpace("Client")
+	method void Receive(table ev, table view, string message)
+		-- 받은 차례대로 보여 준다. 앞의 연출이 끝나지 않았으면 줄을 세운다
+		self:Whole(ev)
+		self:Whole(view)
+		self.queue[#self.queue + 1] = { ev = ev, view = view, message = message }
+		if not self.playing or _UtilLogic.ElapsedSeconds - self.beat > 8 then
+			self:PlayQueue()
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Whole(table t)
+		-- 통신을 거치며 소수가 된 수를 정수로 되돌린다
+		for k, v in pairs(t) do
+			if type(v) == "table" then
+				self:Whole(v)
+			elseif type(v) == "number" then
+				t[k] = math.floor(v)
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Pause(number sec)
+		self.beat = _UtilLogic.ElapsedSeconds
+		wait(sec)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PlayQueue()
+		self.playing = true
+		self.beat = _UtilLogic.ElapsedSeconds
+		while #self.queue > 0 do
+			local q = table.remove(self.queue, 1)
+			if q.view.phase == "mulligan" then
+				self.view = q.view
+				self:Screen("Mull")
+				self:Render()
+				for i = 1, 10 do
+					self:Show("Battle/H" .. i, false)
+				end
+				self:DrawMulligan()
+				self:Show("Battle/Detail", false)
+			else
+				self:Screen("Battle")
+				if self.view ~= nil then
+					self:Show("Battle/Detail", false)
+					self:PlayEvents(q.ev, q.view)
+				end
+				-- 연출 중에 로비로 나갔으면 남은 줄은 비어 있고 view 도 없다
+				if self.view ~= nil then
+					self.view = q.view
+					self.selKind = ""
+					self:Render()
+				end
+			end
+			if q.message ~= "" then
+				self:Toast(q.message)
+			end
+		end
+		self.playing = false
+		self.waiting = false
+		if self.view ~= nil then
+			if self.view.phase == "play" then
+				self:Mark()
+			elseif self.view.phase == "over" then
+				self:ShowResult()
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void ShowResult()
+		local text = "무승부"
+		if self.view.winner == 1 then
+			text = "승리!"
+		elseif self.view.winner == 2 then
+			text = "패배"
+		end
+		self:Text("Result/Title", text)
+		self:Text("Result/Info", tostring(math.floor(self.view.turnNo)) .. "턴 만에 끝났어요")
+		self:Screen("Result")
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Where(integer seat, integer uid)
+		-- 몬스터나 캐릭터가 화면 어디에 있는지. 새로 나온 몬스터는 아직 자리가 없어 nil 이다
+		if uid == 0 then
+			if seat == 1 then
+				return { path = "Battle/HeroM", x = -810, y = -110 }
+			end
+			return { path = "Battle/HeroF", x = 810, y = 230 }
+		end
+		return self.slots[uid]
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Number(table at, string text, Color color)
+		-- 피해나 회복 숫자가 떠오르다 사라진다
+		self.numberAt = self.numberAt % 14 + 1
+		local path = "Battle/N" .. self.numberAt
+		local old = self.numbers[self.numberAt]
+		if old ~= nil then
+			old:Stop()
+		end
+		self:Text(path, text)
+		self:Ent(path).TextGUIRendererComponent.FontColor = color
+		self:Place(path, at.x, at.y)
+		self:Show(path, true)
+		local tween = _TweenLogic:MakeTween(0, 70, 0.8, EaseType.QuadEaseOut, function(v) self:Place(path, at.x, at.y + v) end)
+		tween:SetOnEndCallback(function() self:Show(path, false) end)
+		tween:Play()
+		self.numbers[self.numberAt] = tween
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Slam(table from, table to)
+		-- 상대에게 뛰어가 몸으로 부딪히고 돌아온다
+		local art = _CardData:Art()[from.id or 0]
+		if art ~= nil and art.attack ~= nil then
+			self:Motion(from, art.attack)
+		end
+		self:Voice(from.id or 0, "attack")
+		local dx, dy = (to.x - from.x) * 0.75, (to.y - from.y) * 0.75
+		_TweenLogic:PlayTween(0, 1, 0.18, EaseType.QuadEaseIn, function(v) self:Shift(from, dx * v, dy * v) end)
+		self:Pause(0.2)
+		_TweenLogic:PlayTween(1, 0, 0.2, EaseType.QuadEaseOut, function(v) self:Shift(from, dx * v, dy * v) end)
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Effect(table fx, number x, number y)
+		-- 이펙트(CardData 의 Fx)를 (x, y) 에서 한 번 보여 준다. 쓴 자리의 이름을 돌려준다
+		self.fxAt = self.fxAt % 16 + 1
+		local n = self.fxAt
+		local path = "Battle/X" .. n
+		if self.fxTimers[n] ~= nil then
+			_TimerService:ClearTimer(self.fxTimers[n])
+		end
+		self:Show(path, false)
+		self:Image(path, fx.r)
+		self:Ent(path).SpriteGUIRendererComponent.PlayRate = fx.v
+		self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, 0)
+		self:Scale(path, fx.k)
+		self:Place(path, x + fx.x, y + fx.y)
+		self:Show(path, true)
+		self.fxTimers[n] = _TimerService:SetTimerOnce(function()
+			self.fxTimers[n] = nil
+			self:Show(path, false)
+			-- 같은 그림을 다시 쓸 때 처음 장면부터 돌게 비워 둔다
+			self:Image(path, "")
+		end, fx.s)
+		return path
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Spark(string kind, table at)
+		-- 공통 이펙트를 몬스터나 캐릭터 위에 보여 준다. 없는 이름이면 아무것도 하지 않는다
+		local fx = _CardData:Fx().common[kind]
+		if fx ~= nil then
+			self:Effect(fx, at.x, at.y)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method any CardFx(string kind)
+		-- 지금 피해를 주는 카드의 전용 이펙트. 없으면 nil
+		local fx = _CardData:Fx().card[self.hitBy]
+		if fx == nil then
+			return nil
+		end
+		return fx[kind]
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Shoot(table fx, table from, table to)
+		-- 화살이나 불덩이를 날린다. 원래 그림은 왼쪽을 본다
+		local dx, dy = to.x - from.x, to.y - from.y
+		local path = self:Effect(fx, from.x, from.y)
+		self:Ent(path).UITransformComponent.UIRotation = Vector3(0, 0, self:Angle(dx, dy) + 180)
+		_TweenLogic:PlayTween(0, 1, 0.22, EaseType.QuadEaseIn, function(v) self:Place(path, from.x + dx * v, from.y + dy * v) end)
+		self:Pause(0.24)
+		self:Show(path, false)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Cast(table e)
+		-- 스킬을 쓰는 순간의 이펙트
+		self.hitBy = e.card
+		self:Voice(e.card, "use")
+		local fx = _CardData:Fx().card[e.card]
+		if fx == nil or fx.cast == nil then
+			return
+		end
+		local at = self:Where(e.seat, 0)
+		if fx.at == "target" and e.target ~= nil then
+			at = self:Where(e.target.seat, e.target.id) or at
+		elseif fx.at == "foes" or fx.at == "mine" then
+			at = { x = 0, y = -110 }
+			if (e.seat == 1) == (fx.at == "foes") then
+				at.y = 205
+			end
+		end
+		self:Effect(fx.cast, at.x, at.y)
+		self:Pause(math.min(0.9, fx.cast.s * 0.7))
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Motion(table at, table pic)
+		-- 몬스터가 동작(공격, 등장, 쓰러짐)을 한 번 한다. 다음에 다시 그릴 때 서 있는 그림으로 돌아온다
+		local mon = self:Ent(at.path .. "/Mon").SpriteGUIRendererComponent
+		mon.AnimClipPlayType = SpriteAnimClipPlayType.Onetime
+		self:Monster(at.path .. "/Mon", pic, _CardData:Art()[at.id], -62, 1, at.flip)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Happen(table e, table at)
+		-- 몬스터나 캐릭터 하나에게 일어난 일을 이펙트와 글자로 보여 준다
+		local kind = e.t
+		if kind == "keyword" then
+			kind = e.kw
+		end
+		local own = nil
+		if kind == "buff" then
+			own = self:CardFx("buff")
+		elseif kind == "damage" or kind == "destroy" or kind == "freeze" then
+			own = self:CardFx("hit")
+			if own == nil and kind == "damage" and e.value >= 6 then
+				kind = "big"
+			end
+		end
+		if e.t == "damage" then
+			local list = _CardData:Sounds().card[self.hitBy]
+			if list ~= nil then
+				self:Sound(list.hit)
+			end
+			local fall = self:CardFx("fall")
+			if fall ~= nil then
+				self:Fall(fall, at)
+			end
+			if e.uid ~= nil and e.uid > 0 and at.id ~= nil then
+				self:Voice(at.id, "hurt")
+			else
+				self:Sfx("hurt")
+			end
+		elseif e.t ~= "heal" or e.value > 0 then
+			self:Sfx(kind)
+		end
+		if own ~= nil then
+			self:Effect(own, at.x, at.y)
+		elseif e.t ~= "heal" or e.value > 0 then
+			self:Spark(kind, at)
+		end
+		local text, color = self:Word(e), Color(1, 0.9, 0.3, 1)
+		if e.t == "damage" then
+			text, color = "-" .. tostring(math.floor(e.value)), Color(1, 0.3, 0.2, 1)
+		elseif e.t == "heal" and e.value > 0 then
+			text, color = "+" .. tostring(math.floor(e.value)), Color(0.4, 1, 0.4, 1)
+		elseif e.t == "shield_break" then
+			text, color = "막음", Color(0.6, 0.85, 1, 1)
+		end
+		if text == "" then
+			self:Change(e)
+			return
+		end
+		if own ~= nil and own.d ~= nil then
+			-- 하늘에서 떨어지는 것은 닿을 때 숫자가 나온다
+			_TimerService:SetTimerOnce(function()
+				self:Number(at, text, color)
+				self:Change(e)
+			end, own.d)
+			self.hold = own.d
+		else
+			self:Number(at, text, color)
+			self:Change(e)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Change(table e)
+		-- 일어난 일을 화면의 몬스터에 바로 반영한다. 정확한 값은 연출이 끝난 뒤 Render 가 맞춘다
+		if e.uid == nil or e.uid == 0 then
+			if e.hp ~= nil and (e.t == "damage" or e.t == "heal") then
+				local side = "M"
+				if e.seat == 2 then
+					side = "F"
+				end
+				self:Num("Battle/Hero" .. side .. "/Hp", math.max(0, e.hp))
+			end
+			return
+		end
+		local m, at = self:Find(e.uid), self.slots[e.uid]
+		if m == nil or at == nil or m.gone then
+			return
+		end
+		if e.t == "transform" then
+			m.id = e.card
+			local c = self:Card(e.card)
+			m.atk, m.hp, m.maxHp, m.kw = c.atk, c.hp, c.hp, self:Words(c)
+			m.frozen, m.poison, m.infect, m.silenced = nil, nil, nil, nil
+			self:Redraw(at.seat)
+			return
+		end
+		if e.atk ~= nil then
+			m.atk = e.atk
+		end
+		if e.hp ~= nil then
+			m.hp = e.hp
+			if e.t ~= "damage" and e.hp > m.maxHp then
+				m.maxHp = e.hp
+			end
+		end
+		local look = true
+		if e.t == "keyword" then
+			m.kw[e.kw] = true
+		elseif e.t == "shield_break" then
+			m.kw.shield = nil
+		elseif e.t == "freeze" then
+			m.frozen = true
+		elseif e.t == "poison" then
+			m.poison = e.value
+		elseif e.t == "infect" then
+			m.infect = true
+		elseif e.t == "silence" then
+			m.silenced = true
+			m.kw = {}
+			m.frozen, m.poison, m.infect = nil, nil, nil
+		else
+			look = false
+		end
+		if look then
+			self:DrawSlot(at.path, m, at.seat, at.x, at.k)
+		else
+			self:DrawStat(at.path, m)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method table Words(table c)
+		-- 카드에 처음부터 있는 용어
+		local kw = {}
+		for _, k in ipairs(c.kw or {}) do
+			kw[k] = true
+		end
+		return kw
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Gone(integer uid)
+		-- 이 몬스터는 다음에 전장을 다시 그릴 때 사라진다
+		local m = self:Find(uid)
+		if m ~= nil then
+			m.gone = true
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Arrive(table e, table after)
+		-- 새 몬스터가 전장에 선다. 연출이 끝났을 때의 순서(after)에 맞는 자리에 끼운다
+		local list = {}
+		for _, m in ipairs(self.boards[e.seat]) do
+			if not m.gone then
+				list[#list + 1] = m
+			end
+		end
+		if #list >= 7 then
+			return
+		end
+		local c = self:Card(e.card)
+		local new = { uid = e.uid, id = e.card, atk = e.atk or c.atk, hp = e.hp or c.hp, maxHp = e.hp or c.hp, kw = self:Words(c) }
+		local before, found = {}, false
+		for _, m in ipairs(after.seats[e.seat].board) do
+			if m.uid == e.uid then
+				found = true
+				break
+			end
+			before[m.uid] = true
+		end
+		local at = #list + 1
+		if found then
+			at = 1
+			for i, m in ipairs(list) do
+				if before[m.uid] then
+					at = i + 1
+				end
+			end
+		end
+		table.insert(list, at, new)
+		self.boards[e.seat] = list
+		self:Redraw(e.seat)
+		self:Land(self.slots[e.uid])
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Land(table at)
+		-- 등장 장면. 손에서 낸 카드는 전장으로 날아와 몬스터로 바뀌고, 몬스터는 위에서 떨어져 먼지를 내며 선다
+		local art, fly = _CardData:Art()[at.id], self.flying
+		local played = fly ~= nil and fly.card == at.id
+		local great = self:Card(at.id).rarity == "legendary"
+		self:Alpha(at.path, 0)
+		if played then
+			self.flying = nil
+			self:DrawCard("Battle/Play", at.id, 0)
+			self:Show("Battle/Play", true)
+			self:Fly("Battle/Play", fly.x, fly.y, fly.k, at.x, at.y + 60, 0.7, 0.24)
+			self:Show("Battle/Play", false)
+			if self.view == nil then
+				return
+			end
+		end
+		local high, sec = 130, 0.13
+		if great then
+			high, sec = 330, 0.24
+			self:Spark("legend", at)
+			self:Pause(0.25)
+		end
+		self:Alpha(at.path, 1)
+		self:Place(at.path, at.x, at.y + high)
+		_TweenLogic:PlayTween(high, 0, sec, EaseType.QuadEaseIn, function(v) self:Shift(at, 0, v) end)
+		self:Pause(sec + 0.02)
+		if self.view == nil then
+			return
+		end
+		self:Place(at.path, at.x, at.y)
+		local fx = _CardData:Fx().common.land
+		if great then
+			fx = _CardData:Fx().common.crash
+			self:Quake()
+		end
+		self:Effect(fx, at.x, at.y - 62 * at.k)
+		self:Voice(at.id, "enter")
+		-- 내려앉은 뒤 살짝 튀어 오른다
+		_TweenLogic:PlayTween(0, 1, 0.14, EaseType.QuadEaseOut, function(v) self:Shift(at, 0, 56 * v * (1 - v)) end)
+		local pic = art.regen
+		if pic == nil and played then
+			pic = art.enter
+		end
+		if pic ~= nil then
+			self:Pause(0.16)
+			if self.view == nil then
+				return
+			end
+			self:Motion(at, pic)
+			self:Pause(pic.s)
+			self:Redraw(at.seat)
+		elseif played then
+			self:Pause(0.3)
+		else
+			self:Pause(0.08)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void FoeArrow(table from, any target)
+		-- 상대가 무엇을 노리는지 화살표로 잠깐 보여 준다
+		if target == nil then
+			return
+		end
+		local to = self:Where(target.seat, target.id)
+		if to == nil then
+			return
+		end
+		self:Arrow(from, to, true)
+		self:Pause(0.5)
+		self:HideArrow()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Shift(table at, number dx, number dy)
+		-- 제자리에서 조금 옮긴다. 그 사이 전장을 다시 그려 자리가 바뀌었으면 건드리지 않는다
+		if self.slots[at.uid] == at then
+			self:Place(at.path, at.x + dx, at.y + dy)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Quake()
+		-- 큰 몬스터가 내려앉을 때 화면이 흔들린다
+		local tween = _TweenLogic:MakeTween(0, 1, 0.3, EaseType.QuadEaseOut, function(v)
+			self:Place("Battle", 0, math.sin(v * 25) * 12 * (1 - v))
+		end)
+		tween:SetOnEndCallback(function() self:Place("Battle", 0, 0) end)
+		tween:Play()
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fall(table fx, table at)
+		-- 천장에서 잔해가 떨어져 부딪힌다
+		local path = self:Effect(fx, at.x, at.y + 560)
+		_TweenLogic:PlayTween(560, 0, 0.3, EaseType.QuadEaseIn, function(v) self:Place(path, at.x + fx.x, at.y + fx.y + v) end)
+		self:Pause(0.31)
+		self:Show(path, false)
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Name(integer seat, integer uid)
+		-- 기록에 적을 이름
+		local id = self.names[uid]
+		if id ~= nil then
+			return self:Card(id).name
+		elseif seat == 1 then
+			return "내 캐릭터"
+		end
+		return "상대 캐릭터"
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Word(table e)
+		-- 몬스터에게 생긴 일을 한 낱말로. 없으면 빈 글자다
+		local words = { freeze = "빙결", poison = "중독", infect = "감염", silence = "봉인", destroy = "처치", control = "빼앗김", transform = "변신",
+			away = "수련 중", immune = "무적", revive = "부활", bounce = "손으로", buff = "강화", merge = "꿀꺽", again = "한 번 더" }
+		if e.t == "keyword" then
+			return _CardData:Cards().keyword[e.kw]
+		elseif e.t == "star" and e.uid ~= nil then
+			return "★" .. tostring(math.floor(e.value))
+		end
+		return words[e.t] or ""
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Log(table e)
+		-- 일어난 일을 기록에 한 줄 적는다. 상대가 뽑은 카드는 서버가 이름을 보내지 않는다
+		local text, card = "", 0
+		if e.card ~= nil then
+			card = e.card
+			if e.uid ~= nil and (e.t == "summon" or e.t == "transform" or e.t == "comeback") then
+				self.names[e.uid] = e.card
+			end
+		elseif e.uid ~= nil then
+			card = self.names[e.uid] or 0
+		end
+		if e.t == "turn" then
+			text = "상대 턴"
+			if e.seat == 1 then
+				text = "내 턴"
+			end
+			text = "=== " .. text .. " ==="
+		elseif e.t == "play" then
+			text = self:Card(e.card).name
+			if e.target ~= nil then
+				text = text .. " > " .. self:Name(e.target.seat, e.target.id)
+			end
+			text = "[카드] " .. text
+		elseif e.t == "recast" then
+			text = "[다시] " .. self:Card(e.card).name
+		elseif e.t == "attack" then
+			text = "[공격] " .. self:Name(e.seat, e.uid) .. " > " .. self:Name(e.target.seat, e.target.id)
+		elseif e.t == "damage" then
+			text = "  " .. self:Name(e.seat, e.uid) .. " -" .. tostring(math.floor(e.value))
+		elseif e.t == "heal" and e.value > 0 then
+			text = "  " .. self:Name(e.seat, e.uid) .. " +" .. tostring(math.floor(e.value))
+		elseif e.t == "shield_break" then
+			text = "  " .. self:Name(e.seat, e.uid) .. " 보호막 깨짐"
+		elseif e.t == "death" then
+			text = "  " .. self:Card(e.card).name .. " 쓰러짐"
+		elseif e.t == "summon" then
+			text = "  " .. self:Card(e.card).name .. " 등장"
+		elseif e.t == "draw" and e.card ~= nil then
+			text = "[뽑기] " .. self:Card(e.card).name
+		elseif e.t == "draw" then
+			text = "[뽑기] 상대가 1장"
+		elseif e.t == "fatigue" then
+			text = "덱이 비어서 피해 " .. tostring(math.floor(e.value))
+		elseif self:Word(e) ~= "" then
+			text = "  " .. self:Name(e.seat, e.uid or 0) .. " " .. self:Word(e)
+		else
+			text = self:Banner(e)
+		end
+		if text == "" then
+			return
+		end
+		local color = Color(0.62, 0.86, 1, 1)
+		if e.t == "turn" then
+			color = Color(1, 0.85, 0.3, 1)
+		elseif e.seat == 2 then
+			color = Color(1, 0.72, 0.6, 1)
+		end
+		self.logs[#self.logs + 1] = { text = text, color = color, card = card }
+		if #self.logs > 200 then
+			table.remove(self.logs, 1)
+		end
+		self:DrawLog(0)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DrawLog(integer back)
+		-- 기록을 아래에서 back 줄 올려서 보여 준다
+		self.logBack = math.max(0, math.min(back, #self.logs - 10))
+		local first = math.max(0, #self.logs - 10 - self.logBack)
+		for i = 1, 10 do
+			local l = self.logs[first + i]
+			if l ~= nil then
+				self:Text("Battle/Log/L" .. i .. "/Text", l.text)
+				self:Ent("Battle/Log/L" .. i .. "/Text").TextGUIRendererComponent.FontColor = l.color
+			else
+				self:Text("Battle/Log/L" .. i .. "/Text", "")
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void HoverLog(integer n)
+		-- 기록에 나온 카드를 크게 보여 준다
+		if self.view == nil or self.playing or self.dragKind ~= "" then
+			return
+		end
+		local l = self.logs[math.max(0, #self.logs - 10 - self.logBack) + n]
+		if l ~= nil and l.card > 0 then
+			self:Detail(l.card, -430, 120)
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string Banner(table e)
+		-- 화면 가운데에 글로 알릴 일. 알릴 것이 없으면 빈 글자다
+		local who = "내"
+		if e.seat == 2 then
+			who = "상대"
+		end
+		if e.t == "dice" then
+			return "주사위 눈이 " .. tostring(math.floor(e.value)) .. " 나왔어요"
+		elseif e.t == "rps" then
+			local result = { "이겼어요", "졌어요", "비겨서 다시 해요" }
+			return who .. " 가위바위보: " .. result[e.value]
+		elseif e.t == "fail" then
+			return "실패했어요"
+		elseif e.t == "bless" then
+			return "여신의 축복이 " .. who .. " 몬스터를 감싸요"
+		elseif e.t == "infinity" then
+			return "인피니티! " .. who .. " 스킬의 MP가 0이에요"
+		elseif e.t == "undying" then
+			return who .. " 캐릭터가 쓰러지지 않아요"
+		elseif e.t == "slow" then
+			return "시간이 멈췄어요"
+		elseif e.t == "comeback" then
+			return self:Card(e.card).name .. ", 수련을 마치고 돌아왔어요"
+		elseif e.t == "recycle" then
+			return self:Card(e.card).name .. " 카드가 덱으로 돌아갔어요"
+		elseif e.t == "burn" then
+			return who .. " " .. self:Card(e.card).name .. " 카드가 사라졌어요"
+		end
+		return ""
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Fly(string path, number x0, number y0, number k0, number x1, number y1, number k1, number sec)
+		-- 카드를 한 자리에서 다른 자리로 날리고, 닿을 때까지 기다린다
+		self:Place(path, x0, y0)
+		self:Scale(path, k0)
+		_TweenLogic:PlayTween(0, 1, sec, EaseType.QuadEaseOut, function(v)
+			self:Place(path, x0 + (x1 - x0) * v, y0 + (y1 - y0) * v)
+			self:Scale(path, k0 + (k1 - k0) * v)
+		end)
+		self:Pause(sec + 0.04)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Deal(integer seat, table h, number x, number y, boolean quick)
+		-- 카드 한 장이 (x, y) 에서 손으로 들어온다. 내 카드는 잠깐 크게 보여 준다. quick 이면 바로 들어온다
+		if seat == 2 then
+			if self.heldFoe < 10 then
+				self:DrawFoeHand(self.heldFoe + 1)
+				local n = self.heldFoe
+				self:Fly("Battle/FB" .. n, x, y, 1, (n - 1) / 2 * 46, 512, 1, 0.25)
+			end
+			return
+		end
+		if #self.held >= 10 then
+			return
+		end
+		self.held[#self.held + 1] = h
+		self:DrawHand()
+		local n = #self.held
+		local path = "Battle/H" .. n
+		self:Show(path .. "/Ring", false)
+		self:Show(path .. "/Dim", false)
+		self:Sfx("draw")
+		if quick then
+			self:Fly(path, x, y, 0.3, self.handX[n], -398, 1, 0.22)
+			return
+		end
+		self:Fly(path, x, y, 0.3, -470, -110, 1.35, 0.28)
+		self:Pause(0.35)
+		self:Fly(path, -470, -110, 1.35, self.handX[n], -398, 1, 0.24)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Discard(table e)
+		-- 낸 카드를 보이는 손패에서 뺀다
+		if e.seat == 2 then
+			self:DrawFoeHand(math.max(0, self.heldFoe - 1))
+			return
+		end
+		for i, h in ipairs(self.held) do
+			if h.uid == e.uid then
+				table.remove(self.held, i)
+				self:DrawHand()
+				return
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void PlayEvents(table ev, table after)
+		-- 이전 화면 위에서 일어난 일을 차례로 보여 준다. 끝나면 Render 가 정확한 상태로 맞춘다
+		local shown = false
+		self.flying = nil
+		self.hitBy = 0
+		self.hold = 0
+		-- 손패를 바꾼 직후에는 뽑기를 하나씩 따라가지 않고, 정해진 손패를 처음부터 나눠 준다
+		local opening = self.view.phase == "mulligan"
+		if opening then
+			self.held = {}
+			self:DrawHand()
+			for _, h in ipairs(after.seats[1].hand) do
+				self:Deal(1, h, -874, -470, true)
+				if self.view == nil then
+					return
+				end
+			end
+		end
+		-- shooter 는 지금 쓰는 스킬의 주인
+		local shooter = 1
+		local draws = 0
+		for _, e in ipairs(ev) do
+			if e.t == "draw" and e.seat == 1 then
+				draws = draws + 1
+			end
+		end
+		for i, e in ipairs(ev) do
+			if self.view == nil then
+				return
+			end
+			self:Log(e)
+			if e.t == "play" then
+				shooter = e.seat
+				-- 카드가 날아가기 시작하는 곳. 내가 끌어다 놓은 자리나 손패, 상대는 화면 가운데다
+				self.flying = { card = e.card, x = 0, y = 120, k = 1.6 }
+				if e.seat == 1 then
+					self.flying.y, self.flying.k = -300, 1
+					for j, h in ipairs(self.held) do
+						if h.uid == e.uid then
+							self.flying.x = self.handX[j]
+						end
+					end
+					if self.dropFrom ~= nil then
+						self.flying.x, self.flying.y = self.dropFrom.x, self.dropFrom.y
+					end
+				end
+				self.dropFrom = nil
+				self:Discard(e)
+			end
+			if e.t == "turn" then
+				if e.seat == 1 then
+					self:Toast("내 턴이에요")
+					self:Sfx("turn")
+				else
+					self:Toast("상대 턴이에요")
+				end
+				self:Pause(0.6)
+			elseif e.t == "play" then
+				if e.seat == 2 then
+					self:Detail(e.card, 0, 120)
+					self:Pause(1.1)
+					self:Show("Battle/Detail", false)
+					self:FoeArrow({ x = 0, y = 120 }, e.target)
+					if self.view == nil then
+						return
+					end
+				end
+				if self:Card(e.card).type == "skill" then
+					self:Cast(e)
+				else
+					self.hitBy = e.card
+				end
+			elseif e.t == "attack" then
+				local from, to = self:Where(e.seat, e.uid), self:Where(e.target.seat, e.target.id)
+				if from ~= nil and to ~= nil then
+					self.hitBy = from.id or 0
+					if e.seat == 2 then
+						self:FoeArrow(from, e.target)
+						if self.view == nil then
+							return
+						end
+					end
+					local m = self:Find(e.uid)
+					if m ~= nil and m.kw.stealth then
+						m.kw.stealth = nil
+						self:DrawSlot(from.path, m, from.seat, from.x, from.k)
+					end
+					self:Slam(from, to)
+				end
+			elseif e.t == "act" then
+				-- 턴 끝이나 처치 때 발동하는 몬스터의 전용 동작
+				local at = self.slots[e.uid]
+				self.hitBy = e.card
+				if at ~= nil then
+					local pic = _CardData:Art()[at.id][e.on]
+					if e.on == "death" then
+						self:Spark("drop", at)
+						self:Sfx("drop")
+						self:Pause(0.3)
+					elseif pic ~= nil and at.id == e.card then
+						self:Voice(at.id, "skill")
+						self:Motion(at, pic)
+						self:Pause(pic.s)
+						if self.view ~= nil then
+							self:Redraw(at.seat)
+						end
+					else
+						-- 전용 동작이 없으면 빛나며 한 번 뛰어오른다
+						self:Spark("act", at)
+						self:Sfx("act")
+						_TweenLogic:PlayTween(0, 1, 0.28, EaseType.QuadEaseOut, function(v) self:Shift(at, 0, 160 * v * (1 - v)) end)
+						self:Pause(0.32)
+					end
+					if self.view == nil then
+						return
+					end
+				end
+			elseif e.t == "damage" or e.t == "heal" or e.t == "shield_break" then
+				local at = self:Where(e.seat, e.uid or 0)
+				if at ~= nil then
+					local ball = self:CardFx("ball")
+					if ball ~= nil then
+						self:Shoot(ball, self:Where(shooter, 0), at)
+						if self.view == nil then
+							return
+						end
+					end
+					self:Happen(e, at)
+					-- 여러 발이 이어지면 하나씩 보인다
+					if ev[i + 1] ~= nil and ev[i + 1].t == "damage" then
+						self:Pause(0.14)
+					end
+					shown = true
+				end
+			elseif e.t == "fatigue" then
+				self:Toast("덱이 비어서 피해를 받아요")
+				self:Spark("fatigue", self:Where(e.seat, 0))
+				shown = true
+			elseif e.t == "mp" then
+				self:Spark("mp", self:Where(e.seat, 0))
+				self:Number(self:Where(e.seat, 0), "MP +" .. tostring(math.floor(e.value)), Color(0.4, 0.8, 1, 1))
+				shown = true
+			elseif e.t == "summon" or e.t == "comeback" then
+				if e.t == "comeback" then
+					self:Toast(self:Banner(e))
+				end
+				self:Arrive(e, after)
+				if self.view == nil then
+					return
+				end
+				shown = true
+			elseif e.t == "draw" then
+				if not opening and e.seat == 1 then
+					self:Deal(1, { uid = e.uid, id = e.card }, -874, -470, draws > 2)
+				elseif not opening then
+					self:Deal(2, {}, 640, 500, true)
+				end
+			elseif self:Word(e) ~= "" then
+				local at = self:Where(e.seat, e.uid or 0)
+				if at ~= nil then
+					self:Happen(e, at)
+					if e.t == "bounce" or e.t == "away" then
+						self:Gone(e.uid)
+						self:Show(at.path, false)
+					elseif e.t == "merge" then
+						local eaten = self.slots[e.from]
+						self:Gone(e.from)
+						if eaten ~= nil then
+							self:Fly(eaten.path, eaten.x, eaten.y, eaten.k, at.x, at.y, 0.3, 0.2)
+							self:Show(eaten.path, false)
+						end
+					elseif e.t == "control" then
+						local m = self:Find(e.uid)
+						if m ~= nil then
+							self:Gone(e.uid)
+							self:Pause(0.3)
+							if self.view == nil then
+								return
+							end
+							self:Redraw(e.from)
+							self:Arrive({ seat = e.seat, uid = e.uid, card = m.id, atk = m.atk, hp = m.hp }, after)
+						end
+					end
+					if self.view == nil then
+						return
+					end
+					if e.t == "bounce" then
+						self:Deal(e.seat, { uid = e.hand, id = e.card }, at.x, at.y, true)
+					end
+					if e.t == "star" then
+						self:Pause(0.25)
+					end
+					shown = true
+				end
+			elseif e.t == "recast" then
+				self:Detail(e.card, 0, 120)
+				self:Pause(0.7)
+				self:Show("Battle/Detail", false)
+				if self.view ~= nil then
+					shooter = e.seat
+					self:Cast(e)
+				end
+			elseif self:Banner(e) ~= "" then
+				if e.t == "dice" then
+					self:Spark("dice", { x = 0, y = 40 })
+				end
+				self:Toast(self:Banner(e))
+				self:Pause(0.8)
+			elseif e.t == "death" then
+				if self.hold > 0 then
+					self:Pause(self.hold)
+					self.hold = 0
+					if self.view == nil then
+						return
+					end
+				end
+				local at = self:Where(e.seat, e.uid)
+				if at ~= nil then
+					local art = _CardData:Art()[e.card]
+					if art.die ~= nil then
+						self:Motion(at, art.die)
+					end
+					self:Voice(e.card, "die")
+					self:Gone(e.uid)
+					_TweenLogic:PlayTween(1, 0.15, 0.6, EaseType.QuadEaseIn, function(v)
+						-- 그 사이 같은 자리에 다른 몬스터가 섰으면 건드리지 않는다
+						if self.slots[e.uid] == at then
+							self:Alpha(at.path, v)
+						end
+					end)
+					self:Pause(0.12)
+					shown = true
+				end
+			end
+		end
+		if shown then
+			self:Pause(0.55 + self.hold)
+		end
+	end
+
+end
