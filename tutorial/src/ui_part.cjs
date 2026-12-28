@@ -4,7 +4,10 @@
 { // 이름이 다른 조각과 겹치지 않게 묶는다
 const TUT = { roger: '246c6cea7fb44becad8bb93b0d1c73f5', hand: '3930c5d2e85b4bff8467aada64fda7f5', grab: '1ea1b81aa7a24f8c8d251ce809a7b723',
   village: '705e11152f9e4a5a9d50fad4f776b1bf', flower: '31dedf93878a421085ebca151e30e782', shroom: 'a95cfed2c8fe4d2cb64cbb62db051f92', slime: '8694d91526334f22b26d0ed3be75a6c1' };
-const SKY = '#8FD8F0', GRASS = '#86C940', CREAM = '#FFF6DF', ORANGE = '#FF8A3D', TAN = '#B79A72';
+// 색은 게임 전체 디자인(ui-design/kit_book.cjs)과 같다. 바깥의 옛 색과 옛 단추 대신 이 블록 안의 것을 쓴다
+const SKY = '#8FD8F0', GRASS = '#86C940', CREAM = '#FFF6DF', EDGE = '#4A2C17', INK = EDGE;
+const ORANGE = ['#FF9440', '#D9641A'], GO = ['#7CC93A', '#4E8F1C'], TAN = ['#D9B98C', '#AC875A'], SEA = ['#38A9F0', '#1B76BD']; // [앞면, 아래쪽 옆면]
+const outl = { outline: true, outline_color: EDGE, outline_width: 0.25, face_dilate: 0.25 };
 // 모서리가 더 둥근 판. 작은 판을 k 배로 키워서 모서리도 k 배로 둥글게 한다. 안에 조각을 넣으면 같이 커지니 겹칠 것은 옆에 둔다
 const soft = (n, x, y, w, h, color, k, o = {}) => {
   box(n, x, y, w / k, h / k, color, 1, o);
@@ -15,11 +18,21 @@ const page = (n, x, y, w, h, inner) => { // 그림책 한 장: 밤색 선, 흰 �
   soft(n + 'White', x, y, w - 14, h - 14, W, 4.4);
   soft(n + 'Inner', x, y, w - 38, h - 38, inner, 3);
 };
-const pill = (n, x, y, w, h, text, size, k) => { // 주황색 제목표
+const face = (n, x, y, w, h, [front, side], k) => { // 아래쪽에 옆면이 보이는 도톰한 판. 제목표와 단추가 같이 쓴다
+  const lip = Math.min(8, h * 0.1);
   soft(n + 'Edge', x, y, w, h, EDGE, k);
-  soft(n + 'Body', x, y, w - 10, h - 10, ORANGE, k * 0.85);
-  soft(n + 'Gloss', x, y + h / 5, w - 22, h * 0.36, '#FFAD77', k * 0.45);
-  tx(n, text, x, y + 1, w - 30, h - 8, size, { bold: true, ...outl });
+  soft(n + 'Side', x, y, w - 8, h - 8, side, k * 0.85);
+  soft(n + 'Front', x, y + lip / 2, w - 8, h - 8 - lip, front, k * 0.85);
+  box(n + 'Gloss', x, y + h / 2 - 5 - h * 0.07, w - h * 0.7, Math.max(3, h * 0.05), W, 0.55);
+};
+const pill = (n, x, y, w, h, text, size, k) => { // 주황색 제목표
+  face(n, x, y, w, h, ORANGE, k);
+  tx(n, text, x, y + 2, w - 30, h - 8, size, { bold: true, ...outl });
+};
+const push = (n, x, y, w, h, label, size, color) => { // 단추. 누르는 곳은 투명하고 그 안에 판을 그린다
+  btn(n, x, y, w, h, clear);
+  face(n + '/', 0, 0, w, h, color, h > 60 ? 3.4 : 2);
+  tx(n + '/Label', label, 0, 3, w - 16, h - 8, size, { bold: true, ...outl });
 };
 const cloud = (n, x, y, k) => { soft(n + 'A', x, y, 170 * k, 44 * k, '#E9F7FC', 3); soft(n + 'B', x - 10 * k, y + 22 * k, 90 * k, 44 * k, '#E9F7FC', 3); };
 const roger = (n, x, y, k) => sp(n, x, y + 36 * k, 56 * k, 72 * k, { image_ruid: TUT.roger }); // x, y 는 발밑이다
@@ -56,7 +69,7 @@ soft('Tutorial/Bubble/Paper', 82, -11, 602, 174, CREAM, 3);
 pill('Tutorial/Bubble/Title', -24, 88, 384, 54, '', 29, 4);
 tx('Tutorial/Bubble/Text', '', 87, 4, 580, 112, 28, { color: INK, alignment: 'left' });
 for (let i = 1; i <= 18; i++) { // 단계 수만큼 점을 찍는다. 지난 단계의 점은 CardTutorial 이 On 을 켠다
-  box('Tutorial/Bubble/Dot' + i, -198 + (i - 1) * 13, -80, 10, 10, '#E8D9B5'); box(`Tutorial/Bubble/Dot${i}/On`, 0, 0, 10, 10, ORANGE, 1, { enable: false });
+  box('Tutorial/Bubble/Dot' + i, -198 + (i - 1) * 13, -80, 10, 10, '#E8D9B5'); box(`Tutorial/Bubble/Dot${i}/On`, 0, 0, 10, 10, ORANGE[0], 1, { enable: false });
 }
 tx('Tutorial/Bubble/Tap', '아무 데나 눌러 봐!', 138, -80, 200, 32, 22, { color: '#1D6FC2', bold: true });
 push('Tutorial/Bubble/Skip', 308, -77, 130, 38, '건너뛰기', 20, TAN);
@@ -73,7 +86,7 @@ town('Tutorial/Ask/Town', 1002, 326, -64, 1);
 roger('Tutorial/Ask/Roger', -312, -54, 3.85);
 pill('Tutorial/Ask/Title', 0, -70, 620, 78, '어, 처음 보는 얼굴인데?', 42, 6);
 tx('Tutorial/Ask/Text', '난 로저야! <color=#D9480F>딱 3분</color>만 주면 카드 고수로 만들어 줄게.\n바쁘면 나중에 와도 돼. 로비의 연습 판에서 기다릴게!', 0, -161, 940, 90, 31, { color: INK });
-push('Tutorial/Ask/Yes', -125, -264, 390, 96, '좋아, 해 볼래!', 42, GREEN);
+push('Tutorial/Ask/Yes', -125, -264, 390, 96, '좋아, 해 볼래!', 42, GO);
 push('Tutorial/Ask/No', 207, -264, 230, 96, '나중에', 34, TAN);
 // 마치는 화면
 b.empty('Tutorial/Finish', { rect_size: [1920, 1080], enable: false });
@@ -89,10 +102,10 @@ pill('Tutorial/Finish/Title', 0, 166, 640, 84, '이겼다! 너 소질 있는데?
   ['파티', '같은 종족 친구가 내 전장에 있으면 발동해'], ['길막기', '이 녀석부터 때려야 해'], ['보호막', '처음 맞는 한 대는 막아 줘'],
   ['신속', '나오자마자 적 몬스터를 때릴 수 있어']].forEach(([k, v], i) => {
   const y = 90 - i * 50, p = 'Tutorial/Finish/K' + (i + 1);
-  soft(p + 'Edge', -350, y, 140, 44, EDGE, 3); soft(p + 'Body', -350, y, 132, 36, ORANGE, 2.5);
+  face(p, -350, y, 140, 44, ORANGE, 3);
   tx(p, k, -350, y + 1, 132, 38, 25, { bold: true, ...outl });
   tx('Tutorial/Finish/V' + (i + 1), v, 90, y, 680, 46, 29, { color: INK, alignment: 'left' });
 });
-push('Tutorial/Finish/Again', -200, -322, 340, 100, '한 번 더!', 38, BLUE);
-push('Tutorial/Finish/Go', 200, -322, 340, 100, '진짜 대전 가자!', 34, GREEN);
+push('Tutorial/Finish/Again', -200, -322, 340, 100, '한 번 더!', 38, SEA);
+push('Tutorial/Finish/Go', 200, -322, 340, 100, '진짜 대전 가자!', 34, GO);
 }
