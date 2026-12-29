@@ -1,6 +1,6 @@
 """메이커 없이 튜토리얼을 돌려 본다. python3 tests/play.py [CardGame 화면이 있는 out 폴더]   (lupa 필요)
 기존 파일은 임시 폴더에 복사해서 연결 지점(tools/apply_hooks.py)을 넣고, maker/tests 의 가짜 메월드 위에서 사람 대신 누른다"""
-import json, os, shutil, subprocess, sys, tempfile
+import json, multiprocessing, os, shutil, subprocess, sys, tempfile
 from lupa import lua53
 T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 P = os.path.dirname(T[:-1]) + '/'
@@ -11,7 +11,7 @@ BASE = (sys.argv[1].rstrip('/') if len(sys.argv) > 1 else P + 'maker/out') + '/'
 CG = 'RootDesk/MyDesk/CardGame/'
 TMP = tempfile.mkdtemp() + '/'
 shutil.copytree(BASE + CG, TMP + CG)
-apply_hooks.apply(TMP + CG)
+if '_CardTutorial:Deal()' not in open(TMP + CG + 'CardBattleUI.mlua').read(): apply_hooks.apply(TMP + CG)   # 합친 판에는 벌써 들어 있다
 shutil.copy(T + 'src/CardTutorial.mlua', TMP + CG)
 play.OUT = TMP
 SRC = {n: play.transpile(n) for n in sorted(f[:-5] for f in os.listdir(TMP + CG) if f.endswith('.mlua'))}
@@ -39,15 +39,20 @@ def world(floats=False, seen=False):
     for n, s in SRC.items(): W.script(n, L.execute(s))
     boot.begin()
     return L, W, boot
+def job(a):   # 시험 하나. 서로 상관이 없어 나눠서 돌린다
+    kind, *a = a
+    if kind == 'play':
+        b = world(a[1])[2]; n = b.play(a[0], 7)
+        return f"{a[0]} {'실수로 바뀐 수' if a[1] else '정수'} 끝까지 {n} 단계, 게임 시간 {round(b.seconds())} 초"
+    if kind == 'quit': world(seen=a[1] == 'quit')[2].quit(*a)
+    if kind == 'hello': world(seen=a[0])[2].hello(a[0])
+    if kind == 'normal': world(a[0] % 2 == 0, True)[2].normal(a[0])
 if __name__ == '__main__':
-    for f in (False, True):
-        for name in ('drag', 'click', 'wrong', 'lazy'):
-            _, _, b = world(f); n = b.play(name, 7); print(name, '실수로 바뀐 수' if f else '정수', '끝까지', n, '단계, 게임 시간', round(b.seconds()), '초')
     n = world()[2].steps()
-    for i in range(1, n + 1):
-        world()[2].quit(i, 'skip'); world(seen=True)[2].quit(i, 'quit')
-    print('단계마다 건너뛰기와 나가기', n * 2, '번')
-    world()[2].hello(False); world(seen=True)[2].hello(True); print('처음 온 사람에게만 묻기')
-    for s in range(1, 7): world(s % 2 == 0, True)[2].normal(s)
-    print('보통 판 6판도 그대로')
+    jobs = [('play', k, f) for f in (False, True) for k in ('drag', 'click', 'wrong', 'lazy')]
+    jobs += [('quit', i, how) for i in range(1, n + 1) for how in ('skip', 'quit')] + [('hello', False), ('hello', True)] + [('normal', s) for s in range(1, 7)]
+    with multiprocessing.get_context('fork').Pool(min(3, os.cpu_count())) as pool:
+        for r in pool.imap(job, jobs, 1):
+            if r: print(r)
+    print('단계마다 건너뛰기와 나가기', n * 2, '번. 처음 온 사람에게만 묻기. 키워드 책 모두 넘겨 보기. 보통 판 6판도 그대로')
     print('스크립트 오류 0')

@@ -24,6 +24,9 @@ script CardTutorial extends Logic
 	-- 처음 온 사람에게 묻는 중인지
 	property boolean asking = false
 
+	-- 연습 판을 스스로 찾아와서 고르는 창을 띄운 중인지
+	property boolean menu = false
+
 	property table ents = {}
 
 	property table links = {}
@@ -90,6 +93,48 @@ script CardTutorial extends Logic
 				idle = { text = "이번 턴 공격은 다 했네. 괜찮아!\n턴을 넘기고 다음 턴에 끝내 버리자.", at = "end" } },
 		}
 		return self.steps
+	end
+
+	method table Pages()
+		-- 키워드 책. 갈래마다 이름, 로저의 한마디, 줄(말과 뜻). 줄은 여덟까지다. 먼저 여는 여섯 덱에 나오는 말만 담았다
+		-- 새 덱을 열면 여기에 줄을 더한다. 카드 설명 창의 말(CardData 의 Helps)과 뜻이 같아야 한다
+		return {
+			{ name = "기본", say = "이 여덟 개면 웬만한 카드는 다 읽어!", rows = {
+				{ "등장", "손에서 낼 때 발동해." },
+				{ "드롭", "쓰러질 때 발동해." },
+				{ "파티", "같은 종족의 다른 내 몬스터가 전장에 있으면 발동해." },
+				{ "턴 끝", "내 턴을 마칠 때마다 발동해." },
+				{ "길막기", "상대는 이 몬스터부터 공격해야 해." },
+				{ "보호막", "처음 받는 피해를 한 번 막아 줘." },
+				{ "신속", "나온 턴에 바로 적 몬스터를 공격할 수 있어. 상대 캐릭터는 다음 턴부터!" },
+				{ "발견", "카드 셋을 보고 하나를 골라." },
+			} },
+			{ name = "전투", say = "센 몬스터는 이런 말을 달고 다녀.", rows = {
+				{ "기습", "나온 턴에 상대 캐릭터까지 바로 공격할 수 있어." },
+				{ "은신", "공격하기 전까지 상대가 고를 수 없어." },
+				{ "흡수", "공격으로 준 피해만큼 내 캐릭터가 회복해." },
+				{ "부활", "처음 쓰러지면 HP 1로 다시 일어나." },
+				{ "더블 어택", "한 턴에 두 번 공격할 수 있어." },
+				{ "빙결", "꽁꽁 얼어서 다음 공격 기회를 한 번 잃어." },
+				{ "감염", "감염된 몬스터가 쓰러지면, 감염시킨 쪽의 몬스터로 일어나." },
+				{ "무적", "피해를 받지 않아. 자쿰은 팔이 남아 있는 동안 무적이야." },
+			} },
+			{ name = "물약", say = "마나 물약은 많이 마시면 토해!", rows = {
+				{ "마나 물약", "카드 아래에 ‘마나 물약’이라고 적힌 스킬이야.\nMP를 채우거나 늘려 주는 대신, 멀미가 나는 게 많아." },
+				{ "빈 병", "하나마다 최대 MP가 1 늘어. 늘어난 칸은 다음 내 턴부터 채워져.\n최대 MP가 이미 끝(보통 10)까지 찼으면 대신 카드 1장을 뽑아." },
+				{ "멀미", "내 캐릭터에 쌓여. 1마다 내 스킬 피해가 1 줄어. 그래도 1은 들어가.\n내 턴이 시작될 때마다 1씩 풀려." },
+				{ "토하기", "멀미가 5가 되면 토해! 멀미는 0이 되지만, 다음 턴 MP가 절반이야." },
+				{ "한계돌파", "최대 MP는 원래 10까지야. 그 끝을 적힌 수만큼 높여. 20까지 갈 수 있어.\n칸은 턴마다 1개씩, 또는 빈 병으로 늘어나." },
+			} },
+			{ name = "주문서·무기", say = "주문서는 운! 무기는 직접 때리기!", rows = {
+				{ "주문서", "내 몬스터에 바르는 스킬이야. 확률이 적힌 건 그 확률로만 성공해." },
+				{ "실패", "강해지지 않고 주문서만 사라져." },
+				{ "파괴", "저주받은 주문서는 실패하면 절반의 확률로 몬스터까지 사라져." },
+				{ "무기", "내 캐릭터가 들고 한 턴에 한 번 공격해. 몬스터를 때리면 나도 반격을 받아." },
+				{ "내구도", "무기로 공격할 때마다 1 줄고, 0이 되면 무기가 사라져." },
+				{ "원거리", "몬스터를 때려도 반격을 받지 않아." },
+			} },
+		}
 	end
 
 	-- ---------- 서버 ----------
@@ -280,9 +325,24 @@ script CardTutorial extends Logic
 		self.links = {}
 		self:Click("Veil", function() self:Next() end)
 		self:Click("Bubble/Skip", function() self:Leave() end)
-		self:Click("Ask/Yes", function() self:Start() end)
+		self:Click("Ask/Yes", function() self:Play() end)
+		self:Click("Ask/Book", function() self:OpenBook() end)
 		self:Click("Ask/No", function() self:Decline() end)
-		self:Click("Finish/Again", function() self:Start() end)
+		self:Click("Finish/Again", function() self:Play() end)
+		self:Click("Finish/Book", function() self:OpenBook() end)
+		for i, p in ipairs(self:Pages()) do
+			local n = i
+			self:Text("Book/T" .. i .. "/Label", p.name)
+			self:Text("Book/On" .. i .. "/Label", p.name)
+			self:Click("Book/T" .. i, function()
+				_CardBattleUI:Sfx("click")
+				self:Page(n)
+			end)
+		end
+		self:Click("Book/Close", function()
+			_CardBattleUI:Sfx("click")
+			self:Show("Book", false)
+		end)
 		self:Click("Finish/Go", function() self:Leave() end)
 		self:Hide()
 		self:Show("Ask", false)
@@ -311,18 +371,61 @@ script CardTutorial extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void Decline()
-		self.asking = false
 		_CardBattleUI:Sfx("click")
-		self:RequestSeen()
+		self:Answered()
 	end
 
 	@ExecSpace("ClientOnly")
-	method void Start()
-		-- 연습 판을 처음부터 연다. 로비의 연습 판 버튼과 다시 보기가 부른다
+	method void Answered()
+		-- 고르는 창에 답했다. 처음 물어본 것이면 다시 묻지 않게 적어 둔다
+		self.menu = false
 		if self.asking then
 			self.asking = false
 			self:RequestSeen()
 		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Start()
+		-- 설정의 규칙 연습하기가 부른다. 연습 판과 키워드 책 가운데 고르게 한다
+		self.menu = true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OpenBook()
+		-- 키워드 책을 첫 갈래부터 편다. 덮으면 보던 창으로 돌아간다
+		_CardBattleUI:Sfx("click")
+		self:Page(1)
+		self:Show("Book", true)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Page(integer n)
+		local pages = self:Pages()
+		self:Text("Book/Say", pages[n].say)
+		-- 줄이 적은 갈래는 널찍하게 벌린다
+		local top, gap = 126, 62
+		if #pages[n].rows <= 6 then
+			top, gap = 112, 82
+		end
+		for i = 1, #pages do
+			self:Show("Book/On" .. i, i == n)
+		end
+		for i = 1, 8 do
+			local row = pages[n].rows[i]
+			self:Show("Book/L" .. i, row ~= nil)
+			if row ~= nil then
+				self:Place("Book/L" .. i, 0, top - (i - 1) * gap)
+				self:Text("Book/L" .. i .. "/Name", row[1])
+				self:Text("Book/L" .. i .. "/Text", row[2])
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void Play()
+		-- 연습 판을 처음부터 연다
+		self:Answered()
 		_CardBattleUI:Sfx("click")
 		self:Hide()
 		self:Show("Ask", false)
@@ -443,7 +546,17 @@ script CardTutorial extends Logic
 	method void Lobby()
 		-- 처음 온 사람에게 묻는 창은 로비가 보이는 동안만 띄운다
 		local lobby = self:Look("Lobby")
-		self:Show("Ask", self.asking and lobby ~= nil and lobby.Enable)
+		local on = (self.asking or self.menu) and lobby ~= nil and lobby.Enable
+		if on and not self:Ent("Ask").Enable then
+			if self.asking then
+				self:Text("Ask/Title", "어, 처음 보는 얼굴인데?")
+				self:Text("Ask/Text", "난 로저야! <color=#D9480F>딱 3분</color>만 주면 카드 고수로 만들어 줄게.\n바쁘면 나중에 설정에서 ‘규칙 연습하기’를 눌러 줘!")
+			else
+				self:Text("Ask/Title", "왔구나! 뭐부터 할래?")
+				self:Text("Ask/Text", "연습 판은 <color=#D9480F>딱 3분</color>이면 끝나.\n모르는 말이 있으면 키워드 책을 펼쳐 봐!")
+			end
+		end
+		self:Show("Ask", on)
 	end
 
 	-- ---------- 화면 요소 찾기 ----------
@@ -452,7 +565,9 @@ script CardTutorial extends Logic
 		-- CardBattleUI 의 화면 조각. 화면이 바뀌어 없어졌으면 nil 이고, 그때는 강조 없이 말풍선만 나온다
 		local e = _CardBattleUI.root
 		for name in string.gmatch(path, "[^/]+") do
-			if e ~= nil then
+			if e == _CardBattleUI.root then
+				e = _CardBattleUI:Top(name)
+			elseif e ~= nil then
 				e = e:GetChildByName(name)
 			end
 		end
@@ -525,7 +640,11 @@ script CardTutorial extends Logic
 		end
 		local e, x, y, k = _CardBattleUI.root, 0, 0, 1
 		for name in string.gmatch(path, "[^/]+") do
-			e = e:GetChildByName(name)
+			if e == _CardBattleUI.root then
+				e = _CardBattleUI:Top(name)
+			else
+				e = e:GetChildByName(name)
+			end
 			if e == nil then
 				return nil
 			end
@@ -591,7 +710,7 @@ script CardTutorial extends Logic
 		-- 안내를 모두 지운다
 		self.drawn = ""
 		self:Mull(true)
-		for _, path in ipairs({ "Veil", "Dim", "F1", "F2", "Bubble", "Hand", "Grab", "Finish" }) do
+		for _, path in ipairs({ "Veil", "Dim", "F1", "F2", "Bubble", "Hand", "Grab", "Finish", "Book" }) do
 			self:Show(path, false)
 		end
 	end

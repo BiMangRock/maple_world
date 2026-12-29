@@ -43,10 +43,28 @@ function B.begin()
 	T, U = L.CardTutorial.client, L.CardBattleUI.client
 	W.run(W.now + 1); B.tick()
 end
-local function open() W.side(function() local co = coroutine.create(function() T:Start() end); assert(coroutine.resume(co)) end) W.run(W.now + 0.2) end      -- 로비의 연습 판 버튼
 function B.tick(sec)      -- 화면이 계속 갱신되는 것을 흉내 낸다
 	local stop = W.now + (sec or 0.3)
 	repeat W.run(math.min(stop, W.now + 0.1)); W.side(function() U:OnUpdate(0.1) end) until W.now >= stop
+end
+local function open()      -- 설정의 규칙 연습하기
+	W.side(function() local co = coroutine.create(function() T:Start() end); assert(coroutine.resume(co)) end); B.tick()
+	assert(tut("Ask") and text("CardGame/Tutorial/Ask/Title"):find("왔구나")); tap("Ask/Yes")
+end
+function B.book(from)      -- 키워드 책을 펴서 갈래를 모두 넘겨 본다
+	if from == "menu" then W.side(function() T:Start() end); B.tick(); from = "Ask" end
+	tap(from .. "/Book"); assert(tut("Book"))
+	local pages; W.side(function() pages = T:Pages() end)
+	for i = #pages, 1, -1 do
+		if not tut("Book/On" .. i) then tap("Book/T" .. i) end
+		for k = 1, #pages do assert(tut("Book/On" .. k) == (k == i)) end
+		assert(#pages[i].rows <= 8)
+		for k = 1, 8 do
+			local r = pages[i].rows[k]; assert(tut("Book/L" .. k) == (r ~= nil))
+			if r then assert(text("CardGame/Tutorial/Book/L" .. k .. "/Name") == r[1] and text("CardGame/Tutorial/Book/L" .. k .. "/Text") == r[2]) end
+		end
+	end
+	tap("Book/Close"); B.tick(); assert(not tut("Book") and tut(from))
 end
 local steps
 local function list() if steps == nil then W.side(function() steps = T:Steps() end) end return steps end
@@ -82,7 +100,7 @@ local function wrong(s)      -- 안내와 다른 것을 이것저것 눌러 본�
 	local function press(p, kind) if on("CardGame/" .. p) then W.fire(p, kind or "click"); B.tick(0.1) end end
 	local _, want = look(s.at)
 	for i = 1, 10 do
-		if "Battle/H" .. i ~= want then press("Battle/H" .. i, "enter"); press("Battle/H" .. i); press("Battle/H" .. i, "exit")
+		if "Battle/H" .. i ~= want then press("Battle/H" .. i)
 			if on("CardGame/Battle/H" .. i) then W.drag("Battle/H" .. i, 100, -100); B.tick(0.1) end end
 	end
 	for i = 1, 7 do if "Battle/M" .. i ~= want then press("Battle/M" .. i); press("Battle/F" .. i) end end
@@ -146,7 +164,7 @@ function B.play(how, seed)
 	assert(on("CardGame/Lobby") and tut("Ask")); tap("Ask/Yes"); began = W.now
 	run(how); began = began + 0
 	local n, sec = T.index, W.now
-	tap("Finish/Again"); assert(not tut("Finish")); run("drag")      -- 다시 보기
+	B.book("Finish"); tap("Finish/Again"); assert(not tut("Finish")); run("drag")      -- 다시 보기
 	tap("Finish/Go"); B.tick()
 	assert(on("CardGame/Lobby") and not tut("Ask") and not tut("Finish"))
 	assert(next(W.logic.CardBattle.server.games) == nil and B.store.Tutorial == "1")
@@ -161,12 +179,13 @@ function B.quit(i, how)
 	B.tick(3)
 	assert(on("CardGame/Lobby") and not T.active)
 	assert(W.byPath["/ui/CardGame/Mull/Ok"].on and W.byPath["/ui/CardGame/Mull/Title"].on, "확인 단추가 돌아오지 않음")
-	for _, p in ipairs({ "Bubble", "Veil", "Dim", "F1", "F2", "Hand", "Grab", "Finish", "Ask" }) do assert(not tut(p), p) end
+	for _, p in ipairs({ "Bubble", "Veil", "Dim", "F1", "F2", "Hand", "Grab", "Finish", "Ask", "Book" }) do assert(not tut(p), p) end
 	assert(next(W.logic.CardBattle.server.games) == nil and B.store.Tutorial == "1")
 end
 function B.hello(seen)
 	assert(tut("Ask") == not seen)
-	if not seen then tap("Ask/No"); B.tick(); assert(not tut("Ask") and B.store.Tutorial == "1") end
+	B.book(seen and "menu" or "Ask")
+	if not seen then tap("Ask/No"); B.tick(); assert(not tut("Ask") and B.store.Tutorial == "1") else tap("Ask/No"); B.tick(); assert(not tut("Ask")) end
 end
 function B.normal(seed)
 	if seed % 3 == 0 then B.quit(5, "skip") end      -- 연습 판을 하다 나온 뒤에도

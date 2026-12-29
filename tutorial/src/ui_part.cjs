@@ -94,10 +94,11 @@ box('Tutorial/Ask/CreamTop', 0, -90, 1002, 54, CREAM);
 b.empty('Tutorial/Ask/Town', { rect_size: [1002, 652] });
 town('Tutorial/Ask/Town', 1002, 326, -64, 1);
 roger('Tutorial/Ask/Roger', -312, -54, 3.85);
-pill('Tutorial/Ask/Title', 0, -70, 620, 78, '어, 처음 보는 얼굴인데?', 42);
-tx('Tutorial/Ask/Text', '난 로저야! <color=#D9480F>딱 3분</color>만 주면 카드 고수로 만들어 줄게.\n바쁘면 나중에 와도 돼. 로비의 연습 판에서 기다릴게!', 0, -161, 940, 90, 31, { color: INK });
-push('Tutorial/Ask/Yes', -125, -264, 390, 96, '좋아, 해 볼래!', 42, GO);
-push('Tutorial/Ask/No', 207, -264, 230, 96, '나중에', 34, TAN);
+pill('Tutorial/Ask/Title', 0, -70, 620, 78, '', 42);
+tx('Tutorial/Ask/Text', '', 0, -161, 940, 90, 31, { color: INK }); // 제목과 글은 CardTutorial 이 채운다
+push('Tutorial/Ask/Yes', -285, -264, 350, 96, '좋아, 해 볼래!', 40, GO);
+push('Tutorial/Ask/Book', 50, -264, 280, 96, '키워드 책', 36, SEA);
+push('Tutorial/Ask/No', 315, -264, 210, 96, '나중에', 34, TAN);
 // 마치는 화면
 b.empty('Tutorial/Finish', { rect_size: [1920, 1080], enable: false });
 box('Tutorial/Finish/Dim', 0, 0, 3200, 1800, '#000000', 0.75, { raycast: true });
@@ -116,6 +117,35 @@ pill('Tutorial/Finish/Title', 0, 166, 640, 84, '이겼다! 너 소질 있는데?
   tx(p, k, -350, y + 1, 132, 38, 25, { bold: true, ...outl });
   side('Tutorial/Finish/V' + (i + 1), v, 90, y, 680, 46, 29);
 });
-push('Tutorial/Finish/Again', -200, -322, 340, 100, '한 번 더!', 38, SEA);
-push('Tutorial/Finish/Go', 200, -322, 340, 100, '진짜 대전 가자!', 34, GO);
+push('Tutorial/Finish/Again', -350, -322, 260, 100, '한 번 더!', 36, TAN);
+push('Tutorial/Finish/Book', -40, -322, 320, 100, '키워드 책 보기', 36, SEA);
+push('Tutorial/Finish/Go', 315, -322, 350, 100, '진짜 대전 가자!', 36, GO);
+// 키워드 책. 갈래 단추 넷과 줄 여덟 개만 있고, 글은 CardTutorial 의 Pages 가 채운다
+b.empty('Tutorial/Book', { rect_size: [1920, 1080], enable: false });
+box('Tutorial/Book/Dim', 0, 0, 3200, 1800, '#000000', 0.75, { raycast: true });
+page('Tutorial/Book/', 0, 0, 1240, 980, SKY);
+soft('Tutorial/Book/Cream', 0, -96, 1202, 750, CREAM, 14);
+box('Tutorial/Book/CreamTop', 0, 254, 1202, 50, CREAM);
+b.empty('Tutorial/Book/Town', { rect_size: [1202, 942] });
+town('Tutorial/Book/Town', 1202, 471, 279, 0.45);
+roger('Tutorial/Book/Roger', -420, 289, 2.4);
+soft('Tutorial/Book/SayEdge', -50, 396, 560, 76, EDGE, 22);
+soft('Tutorial/Book/SayWhite', -50, 396, 548, 64, W, 18);
+tx('Tutorial/Book/Say', '', -50, 396, 530, 60, 26, { color: INK });
+pill('Tutorial/Book/Title', 0, 276, 420, 76, '키워드 책', 42);
+for (let i = 1; i <= 4; i++) {
+  const p = 'Tutorial/Book/T' + i, x = (i - 2.5) * 284;
+  push(p, x, 192, 268, 62, '', 28, TAN);
+  b.empty('Tutorial/Book/On' + i, { pos: [x, 192], rect_size: [268, 62], enable: false }); // 펼친 갈래. 누르는 단추 위에 덮는다
+  face(`Tutorial/Book/On${i}/`, 0, 0, 268, 62, ORANGE, 20);
+  tx(`Tutorial/Book/On${i}/Label`, '', 0, 3, 252, 54, 28, { bold: true, ...outl });
+}
+for (let i = 1; i <= 8; i++) {
+  const p = 'Tutorial/Book/L' + i;
+  b.empty(p, { pos: [0, 126 - (i - 1) * 62], rect_size: [1140, 60] });
+  face(p + '/', -475, 0, 184, 46, ORANGE, 18);
+  tx(p + '/Name', '', -475, 1, 176, 40, 25, { bold: true, ...outl });
+  side(p + '/Text', '', 100, 0, 920, 62, 25);
+}
+push('Tutorial/Book/Close', 0, -410, 320, 88, '덮기', 38, GO);
 }
