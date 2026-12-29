@@ -53,6 +53,9 @@ local function open()      -- 설정의 규칙 연습하기
 end
 function B.book(from)      -- 키워드 책을 펴서 갈래를 모두 넘겨 본다
 	if from == "menu" then W.side(function() T:Start() end); B.tick(); from = "Ask" end
+	-- 무기를 숨겼을 때와 열었을 때를 번갈아 본다
+	local gun = W.logic.CardCore.client:Engine().Cards[201]; local was = gun.hidden
+	B.guns = not B.guns; gun.hidden = not B.guns
 	tap(from .. "/Book"); assert(tut("Book"))
 	local pages; W.side(function() pages = T:Pages() end)
 	for i = #pages, 1, -1 do
@@ -64,6 +67,8 @@ function B.book(from)      -- 키워드 책을 펴서 갈래를 모두 넘겨 �
 			if r then assert(text("CardGame/Tutorial/Book/L" .. k .. "/Name") == r[1] and text("CardGame/Tutorial/Book/L" .. k .. "/Text") == r[2]) end
 		end
 	end
+	assert(text("CardGame/Tutorial/Book/T4/Label") == (B.guns and "주문서·무기" or "주문서") and #pages[4].rows == (B.guns and 6 or 3))
+	gun.hidden = was
 	tap("Book/Close"); B.tick(); assert(not tut("Book") and tut(from))
 end
 local steps
@@ -185,6 +190,7 @@ end
 function B.hello(seen)
 	assert(tut("Ask") == not seen)
 	B.book(seen and "menu" or "Ask")
+	B.book("Ask")
 	if not seen then tap("Ask/No"); B.tick(); assert(not tut("Ask") and B.store.Tutorial == "1") else tap("Ask/No"); B.tick(); assert(not tut("Ask")) end
 end
 function B.normal(seed)
